@@ -267,27 +267,226 @@
     diagId: null
   };
 
-  function cancelSpeech() {
+  /* ---- Narração pt-BR: frases curtas encadeadas por onend, sem corte por timer ---- */
+  const TTS_VOICE_KEY = "pdi_tts_voice";
+  const TTS_RATE_KEY = "pdi_tts_rate";
+  const TTS_DEFAULT_RATE = 0.98;
+  const TTS_GAP_MS = 500;
+  let playSessionId = 0;
+  let activeUtterance = null;
+  let speechWatchdog = null;
+  let speechKeepAlive = null;
+  let cachedVoices = [];
+
+  function synth() {
+    return (typeof window !== "undefined" && window.speechSynthesis) ? window.speechSynthesis : null;
+  }
+
+  function refreshVoices() {
+    const sy = synth();
+    if (!sy || !sy.getVoices) return;
+    try { cachedVoices = sy.getVoices() || []; } catch (e) { cachedVoices = []; }
+  }
+
+  function voiceScore(v) {
+    const name = String(v.name || "").toLowerCase();
+    const lang = String(v.lang || "").toLowerCase().replace("_", "-");
+    let score = 0;
+    if (lang === "pt-br") score += 40;
+    else if (lang.startsWith("pt")) score += 20;
+    if (/natural|neural/.test(name)) score += 60;
+    if (/online/.test(name)) score += 25;
+    if (/google/.test(name)) score += 45;
+    if (/enhanced|premium|aprimorad/.test(name)) score += 40;
+    if (/francisca|antonio|thalita|luciana|felipe|google portugu/.test(name)) score += 15;
+    if (/compact|rob[oó]tic/.test(name)) score -= 20;
+    if (/\b(maria|daniel)\b/.test(name) && !/natural|neural|online|enhanced|premium/.test(name)) score -= 15;
+    if (v.localService === false) score += 5;
+    return score;
+  }
+
+  function listPtVoices() {
+    refreshVoices();
+    return cachedVoices
+      .filter((v) => String(v.lang || "").toLowerCase().replace("_", "-").startsWith("pt"))
+      .sort((a, b) => voiceScore(b) - voiceScore(a));
+  }
+
+  function getSavedVoiceName() {
+    try { return localStorage.getItem(TTS_VOICE_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function pickVoice() {
+    const list = listPtVoices();
+    if (!list.length) return null;
+    const saved = getSavedVoiceName();
+    if (saved) {
+      const found = list.find((v) => v.name === saved);
+      if (found) return found;
+    }
+    return list[0];
+  }
+
+  function getTtsRate() {
     try {
-      if (typeof window !== "undefined" && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
+      const r = parseFloat(localStorage.getItem(TTS_RATE_KEY) || "");
+      if (r === 0.9 || r === TTS_DEFAULT_RATE || r === 1.15) return r;
+    } catch (e) { /* ignore */ }
+    return TTS_DEFAULT_RATE;
+  }
+
+  const NUM_PT = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez",
+    "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove", "vinte"];
+  function numPt(n) {
+    const i = Number(n);
+    return Number.isInteger(i) && i >= 0 && i <= 20 ? NUM_PT[i] : String(n);
+  }
+
+  function prepareSpokenText(raw) {
+    let t = String(raw == null ? "" : raw);
+    t = t.replace(/→|->/g, ", levando a ");
+    t = t.replace(/[←↔]/g, ", ");
+    t = t.replace(/·/g, ". ");
+    t = t.replace(/\b(\d{1,3})\s*\/\s*(\d{1,3})\s*(min|h|dia|semana)\b/gi, "$1 por $3");
+    t = t.replace(/\b70\s*\/\s*30\b/g, "setenta trinta");
+    t = t.replace(/\b(\d{1,2})\s*\/\s*(\d{1,2})\b/g, "$1 de $2");
+    t = t.replace(/(\d+)\s*[–—-]\s*(\d+)/g, (m, a, b) => numPt(a) + " a " + numPt(b));
+    t = t.replace(/≥\s*/g, "pelo menos ");
+    t = t.replace(/≤\s*/g, "até ");
+    t = t.replace(/~\s*/g, "cerca de ");
+    t = t.replace(/\bTCC\b/g, "terapia cognitivo comportamental");
+    t = t.replace(/\bACT\b/g, "terapia de aceitação e compromisso");
+    t = t.replace(/\bTDAH\b/g, "T D A H");
+    t = t.replace(/\bIAs\b/g, "inteligências artificiais");
+    t = t.replace(/\bIA\b/g, "inteligência artificial");
+    t = t.replace(/\bSe Então\b/g, "se, então");
+    t = t.replace(/\boffloading\b/gi, "delegação");
+    t = t.replace(/\b(\d+)\s*s\b/g, "$1 segundos");
+    t = t.replace(/\bmin\b/g, "minutos");
+    t = t.replace(/[()\[\]{}"]/g, " ");
+    t = t.replace(/[“”]/g, " ");
+    t = t.replace(/\s*[—–]\s*/g, ", ");
+    t = t.replace(/\s*:\s*/g, ": ");
+    t = t.replace(/\s+([,.;:!?])/g, "$1");
+    t = t.replace(/([,.;:!?])(?=[^\s,.;:!?])/g, "$1 ");
+    t = t.replace(/\s{2,}/g, " ").trim();
+    if (t && !/[.!?]$/.test(t)) t += ".";
+    return t;
+  }
+
+  function splitSpokenSentences(text, maxLen) {
+    const limit = maxLen || 150;
+    const parts = String(text || "").match(/[^.!?;]+[.!?;]+|[^.!?;]+$/g) || [];
+    const out = [];
+    for (let p of parts) {
+      p = p.trim();
+      if (!p) continue;
+      while (p.length > limit) {
+        let cut = p.lastIndexOf(",", limit);
+        if (cut < 40) cut = p.lastIndexOf(" ", limit);
+        if (cut < 20) cut = limit;
+        out.push(p.slice(0, cut + (p[cut] === "," ? 1 : 0)).trim());
+        p = p.slice(cut + 1).trim();
       }
+      if (p) out.push(p);
+    }
+    const merged = [];
+    for (const frag of out) {
+      const prev = merged[merged.length - 1];
+      if (prev && prev.length < 14 && (prev.length + 1 + frag.length) <= limit) {
+        merged[merged.length - 1] = prev + " " + frag;
+      } else {
+        merged.push(frag);
+      }
+    }
+    return merged;
+  }
+
+  function clearSpeechTimers() {
+    if (speechWatchdog) { clearTimeout(speechWatchdog); speechWatchdog = null; }
+    if (speechKeepAlive) { clearInterval(speechKeepAlive); speechKeepAlive = null; }
+  }
+
+  function cancelSpeech() {
+    playSessionId++;
+    clearSpeechTimers();
+    activeUtterance = null;
+    try {
+      const sy = synth();
+      if (sy) sy.cancel();
     } catch (e) { /* silent fallback */ }
   }
 
-  function speakPtBr(text) {
-    if (!diagPlayer.audioOn || !text) return;
-    try {
-      if (typeof window === "undefined" || !window.speechSynthesis) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
+  function speakSequence(text, onDone) {
+    const sy = synth();
+    const session = ++playSessionId;
+    clearSpeechTimers();
+    const finish = () => {
+      if (session !== playSessionId) return;
+      clearSpeechTimers();
+      activeUtterance = null;
+      if (typeof onDone === "function") onDone();
+    };
+    if (!sy || !text) { finish(); return; }
+    const sentences = splitSpokenSentences(prepareSpokenText(text));
+    if (!sentences.length) { finish(); return; }
+    try { sy.cancel(); } catch (e) { /* ignore */ }
+
+    const voice = pickVoice();
+    const rate = getTtsRate();
+    let i = 0;
+
+    speechKeepAlive = setInterval(() => {
+      if (session !== playSessionId) { clearSpeechTimers(); return; }
+      try { if (sy.speaking && sy.paused) sy.resume(); } catch (e) { /* ignore */ }
+    }, 5000);
+
+    const speakNext = () => {
+      if (session !== playSessionId) return;
+      if (i >= sentences.length) { finish(); return; }
+      const sentence = sentences[i++];
+      let u;
+      try {
+        u = new SpeechSynthesisUtterance(sentence);
+      } catch (e) { finish(); return; }
       u.lang = "pt-BR";
-      u.rate = 1.02;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const pt = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("pt"));
-      if (pt) u.voice = pt;
-      window.speechSynthesis.speak(u);
-    } catch (e) { /* silent fallback */ }
+      u.rate = rate;
+      u.pitch = 1.0;
+      u.volume = 1.0;
+      if (voice) u.voice = voice;
+      activeUtterance = u;
+
+      let settled = false;
+      const advance = () => {
+        if (settled || session !== playSessionId) return;
+        settled = true;
+        if (speechWatchdog) { clearTimeout(speechWatchdog); speechWatchdog = null; }
+        setTimeout(speakNext, i < sentences.length ? 180 : 0);
+      };
+      u.onend = advance;
+      u.onerror = (ev) => {
+        const err = ev && ev.error;
+        if (session !== playSessionId) return;
+        if (err === "interrupted" || err === "canceled") { settled = true; return; }
+        advance();
+      };
+
+      const estMs = (sentence.length / (11 * rate)) * 1000;
+      const armWatchdog = (ms) => {
+        speechWatchdog = setTimeout(() => {
+          if (settled || session !== playSessionId) return;
+          let stillSpeaking = false;
+          try { stillSpeaking = sy.speaking && !sy.paused; } catch (e) { /* ignore */ }
+          if (stillSpeaking) { armWatchdog(3000); return; }
+          advance();
+        }, ms);
+      };
+      armWatchdog(Math.max(8000, estMs * 2.5 + 4000));
+
+      try { sy.speak(u); } catch (e) { advance(); }
+    };
+
+    setTimeout(speakNext, 60);
   }
 
   function stopDiagramPlayer() {
@@ -297,25 +496,54 @@
     cancelSpeech();
   }
 
+  function advancePlayerStep() {
+    const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
+    const tl = diag.timeline || [];
+    if (!diagPlayer.playing) return;
+    if (diagPlayer.stepIdx + 1 < tl.length) {
+      diagPlayer.stepIdx++;
+      schedulePlayerStep();
+    } else {
+      stopDiagramPlayer();
+      renderDiagram();
+      showToast("Explicação concluída!");
+    }
+  }
+
   function schedulePlayerStep() {
     const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
     const tl = diag.timeline || [];
     if (!tl.length || !diagPlayer.playing) return;
+    if (diagPlayer.timeout) { clearTimeout(diagPlayer.timeout); diagPlayer.timeout = null; }
     const step = tl[diagPlayer.stepIdx] || tl[0];
     state.selectedNode[diag.id] = step.nodeId;
     renderDiagram();
-    speakPtBr(step.speech || step.caption);
-    diagPlayer.timeout = setTimeout(() => {
-      if (!diagPlayer.playing) return;
-      if (diagPlayer.stepIdx + 1 < tl.length) {
-        diagPlayer.stepIdx++;
-        schedulePlayerStep();
-      } else {
-        stopDiagramPlayer();
-        renderDiagram();
-        showToast("Explicação concluída!");
-      }
-    }, step.durationMs || 4200);
+    if (diagPlayer.audioOn && synth()) {
+      speakSequence(step.speech || step.caption, () => {
+        if (!diagPlayer.playing || !diagPlayer.audioOn) return;
+        diagPlayer.timeout = setTimeout(() => {
+          diagPlayer.timeout = null;
+          advancePlayerStep();
+        }, TTS_GAP_MS);
+      });
+    } else {
+      diagPlayer.timeout = setTimeout(() => {
+        diagPlayer.timeout = null;
+        advancePlayerStep();
+      }, step.durationMs || 4200);
+    }
+  }
+
+  function voiceOptionsHtml() {
+    const list = listPtVoices();
+    const saved = getSavedVoiceName();
+    const chosen = pickVoice();
+    if (!list.length) return '<option value="">Voz padrão do sistema</option>';
+    return list.map((v) => {
+      const selected = saved ? v.name === saved : (chosen && v.name === chosen.name);
+      const natural = /natural|neural|online|google|enhanced|premium/i.test(v.name) ? " ★" : "";
+      return '<option value="' + escapeHtml(v.name) + '"' + (selected ? " selected" : "") + '>' + escapeHtml(v.name) + natural + '</option>';
+    }).join("");
   }
 
   function renderDiagramPlayer(diag) {
@@ -336,26 +564,38 @@
     const idx = Math.max(0, Math.min(diagPlayer.stepIdx, tl.length - 1));
     const cur = tl[idx];
     const pct = Math.round(((idx + 1) / tl.length) * 100);
-    const hasSpeech = typeof window !== "undefined" && "speechSynthesis" in window;
+    const hasSpeech = !!synth();
+    const rate = getTtsRate();
 
-    bar.innerHTML = `
-      <div class="player-controls">
-        <button class="btn btn-primary" id="btnPlayerPlay">${diagPlayer.playing ? "⏸ Pausar" : "▶ Reproduzir"}</button>
-        <button class="btn" id="btnPlayerPrev" title="Passo anterior" ${idx === 0 ? "disabled" : ""}>⏮</button>
-        <button class="btn" id="btnPlayerNext" title="Próximo passo" ${idx >= tl.length - 1 ? "disabled" : ""}>⏭</button>
-        <button class="btn btn-ghost" id="btnPlayerRestart" title="Reiniciar">↺</button>
-        ${hasSpeech ? `<button class="btn ${diagPlayer.audioOn ? "btn-emerald" : "btn-ghost"}" id="btnPlayerAudio">${diagPlayer.audioOn ? "🔊 Áudio ON" : "🔇 Ouvir (pt-BR)"}</button>` : ""}
-        <span class="badge badge-sky" style="margin-left:auto;">${idx + 1} / ${tl.length}</span>
-      </div>
-      <div class="player-progress"><div class="player-progress-fill" style="width:${pct}%;"></div></div>
-      <div class="player-caption">${escapeHtml(cur.caption)}</div>
-    `;
+    let html = '<div class="player-controls">';
+    html += '<button class="btn btn-primary" id="btnPlayerPlay">' + (diagPlayer.playing ? "⏸ Pausar" : "▶ Reproduzir") + '</button>';
+    html += '<button class="btn" id="btnPlayerPrev" title="Passo anterior"' + (idx === 0 ? " disabled" : "") + '>⏮</button>';
+    html += '<button class="btn" id="btnPlayerNext" title="Próximo passo"' + (idx >= tl.length - 1 ? " disabled" : "") + '>⏭</button>';
+    html += '<button class="btn btn-ghost" id="btnPlayerRestart" title="Reiniciar">↺</button>';
+    if (hasSpeech) {
+      html += '<button class="btn ' + (diagPlayer.audioOn ? "btn-emerald" : "btn-ghost") + '" id="btnPlayerAudio">' + (diagPlayer.audioOn ? "🔊 Áudio ON" : "🔇 Ouvir (pt-BR)") + '</button>';
+      html += '<select class="player-select" id="playerTtsRate" aria-label="Velocidade da narração" title="Velocidade da narração">';
+      html += '<option value="0.9"' + (rate === 0.9 ? " selected" : "") + '>0.9x</option>';
+      html += '<option value="0.98"' + (rate === TTS_DEFAULT_RATE ? " selected" : "") + '>1.0x</option>';
+      html += '<option value="1.15"' + (rate === 1.15 ? " selected" : "") + '>1.15x</option>';
+      html += '</select>';
+      html += '<select class="player-select player-select-voice" id="playerTtsVoice" aria-label="Voz em português" title="Voz da narração (pt-BR)">';
+      html += voiceOptionsHtml();
+      html += '</select>';
+    }
+    html += '<span class="badge badge-sky" style="margin-left:auto;">' + (idx + 1) + ' / ' + tl.length + '</span>';
+    html += '</div>';
+    html += '<div class="player-progress"><div class="player-progress-fill" style="width:' + pct + '%;"></div></div>';
+    html += '<div class="player-caption">' + escapeHtml(cur.caption) + '</div>';
+    bar.innerHTML = html;
 
     const playBtn = document.getElementById("btnPlayerPlay");
     const prevBtn = document.getElementById("btnPlayerPrev");
     const nextBtn = document.getElementById("btnPlayerNext");
     const restBtn = document.getElementById("btnPlayerRestart");
     const audBtn = document.getElementById("btnPlayerAudio");
+    const rateSel = document.getElementById("playerTtsRate");
+    const voiceSel = document.getElementById("playerTtsVoice");
 
     if (playBtn) {
       playBtn.addEventListener("click", () => {
@@ -369,24 +609,21 @@
         }
       });
     }
-    if (prevBtn) {
-      prevBtn.addEventListener("click", () => {
-        stopDiagramPlayer();
-        diagPlayer.stepIdx = Math.max(0, idx - 1);
-        state.selectedNode[diag.id] = tl[diagPlayer.stepIdx].nodeId;
+    const jumpTo = (newIdx) => {
+      const wasPlaying = diagPlayer.playing;
+      stopDiagramPlayer();
+      diagPlayer.stepIdx = newIdx;
+      state.selectedNode[diag.id] = tl[newIdx].nodeId;
+      if (wasPlaying) {
+        diagPlayer.playing = true;
+        schedulePlayerStep();
+      } else {
         renderDiagram();
-        if (diagPlayer.audioOn) speakPtBr(tl[diagPlayer.stepIdx].speech);
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        stopDiagramPlayer();
-        diagPlayer.stepIdx = Math.min(tl.length - 1, idx + 1);
-        state.selectedNode[diag.id] = tl[diagPlayer.stepIdx].nodeId;
-        renderDiagram();
-        if (diagPlayer.audioOn) speakPtBr(tl[diagPlayer.stepIdx].speech);
-      });
-    }
+        if (diagPlayer.audioOn) speakSequence(tl[newIdx].speech || tl[newIdx].caption);
+      }
+    };
+    if (prevBtn) prevBtn.addEventListener("click", () => jumpTo(Math.max(0, idx - 1)));
+    if (nextBtn) nextBtn.addEventListener("click", () => jumpTo(Math.min(tl.length - 1, idx + 1)));
     if (restBtn) {
       restBtn.addEventListener("click", () => {
         stopDiagramPlayer();
@@ -397,13 +634,55 @@
     }
     if (audBtn) {
       audBtn.addEventListener("click", () => {
+        const wasPlaying = diagPlayer.playing;
         diagPlayer.audioOn = !diagPlayer.audioOn;
-        if (!diagPlayer.audioOn) cancelSpeech();
-        else speakPtBr(cur.speech || cur.caption);
-        renderDiagramPlayer(diag);
+        if (wasPlaying) {
+          if (diagPlayer.timeout) { clearTimeout(diagPlayer.timeout); diagPlayer.timeout = null; }
+          cancelSpeech();
+          schedulePlayerStep();
+        } else {
+          if (!diagPlayer.audioOn) cancelSpeech();
+          else speakSequence(cur.speech || cur.caption);
+          renderDiagramPlayer(diag);
+        }
+      });
+    }
+    const restartNarrationIfActive = () => {
+      if (!diagPlayer.audioOn) return;
+      if (diagPlayer.playing) {
+        if (diagPlayer.timeout) { clearTimeout(diagPlayer.timeout); diagPlayer.timeout = null; }
+        cancelSpeech();
+        schedulePlayerStep();
+      } else {
+        speakSequence(cur.speech || cur.caption);
+      }
+    };
+    if (rateSel) {
+      rateSel.addEventListener("change", () => {
+        try { localStorage.setItem(TTS_RATE_KEY, rateSel.value); } catch (e) { /* ignore */ }
+        restartNarrationIfActive();
+      });
+    }
+    if (voiceSel) {
+      voiceSel.addEventListener("change", () => {
+        try { localStorage.setItem(TTS_VOICE_KEY, voiceSel.value); } catch (e) { /* ignore */ }
+        restartNarrationIfActive();
       });
     }
   }
+
+  (function initVoiceLoading() {
+    const sy = synth();
+    if (!sy) return;
+    refreshVoices();
+    const onVoices = () => {
+      refreshVoices();
+      const sel = document.getElementById("playerTtsVoice");
+      if (sel) sel.innerHTML = voiceOptionsHtml();
+    };
+    if (typeof sy.addEventListener === "function") sy.addEventListener("voiceschanged", onVoices);
+    else sy.onvoiceschanged = onVoices;
+  })();
 
   function renderDiagram() {
     const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;

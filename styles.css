@@ -762,3 +762,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .cloud-pill { padding: 0.36rem 0.55rem; font-size: 0.72rem; }
   .cloud-modal-actions { grid-template-columns: 1fr; }
 }
+
+/* ==================== CONTROLES DE VOZ DA NARRAÇÃO ==================== */
+.player-select {
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-family: inherit;
+  cursor: pointer;
+  max-width: 100%;
+}
+.player-select-voice { max-width: 220px; }
+@media (max-width: 768px) {
+  .player-select { font-size: 16px; padding: 0.45rem 0.5rem; }
+  .player-select-voice { flex: 1 1 160px; max-width: 100%; }
+}
