@@ -32,6 +32,7 @@
   function defaultState() {
     return {
       theme: "dark",
+      speechRate: 1,
       activeDiag: "ciclo",
       selectedNode: { ciclo: "gatilho", urge: "pico", memoria: "gargalo", ia: "ativa", exposicao: "degrau1" },
       horizon: 1,
@@ -261,239 +262,207 @@
   /* ==================== MINI-PLAYER ANIMADO DOS 5 DIAGRAMAS ==================== */
   let diagPlayer = {
     playing: false,
+    paused: false,
     stepIdx: 0,
     timeout: null,
     audioOn: false,
-    diagId: null
+    diagId: null,
+    visualRemaining: 0,
+    visualStartedAt: 0,
+    gapPending: false
   };
 
-  /* ---- Narração pt-BR: frases curtas encadeadas por onend, sem corte por timer ---- */
-  const TTS_VOICE_KEY = "pdi_tts_voice";
+  /* ---- Narração com voz neural masculina pré-gerada (pt-BR-AntonioNeural, arquivos audio/<diag>-<passo>.mp3) ---- */
   const TTS_RATE_KEY = "pdi_tts_rate";
-  const TTS_DEFAULT_RATE = 0.98;
-  const TTS_GAP_MS = 500;
-  let playSessionId = 0;
-  let activeUtterance = null;
-  let speechWatchdog = null;
-  let speechKeepAlive = null;
-  let cachedVoices = [];
+  const AUDIO_GAP_MS = 500;
+  let narrationAudio = null;     // um único elemento <audio> reutilizado (compatível com iPhone)
+  let preloadAudio = null;
+  let audioSessionId = 0;        // invalida callbacks de áudios antigos
+  let fallbackUtterance = null;  // referência viva do fallback speechSynthesis
+  let fallbackSessionId = 0;
 
   function synth() {
     return (typeof window !== "undefined" && window.speechSynthesis) ? window.speechSynthesis : null;
   }
 
-  function refreshVoices() {
-    const sy = synth();
-    if (!sy || !sy.getVoices) return;
-    try { cachedVoices = sy.getVoices() || []; } catch (e) { cachedVoices = []; }
-  }
-
-  function voiceScore(v) {
-    const name = String(v.name || "").toLowerCase();
-    const lang = String(v.lang || "").toLowerCase().replace("_", "-");
-    let score = 0;
-    if (lang === "pt-br") score += 40;
-    else if (lang.startsWith("pt")) score += 20;
-    if (/natural|neural/.test(name)) score += 60;
-    if (/online/.test(name)) score += 25;
-    if (/google/.test(name)) score += 45;
-    if (/enhanced|premium|aprimorad/.test(name)) score += 40;
-    if (/francisca|antonio|thalita|luciana|felipe|google portugu/.test(name)) score += 15;
-    if (/compact|rob[oó]tic/.test(name)) score -= 20;
-    if (/\b(maria|daniel)\b/.test(name) && !/natural|neural|online|enhanced|premium/.test(name)) score -= 15;
-    if (v.localService === false) score += 5;
-    return score;
-  }
-
-  function listPtVoices() {
-    refreshVoices();
-    return cachedVoices
-      .filter((v) => String(v.lang || "").toLowerCase().replace("_", "-").startsWith("pt"))
-      .sort((a, b) => voiceScore(b) - voiceScore(a));
-  }
-
-  function getSavedVoiceName() {
-    try { return localStorage.getItem(TTS_VOICE_KEY) || ""; } catch (e) { return ""; }
-  }
-
-  function pickVoice() {
-    const list = listPtVoices();
-    if (!list.length) return null;
-    const saved = getSavedVoiceName();
-    if (saved) {
-      const found = list.find((v) => v.name === saved);
-      if (found) return found;
-    }
-    return list[0];
-  }
-
-  function getTtsRate() {
+  function getSpeechRate() {
+    const r = Number(state.speechRate);
+    if (r === 0.9 || r === 1 || r === 1.15) return r;
     try {
-      const r = parseFloat(localStorage.getItem(TTS_RATE_KEY) || "");
-      if (r === 0.9 || r === TTS_DEFAULT_RATE || r === 1.15) return r;
+      const saved = parseFloat(localStorage.getItem(TTS_RATE_KEY) || "");
+      if (saved === 0.9 || saved === 1.15) return saved;
     } catch (e) { /* ignore */ }
-    return TTS_DEFAULT_RATE;
+    return 1;
   }
 
-  const NUM_PT = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez",
-    "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove", "vinte"];
-  function numPt(n) {
-    const i = Number(n);
-    return Number.isInteger(i) && i >= 0 && i <= 20 ? NUM_PT[i] : String(n);
+  function narrationSrc(diagId, idx) {
+    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3";
   }
 
-  function prepareSpokenText(raw) {
-    let t = String(raw == null ? "" : raw);
-    t = t.replace(/→|->/g, ", levando a ");
-    t = t.replace(/[←↔]/g, ", ");
-    t = t.replace(/·/g, ". ");
-    t = t.replace(/\b(\d{1,3})\s*\/\s*(\d{1,3})\s*(min|h|dia|semana)\b/gi, "$1 por $3");
-    t = t.replace(/\b70\s*\/\s*30\b/g, "setenta trinta");
-    t = t.replace(/\b(\d{1,2})\s*\/\s*(\d{1,2})\b/g, "$1 de $2");
-    t = t.replace(/(\d+)\s*[–—-]\s*(\d+)/g, (m, a, b) => numPt(a) + " a " + numPt(b));
-    t = t.replace(/≥\s*/g, "pelo menos ");
-    t = t.replace(/≤\s*/g, "até ");
-    t = t.replace(/~\s*/g, "cerca de ");
-    t = t.replace(/\bTCC\b/g, "terapia cognitivo comportamental");
-    t = t.replace(/\bACT\b/g, "terapia de aceitação e compromisso");
-    t = t.replace(/\bTDAH\b/g, "T D A H");
-    t = t.replace(/\bIAs\b/g, "inteligências artificiais");
-    t = t.replace(/\bIA\b/g, "inteligência artificial");
-    t = t.replace(/\bSe Então\b/g, "se, então");
-    t = t.replace(/\boffloading\b/gi, "delegação");
-    t = t.replace(/\b(\d+)\s*s\b/g, "$1 segundos");
-    t = t.replace(/\bmin\b/g, "minutos");
-    t = t.replace(/[()\[\]{}"]/g, " ");
-    t = t.replace(/[“”]/g, " ");
-    t = t.replace(/\s*[—–]\s*/g, ", ");
-    t = t.replace(/\s*:\s*/g, ": ");
-    t = t.replace(/\s+([,.;:!?])/g, "$1");
-    t = t.replace(/([,.;:!?])(?=[^\s,.;:!?])/g, "$1 ");
-    t = t.replace(/\s{2,}/g, " ").trim();
-    if (t && !/[.!?]$/.test(t)) t += ".";
-    return t;
-  }
-
-  function splitSpokenSentences(text, maxLen) {
-    const limit = maxLen || 150;
-    const parts = String(text || "").match(/[^.!?;]+[.!?;]+|[^.!?;]+$/g) || [];
-    const out = [];
-    for (let p of parts) {
-      p = p.trim();
-      if (!p) continue;
-      while (p.length > limit) {
-        let cut = p.lastIndexOf(",", limit);
-        if (cut < 40) cut = p.lastIndexOf(" ", limit);
-        if (cut < 20) cut = limit;
-        out.push(p.slice(0, cut + (p[cut] === "," ? 1 : 0)).trim());
-        p = p.slice(cut + 1).trim();
-      }
-      if (p) out.push(p);
+  function getNarrationAudio() {
+    if (!narrationAudio && typeof Audio !== "undefined") {
+      narrationAudio = new Audio();
+      narrationAudio.preload = "auto";
     }
-    const merged = [];
-    for (const frag of out) {
-      const prev = merged[merged.length - 1];
-      if (prev && prev.length < 14 && (prev.length + 1 + frag.length) <= limit) {
-        merged[merged.length - 1] = prev + " " + frag;
-      } else {
-        merged.push(frag);
-      }
+    return narrationAudio;
+  }
+
+  function stopFallbackSpeech() {
+    fallbackSessionId++;
+    fallbackUtterance = null;
+    try { const sy = synth(); if (sy) sy.cancel(); } catch (e) { /* ignore */ }
+  }
+
+  function releaseNarrationAudio() {
+    audioSessionId++;
+    const au = narrationAudio;
+    if (au) {
+      au.onended = null;
+      au.onerror = null;
+      try { au.pause(); } catch (e) { /* ignore */ }
     }
-    return merged;
+    stopFallbackSpeech();
   }
 
-  function clearSpeechTimers() {
-    if (speechWatchdog) { clearTimeout(speechWatchdog); speechWatchdog = null; }
-    if (speechKeepAlive) { clearInterval(speechKeepAlive); speechKeepAlive = null; }
-  }
+  function cancelSpeech() { releaseNarrationAudio(); }
 
-  function cancelSpeech() {
-    playSessionId++;
-    clearSpeechTimers();
-    activeUtterance = null;
+  function preloadNextStep(diag, tl, idx) {
+    if (idx + 1 >= tl.length || typeof Audio === "undefined") return;
     try {
-      const sy = synth();
-      if (sy) sy.cancel();
-    } catch (e) { /* silent fallback */ }
+      preloadAudio = new Audio();
+      preloadAudio.preload = "auto";
+      preloadAudio.src = narrationSrc(diag.id, idx + 1);
+      preloadAudio.load();
+    } catch (e) { /* ignore */ }
   }
 
-  function speakSequence(text, onDone) {
+  function clearPlayerTimeout() {
+    if (diagPlayer.timeout) { clearTimeout(diagPlayer.timeout); diagPlayer.timeout = null; }
+  }
+
+  /* Chamado quando a narração da etapa termina de verdade (evento ended) */
+  function onNarrationFinished(session) {
+    if (session !== audioSessionId) return;
+    if (!diagPlayer.playing || !diagPlayer.audioOn) return;
+    diagPlayer.gapPending = true;
+    clearPlayerTimeout();
+    diagPlayer.timeout = setTimeout(() => {
+      diagPlayer.timeout = null;
+      diagPlayer.gapPending = false;
+      advancePlayerStep();
+    }, AUDIO_GAP_MS);
+  }
+
+  /* Fallback: só usado se o .mp3 falhar (ex.: erro de rede) */
+  function fallbackSpeak(text, session) {
     const sy = synth();
-    const session = ++playSessionId;
-    clearSpeechTimers();
-    const finish = () => {
-      if (session !== playSessionId) return;
-      clearSpeechTimers();
-      activeUtterance = null;
-      if (typeof onDone === "function") onDone();
-    };
-    if (!sy || !text) { finish(); return; }
-    const sentences = splitSpokenSentences(prepareSpokenText(text));
-    if (!sentences.length) { finish(); return; }
-    try { sy.cancel(); } catch (e) { /* ignore */ }
-
-    const voice = pickVoice();
-    const rate = getTtsRate();
-    let i = 0;
-
-    speechKeepAlive = setInterval(() => {
-      if (session !== playSessionId) { clearSpeechTimers(); return; }
-      try { if (sy.speaking && sy.paused) sy.resume(); } catch (e) { /* ignore */ }
-    }, 5000);
-
-    const speakNext = () => {
-      if (session !== playSessionId) return;
-      if (i >= sentences.length) { finish(); return; }
-      const sentence = sentences[i++];
-      let u;
-      try {
-        u = new SpeechSynthesisUtterance(sentence);
-      } catch (e) { finish(); return; }
+    if (!sy || !text || typeof SpeechSynthesisUtterance === "undefined") {
+      onNarrationFinished(session);
+      return;
+    }
+    const fs = ++fallbackSessionId;
+    try {
+      sy.cancel();
+      const u = new SpeechSynthesisUtterance(String(text).replace(/\bIA\b/g, "inteligência artificial"));
       u.lang = "pt-BR";
-      u.rate = rate;
-      u.pitch = 1.0;
-      u.volume = 1.0;
-      if (voice) u.voice = voice;
-      activeUtterance = u;
-
-      let settled = false;
-      const advance = () => {
-        if (settled || session !== playSessionId) return;
-        settled = true;
-        if (speechWatchdog) { clearTimeout(speechWatchdog); speechWatchdog = null; }
-        setTimeout(speakNext, i < sentences.length ? 180 : 0);
-      };
-      u.onend = advance;
+      u.rate = getSpeechRate();
+      u.pitch = 0.95;
+      const voices = sy.getVoices ? sy.getVoices() : [];
+      const male = voices.find((v) => /pt/i.test(v.lang || "") && /antonio|daniel|felipe|humberto|male/i.test(v.name || ""));
+      const pt = male || voices.find((v) => /pt-br/i.test((v.lang || "").replace("_", "-")));
+      if (pt) u.voice = pt;
+      const done = () => { if (fs === fallbackSessionId) onNarrationFinished(session); };
+      u.onend = done;
       u.onerror = (ev) => {
         const err = ev && ev.error;
-        if (session !== playSessionId) return;
-        if (err === "interrupted" || err === "canceled") { settled = true; return; }
-        advance();
+        if (err === "interrupted" || err === "canceled") return;
+        done();
       };
+      fallbackUtterance = u;
+      sy.speak(u);
+    } catch (e) {
+      onNarrationFinished(session);
+    }
+  }
 
-      const estMs = (sentence.length / (11 * rate)) * 1000;
-      const armWatchdog = (ms) => {
-        speechWatchdog = setTimeout(() => {
-          if (settled || session !== playSessionId) return;
-          let stillSpeaking = false;
-          try { stillSpeaking = sy.speaking && !sy.paused; } catch (e) { /* ignore */ }
-          if (stillSpeaking) { armWatchdog(3000); return; }
-          advance();
-        }, ms);
-      };
-      armWatchdog(Math.max(8000, estMs * 2.5 + 4000));
-
-      try { sy.speak(u); } catch (e) { advance(); }
+  function playStepNarration(diag, tl, idx, step, resume) {
+    const au = getNarrationAudio();
+    if (!au) { fallbackSpeak(step.speech || step.caption, audioSessionId); return; }
+    if (resume && narrationAudio && au.src && !au.ended && au.currentTime > 0) {
+      au.playbackRate = getSpeechRate();
+      const p = au.play();
+      if (p && p.catch) p.catch(() => { /* gesto necessário ou erro; usuário pode tocar de novo */ });
+      return;
+    }
+    releaseNarrationAudio();
+    const session = audioSessionId;
+    let failed = false;
+    const fail = () => {
+      if (failed || session !== audioSessionId) return;
+      failed = true;
+      fallbackSpeak(step.speech || step.caption, session);
     };
-
-    setTimeout(speakNext, 60);
+    au.onended = () => onNarrationFinished(session);
+    au.onerror = fail;
+    au.src = narrationSrc(diag.id, idx);
+    au.playbackRate = getSpeechRate();
+    try { au.currentTime = 0; } catch (e) { /* ignore */ }
+    const p = au.play();
+    if (p && p.catch) {
+      p.catch((err) => {
+        if (session !== audioSessionId) return;
+        if (err && err.name === "AbortError") return;
+        if (err && err.name === "NotAllowedError") {
+          showToast("Toque em Reproduzir para ouvir a narração.");
+          return;
+        }
+        fail();
+      });
+    }
+    preloadNextStep(diag, tl, idx);
   }
 
   function stopDiagramPlayer() {
-    if (diagPlayer.timeout) clearTimeout(diagPlayer.timeout);
-    diagPlayer.timeout = null;
+    clearPlayerTimeout();
     diagPlayer.playing = false;
-    cancelSpeech();
+    diagPlayer.paused = false;
+    diagPlayer.gapPending = false;
+    releaseNarrationAudio();
+  }
+
+  function pauseDiagramPlayer() {
+    if (!diagPlayer.playing) return;
+    clearPlayerTimeout();
+    if (!diagPlayer.audioOn) {
+      const elapsed = Date.now() - diagPlayer.visualStartedAt;
+      diagPlayer.visualRemaining = Math.max(300, diagPlayer.visualRemaining - elapsed);
+    }
+    if (narrationAudio) { try { narrationAudio.pause(); } catch (e) { /* ignore */ } }
+    try { const sy = synth(); if (sy && sy.speaking) sy.pause(); } catch (e) { /* ignore */ }
+    diagPlayer.playing = false;
+    diagPlayer.paused = true;
+  }
+
+  function resumeDiagramPlayer() {
+    if (!diagPlayer.paused) return;
+    diagPlayer.paused = false;
+    diagPlayer.playing = true;
+    if (diagPlayer.audioOn) {
+      if (diagPlayer.gapPending) {
+        diagPlayer.gapPending = false;
+        advancePlayerStep();
+        return;
+      }
+      const sy = synth();
+      if (sy && sy.paused && fallbackUtterance) { try { sy.resume(); } catch (e) { /* ignore */ } renderDiagram(); return; }
+      const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
+      const tl = diag.timeline || [];
+      playStepNarration(diag, tl, diagPlayer.stepIdx, tl[diagPlayer.stepIdx] || {}, true);
+      renderDiagram();
+    } else {
+      scheduleVisualTimer(diagPlayer.visualRemaining || 4200);
+      renderDiagram();
+    }
   }
 
   function advancePlayerStep() {
@@ -510,40 +479,33 @@
     }
   }
 
+  function scheduleVisualTimer(ms) {
+    clearPlayerTimeout();
+    diagPlayer.visualRemaining = ms;
+    diagPlayer.visualStartedAt = Date.now();
+    diagPlayer.timeout = setTimeout(() => {
+      diagPlayer.timeout = null;
+      advancePlayerStep();
+    }, ms);
+  }
+
   function schedulePlayerStep() {
     const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
     const tl = diag.timeline || [];
     if (!tl.length || !diagPlayer.playing) return;
-    if (diagPlayer.timeout) { clearTimeout(diagPlayer.timeout); diagPlayer.timeout = null; }
-    const step = tl[diagPlayer.stepIdx] || tl[0];
+    clearPlayerTimeout();
+    diagPlayer.gapPending = false;
+    const idx = Math.max(0, Math.min(diagPlayer.stepIdx, tl.length - 1));
+    const step = tl[idx] || tl[0];
     state.selectedNode[diag.id] = step.nodeId;
     renderDiagram();
-    if (diagPlayer.audioOn && synth()) {
-      speakSequence(step.speech || step.caption, () => {
-        if (!diagPlayer.playing || !diagPlayer.audioOn) return;
-        diagPlayer.timeout = setTimeout(() => {
-          diagPlayer.timeout = null;
-          advancePlayerStep();
-        }, TTS_GAP_MS);
-      });
+    if (diagPlayer.audioOn) {
+      // avança somente no evento ended do .mp3 (+ pausa natural de 500 ms)
+      playStepNarration(diag, tl, idx, step, false);
     } else {
-      diagPlayer.timeout = setTimeout(() => {
-        diagPlayer.timeout = null;
-        advancePlayerStep();
-      }, step.durationMs || 4200);
+      releaseNarrationAudio();
+      scheduleVisualTimer(step.durationMs || 4200);
     }
-  }
-
-  function voiceOptionsHtml() {
-    const list = listPtVoices();
-    const saved = getSavedVoiceName();
-    const chosen = pickVoice();
-    if (!list.length) return '<option value="">Voz padrão do sistema</option>';
-    return list.map((v) => {
-      const selected = saved ? v.name === saved : (chosen && v.name === chosen.name);
-      const natural = /natural|neural|online|google|enhanced|premium/i.test(v.name) ? " ★" : "";
-      return '<option value="' + escapeHtml(v.name) + '"' + (selected ? " selected" : "") + '>' + escapeHtml(v.name) + natural + '</option>';
-    }).join("");
   }
 
   function renderDiagramPlayer(diag) {
@@ -558,31 +520,26 @@
     }
     const selNode = state.selectedNode[diag.id] || diag.defaultNode;
     const matchedIdx = tl.findIndex((s) => s.nodeId === selNode);
-    if (!diagPlayer.playing && matchedIdx >= 0) {
+    if (!diagPlayer.playing && !diagPlayer.paused && matchedIdx >= 0) {
       diagPlayer.stepIdx = matchedIdx;
     }
     const idx = Math.max(0, Math.min(diagPlayer.stepIdx, tl.length - 1));
     const cur = tl[idx];
     const pct = Math.round(((idx + 1) / tl.length) * 100);
-    const hasSpeech = !!synth();
-    const rate = getTtsRate();
+    const rate = getSpeechRate();
+    const playLabel = diagPlayer.playing ? "⏸ Pausar" : (diagPlayer.paused ? "▶ Retomar" : "▶ Reproduzir");
 
     let html = '<div class="player-controls">';
-    html += '<button class="btn btn-primary" id="btnPlayerPlay">' + (diagPlayer.playing ? "⏸ Pausar" : "▶ Reproduzir") + '</button>';
+    html += '<button class="btn btn-primary" id="btnPlayerPlay">' + playLabel + '</button>';
     html += '<button class="btn" id="btnPlayerPrev" title="Passo anterior"' + (idx === 0 ? " disabled" : "") + '>⏮</button>';
     html += '<button class="btn" id="btnPlayerNext" title="Próximo passo"' + (idx >= tl.length - 1 ? " disabled" : "") + '>⏭</button>';
     html += '<button class="btn btn-ghost" id="btnPlayerRestart" title="Reiniciar">↺</button>';
-    if (hasSpeech) {
-      html += '<button class="btn ' + (diagPlayer.audioOn ? "btn-emerald" : "btn-ghost") + '" id="btnPlayerAudio">' + (diagPlayer.audioOn ? "🔊 Áudio ON" : "🔇 Ouvir (pt-BR)") + '</button>';
-      html += '<select class="player-select" id="playerTtsRate" aria-label="Velocidade da narração" title="Velocidade da narração">';
-      html += '<option value="0.9"' + (rate === 0.9 ? " selected" : "") + '>0.9x</option>';
-      html += '<option value="0.98"' + (rate === TTS_DEFAULT_RATE ? " selected" : "") + '>1.0x</option>';
-      html += '<option value="1.15"' + (rate === 1.15 ? " selected" : "") + '>1.15x</option>';
-      html += '</select>';
-      html += '<select class="player-select player-select-voice" id="playerTtsVoice" aria-label="Voz em português" title="Voz da narração (pt-BR)">';
-      html += voiceOptionsHtml();
-      html += '</select>';
-    }
+    html += '<button class="btn ' + (diagPlayer.audioOn ? "btn-emerald" : "btn-ghost") + '" id="btnPlayerAudio" title="Narração com voz neural masculina em português">' + (diagPlayer.audioOn ? "🔊 Voz IA ON" : "🔇 Voz IA OFF") + '</button>';
+    html += '<select class="player-select" id="playerTtsRate" aria-label="Velocidade da narração" title="Velocidade da narração">';
+    html += '<option value="0.9"' + (rate === 0.9 ? " selected" : "") + '>0.9x</option>';
+    html += '<option value="1"' + (rate === 1 ? " selected" : "") + '>1.0x</option>';
+    html += '<option value="1.15"' + (rate === 1.15 ? " selected" : "") + '>1.15x</option>';
+    html += '</select>';
     html += '<span class="badge badge-sky" style="margin-left:auto;">' + (idx + 1) + ' / ' + tl.length + '</span>';
     html += '</div>';
     html += '<div class="player-progress"><div class="player-progress-fill" style="width:' + pct + '%;"></div></div>';
@@ -595,13 +552,14 @@
     const restBtn = document.getElementById("btnPlayerRestart");
     const audBtn = document.getElementById("btnPlayerAudio");
     const rateSel = document.getElementById("playerTtsRate");
-    const voiceSel = document.getElementById("playerTtsVoice");
 
     if (playBtn) {
       playBtn.addEventListener("click", () => {
         if (diagPlayer.playing) {
-          stopDiagramPlayer();
+          pauseDiagramPlayer();
           renderDiagram();
+        } else if (diagPlayer.paused) {
+          resumeDiagramPlayer();
         } else {
           if (diagPlayer.stepIdx >= tl.length - 1) diagPlayer.stepIdx = 0;
           diagPlayer.playing = true;
@@ -611,15 +569,19 @@
     }
     const jumpTo = (newIdx) => {
       const wasPlaying = diagPlayer.playing;
+      const wasPaused = diagPlayer.paused;
       stopDiagramPlayer();
       diagPlayer.stepIdx = newIdx;
       state.selectedNode[diag.id] = tl[newIdx].nodeId;
       if (wasPlaying) {
         diagPlayer.playing = true;
         schedulePlayerStep();
+      } else if (wasPaused) {
+        diagPlayer.paused = true;
+        renderDiagram();
       } else {
         renderDiagram();
-        if (diagPlayer.audioOn) speakSequence(tl[newIdx].speech || tl[newIdx].caption);
+        if (diagPlayer.audioOn) playStepNarration(diag, tl, newIdx, tl[newIdx], false);
       }
     };
     if (prevBtn) prevBtn.addEventListener("click", () => jumpTo(Math.max(0, idx - 1)));
@@ -636,53 +598,32 @@
       audBtn.addEventListener("click", () => {
         const wasPlaying = diagPlayer.playing;
         diagPlayer.audioOn = !diagPlayer.audioOn;
+        if (diagPlayer.paused) {
+          stopDiagramPlayer();
+          renderDiagram();
+          return;
+        }
         if (wasPlaying) {
-          if (diagPlayer.timeout) { clearTimeout(diagPlayer.timeout); diagPlayer.timeout = null; }
-          cancelSpeech();
+          clearPlayerTimeout();
+          releaseNarrationAudio();
           schedulePlayerStep();
         } else {
-          if (!diagPlayer.audioOn) cancelSpeech();
-          else speakSequence(cur.speech || cur.caption);
+          if (!diagPlayer.audioOn) releaseNarrationAudio();
+          else playStepNarration(diag, tl, idx, cur, false);
           renderDiagramPlayer(diag);
         }
       });
     }
-    const restartNarrationIfActive = () => {
-      if (!diagPlayer.audioOn) return;
-      if (diagPlayer.playing) {
-        if (diagPlayer.timeout) { clearTimeout(diagPlayer.timeout); diagPlayer.timeout = null; }
-        cancelSpeech();
-        schedulePlayerStep();
-      } else {
-        speakSequence(cur.speech || cur.caption);
-      }
-    };
     if (rateSel) {
       rateSel.addEventListener("change", () => {
-        try { localStorage.setItem(TTS_RATE_KEY, rateSel.value); } catch (e) { /* ignore */ }
-        restartNarrationIfActive();
-      });
-    }
-    if (voiceSel) {
-      voiceSel.addEventListener("change", () => {
-        try { localStorage.setItem(TTS_VOICE_KEY, voiceSel.value); } catch (e) { /* ignore */ }
-        restartNarrationIfActive();
+        const r = parseFloat(rateSel.value);
+        state.speechRate = (r === 0.9 || r === 1.15) ? r : 1;
+        try { localStorage.setItem(TTS_RATE_KEY, String(state.speechRate)); } catch (e) { /* ignore */ }
+        saveState();
+        if (narrationAudio) narrationAudio.playbackRate = state.speechRate;
       });
     }
   }
-
-  (function initVoiceLoading() {
-    const sy = synth();
-    if (!sy) return;
-    refreshVoices();
-    const onVoices = () => {
-      refreshVoices();
-      const sel = document.getElementById("playerTtsVoice");
-      if (sel) sel.innerHTML = voiceOptionsHtml();
-    };
-    if (typeof sy.addEventListener === "function") sy.addEventListener("voiceschanged", onVoices);
-    else sy.onvoiceschanged = onVoices;
-  })();
 
   function renderDiagram() {
     const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
