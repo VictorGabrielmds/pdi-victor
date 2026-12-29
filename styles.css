@@ -890,3 +890,30 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .badge { white-space: normal; word-break: break-word; max-width: 100%; }
   .section-head { flex-wrap: wrap; gap: 0.5rem; }
 }
+
+/* ===== v7 · Matriz de Convergências e Divergências ===== */
+.author-matrix { margin-top: 1rem; }
+.matrix-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.matrix-head h3 { margin: 0; }
+.matrix-note { font-size: 0.8rem; color: var(--text-muted); margin: 0.45rem 0 0.7rem; line-height: 1.45; }
+.matrix-dims { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+.matrix-dims .seg-btn { min-height: 36px; }
+.matrix-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.matrix-card { background: var(--bg-subtle); border: 1px solid var(--border-strong); border-radius: 12px; padding: 0.7rem 0.75rem; min-width: 0; }
+.matrix-card p { font-size: 0.82rem; line-height: 1.45; margin: 0.4rem 0 0; overflow-wrap: anywhere; }
+.matrix-card ul { margin: 0.35rem 0 0; padding-left: 1.05rem; }
+.matrix-card li { font-size: 0.82rem; line-height: 1.45; margin-bottom: 0.3rem; }
+.matrix-author { font-weight: 800; font-size: 0.92rem; }
+.matrix-work { font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); }
+.matrix-src { display: inline-block; font-size: 0.66rem; font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sky); border: 1px solid var(--border-strong); border-radius: 6px; padding: 0.05rem 0.32rem; margin-right: 0.2rem; }
+.matrix-readings { margin-top: 0.8rem; }
+.matrix-readings summary { cursor: pointer; font-size: 0.84rem; font-weight: 700; min-height: 36px; display: flex; align-items: center; }
+.matrix-readings .matrix-grid { margin-top: 0.5rem; }
+@media (max-width: 640px) {
+  .matrix-grid { grid-template-columns: minmax(0, 1fr); }
+  .matrix-dims { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.2rem; }
+  .matrix-dims .seg-btn { flex: 0 0 auto; white-space: nowrap; }
+}
+
+.exercises-layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .exercises-layout { grid-template-columns: minmax(0, 1fr); } }

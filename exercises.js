@@ -164,6 +164,25 @@ window.PDI_EXERCISES = (function () {
         { key: "motivacaoJonas", label: "3. Minha ação hoje nasce de carência/medo (Motivação D) ou de construção genuína (Motivação B)? Onde aparece o Complexo de Jonas (medo de tentar e crescer)? (Maslow)", type: "textarea", placeholder: "Ex.: 'Motivação D na hora da carência; Complexo de Jonas quando digo que sou medíocre para não tentar estudar de verdade'" },
         { key: "escolhaAutonoma", label: "4. Qual é 1 escolha autônoma concreta que sustento hoje mesmo com desconforto?", type: "textarea", placeholder: "Ex.: 'Estudar 15 minutos no meu ritmo, sem celular por perto e sem depender de elogio'" }
       ]
+    },
+    {
+      id: "autoinvestigacao_profunda",
+      shortLabel: "12. Auto-Investigação Profunda",
+      title: "12. Auto-Investigação Profunda (Kierkegaard, Fromm, May & Maslow)",
+      citation: "Fundamento Filosófico / Teórico · Perguntas das sínteses do NotebookLM e do ChatGPT · Kierkegaard (1844) · Fromm (1941) · Rollo May (1953) · Maslow (1962)",
+      intro: "Diário de observação (relevância filosófica e intelectual; não constitui, por si mesma, evidência clínica de eficácia terapêutica). As perguntas ficam abertas à observação, sem pressupor que todo adiamento seja uma fuga existencial. Parte A: síntese do NotebookLM. Parte B: síntese do ChatGPT.",
+      fields: [
+        { key: "nlmVertigem", label: "A1 · Vertigem decisional (Kierkegaard — NotebookLM): Em quais situações desta semana estou chamando de “preguiça” ou “incapacidade” algo que, na prática, é a tentativa de anestesiar a angústia diante de uma escolha ainda aberta, agarrando-me a distrações ou rotinas automáticas?", type: "textarea", placeholder: "Descreva a situação, o dia e a distração usada, sem se julgar." },
+        { key: "nlmConformismo", label: "A2 · Conformismo e mercantilização (Fromm — NotebookLM): Quais das minhas metas, opiniões ou vínculos nascem de atividade espontânea e quais operam como “conformismo de autômato” ou adaptação mercantil (“quem esperam que eu seja?”) para evitar o isolamento?", type: "textarea", placeholder: "Separe: o que vem de mim / o que vem da expectativa de outros." },
+        { key: "nlmVazio", label: "A3 · Vazio e funcionamento externo (Rollo May — NotebookLM): Quando fico sem distrações ou plateia, o que aparece sob a sensação de vazio, e em que medida uso a narrativa de impotência para abrir mão do meu centro próprio?", type: "textarea", placeholder: "O que aparece quando não há distração nem plateia?" },
+        { key: "nlmJonas", label: "A4 · Fuga da capacidade (Maslow — NotebookLM): Em qual domínio prático estou usando o rótulo de mediocridade ou priorizando alívio imediato (Motivação D) para evitar o esforço e a responsabilidade de desenvolver uma capacidade real (Motivação B)?", type: "textarea", placeholder: "Ex.: estudos, trabalho, um projeto próprio." },
+        { key: "nlmAutoria", label: "A5 · Evasão da autoria (síntese — NotebookLM): Diante do desconforto de decisões já tomadas ou adiadas, com que frequência recorro a explicações externas (determinismo, culpa alheia ou circunstâncias) para evitar me reconhecer como autor das minhas escolhas?", type: "textarea", placeholder: "Observe a frequência e as explicações mais comuns." },
+        { key: "gptPossibilidade", label: "B1 · A possibilidade (Kierkegaard — ChatGPT): O que se tornaria concreto, irreversível ou de minha responsabilidade caso eu finalmente tomasse a decisão que venho adiando?", type: "textarea", placeholder: "O que mudaria de fato depois da decisão?" },
+        { key: "gptFuga", label: "B2 · A fuga (Fromm — ChatGPT): Em quais situações entrego a outras pessoas, hábitos ou sistemas a responsabilidade de pensar e decidir por mim? Que segurança encontro nisso?", type: "textarea", placeholder: "Pessoas, hábitos ou sistemas — e a segurança que oferecem." },
+        { key: "gptIdentidade", label: "B3 · A identidade (Rollo May — ChatGPT): Quais dos meus desejos permaneceriam se ninguém pudesse conhecer, admirar ou aprovar minhas realizações?", type: "textarea", placeholder: "Desejos que continuariam sem plateia." },
+        { key: "gptPotencialidade", label: "B4 · A potencialidade (Maslow — ChatGPT): O que me inquieta mais: descobrir que não possuo determinada capacidade ou descobrir que a possuo e ter de assumir as responsabilidades decorrentes dela?", type: "textarea", placeholder: "Qual das duas inquieta mais, e em que situação?" },
+        { key: "gptFuncao", label: "B5 · A função do comportamento (integração — ChatGPT): Quando interrompo uma atividade para buscar prazer imediato, o que eu estava sentindo nos instantes anteriores: angústia, tédio, solidão, insegurança, cansaço ou medo de falhar? O que mudou depois?", type: "textarea", placeholder: "Antes: ... / Depois: ..." }
+      ]
     }
   ];
 

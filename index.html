@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -57,7 +57,7 @@
 
       <div class="section-head" style="margin-top:0.5rem;">
         <div>
-          <h2>10 Cenas Animadas &amp; Diagramas Científicos</h2>
+          <h2>13 Cenas Animadas &amp; Diagramas Científicos</h2>
           <p>Selecione um mecanismo e clique em qualquer bloco do desenho para inspecionar e usar o timer integrado.</p>
         </div>
       </div>
@@ -75,12 +75,15 @@
           </div>
         </div>
         <div class="diag-group">
-          <span class="diag-group-label">Profundidade: Psicanálise · Humanismo · Existencial · Filosofia (7–10)</span>
+          <span class="diag-group-label">Profundidade: Psicanálise · Humanismo · Existencial · Filosofia (7–13)</span>
           <div class="diag-strip">
             <button class="diag-tab" data-diag="psicanalise">7. Psicanálise · Repetição &amp; Falso Self</button>
             <button class="diag-tab" data-diag="humanismo">8. Humanismo · Self Real × Ideal</button>
             <button class="diag-tab" data-diag="existencial">9. Existencial · Vazio &amp; Sentido</button>
             <button class="diag-tab" data-diag="fundamentos">10. Filosofia · Angústia, Liberdade &amp; Ser</button>
+            <button class="diag-tab" data-diag="abismo">11. Corredor das Possibilidades</button>
+            <button class="diag-tab" data-diag="conformismo">12. Circuito do Conformismo</button>
+            <button class="diag-tab" data-diag="bifurcacao">13. Segurança × Crescimento</button>
           </div>
         </div>
       </div>
@@ -92,6 +95,9 @@
         </div>
         <div class="inspector-box" id="diagramInspector"></div>
       </div>
+
+      <!-- v7: Matriz de Convergências e Divergências (NotebookLM + ChatGPT) -->
+      <div class="card author-matrix" id="authorMatrix" aria-labelledby="authorMatrixTitle"></div>
     </section>
 
     <!-- ==================== ABA 2: VISÃO 1–5 ANOS ==================== -->
@@ -202,7 +208,7 @@
 
       <div class="test-subnav" id="exercisePills" role="tablist" aria-label="Escolha o exercício"></div>
 
-      <div class="grid-2" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start;">
+      <div class="grid-2 exercises-layout">
         <div class="card" id="exerciseFormCard"></div>
         <div class="card" id="exerciseHistoryCard"></div>
       </div>
@@ -447,10 +453,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=6"></script>
-  <script src="diagrams.js?v=6"></script>
-  <script src="exercises.js?v=6"></script>
-  <script src="sync.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="data.js?v=7"></script>
+  <script src="diagrams.js?v=7"></script>
+  <script src="exercises.js?v=7"></script>
+  <script src="sync.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

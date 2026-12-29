@@ -296,7 +296,7 @@
   }
 
   function narrationSrc(diagId, idx) {
-    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=6";
+    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=7";
   }
 
   function getNarrationAudio() {
@@ -1880,10 +1880,56 @@
     }
   }
 
+
+  /* ==================== v7: MATRIZ DE CONVERGÊNCIAS E DIVERGÊNCIAS ==================== */
+  let matrixDim = "paralisia";
+  function renderAuthorMatrix() {
+    const wrap = document.getElementById("authorMatrix");
+    const M = DATA && DATA.AUTHOR_MATRIX;
+    if (!wrap || !M) return;
+    const dims = M.dimensions.concat([{ id: "convergencias", label: "Onde convergem" }]);
+    if (!dims.some((d) => d.id === matrixDim)) matrixDim = "paralisia";
+    let body = "";
+    if (matrixDim === "convergencias") {
+      body = '<div class="matrix-grid matrix-grid-2">' +
+        '<div class="matrix-card"><div class="matrix-src">NotebookLM</div><ul>' + M.convergences.nlm.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" +
+        '<div class="matrix-card"><div class="matrix-src">ChatGPT</div><ul>' + M.convergences.gpt.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" +
+        "</div>";
+    } else {
+      const dim = M.dimensions.find((d) => d.id === matrixDim);
+      body = '<div class="matrix-grid">' + M.authors.map((a) => {
+        const c = dim.cells[a.id] || {};
+        return '<div class="matrix-card" style="border-top:3px solid ' + a.color + ';">' +
+          '<div class="matrix-author" style="color:' + a.color + ';">' + escapeHtml(a.name) + "</div>" +
+          '<div class="matrix-work">' + escapeHtml(a.work) + "</div>" +
+          '<p><span class="matrix-src">NotebookLM</span> ' + escapeHtml(c.nlm || "") + "</p>" +
+          '<p><span class="matrix-src">ChatGPT</span> ' + escapeHtml(c.gpt || "") + "</p>" +
+          "</div>";
+      }).join("") + "</div>";
+    }
+    wrap.innerHTML =
+      '<div class="matrix-head"><h3 id="authorMatrixTitle">Matriz de Convergências e Divergências</h3>' +
+      '<span class="badge badge-amber">' + escapeHtml(M.epistemicTag) + "</span></div>" +
+      '<p class="matrix-note">' + escapeHtml(M.epistemicNote) + "</p>" +
+      '<div class="matrix-dims" role="tablist" aria-label="Dimensão da comparação">' +
+      dims.map((d) => '<button class="seg-btn ' + (d.id === matrixDim ? "active" : "") + '" role="tab" aria-selected="' + (d.id === matrixDim) + '" data-mdim="' + d.id + '">' + escapeHtml(d.label) + "</button>").join("") +
+      "</div>" + body +
+      '<details class="matrix-readings"><summary>Quatro leituras de um mesmo comportamento (ChatGPT): querer estudar e buscar distrações</summary><div class="matrix-grid">' +
+      M.readings.map((r) => '<div class="matrix-card"><div class="matrix-author">' + escapeHtml(r.author) + '</div><p>' + escapeHtml(r.q) + "</p></div>").join("") +
+      '</div><p class="matrix-note">São hipóteses interpretativas complementares, não explicações causais comprovadas.</p></details>';
+    wrap.querySelectorAll("[data-mdim]").forEach((b) => {
+      b.addEventListener("click", () => {
+        matrixDim = b.dataset.mdim;
+        renderAuthorMatrix();
+      });
+    });
+  }
+
   function initRender() {
     applyTheme();
     renderHeroKpis();
     renderDiagram();
+    renderAuthorMatrix();
     renderDomains();
     renderCompoundChart();
     renderPhase();

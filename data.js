@@ -1383,6 +1383,77 @@ window.PDI_DATA = (function () {
     }
   ];
 
+
+  /* ===== v7 · Matriz de Convergências e Divergências (NotebookLM + ChatGPT) ===== */
+  const AUTHOR_MATRIX = {
+    epistemicTag: "Fundamento Filosófico / Teórico",
+    epistemicNote: "Kierkegaard (O Conceito de Angústia), Erich Fromm (O Medo à Liberdade), Rollo May (O Homem à Procura de Si Mesmo) e Abraham Maslow (Introdução à Psicologia do Ser) possuem relevância filosófica e intelectual, mas não constituem, por si mesmas, evidências científicas de eficácia terapêutica. Matriz montada a partir das sínteses do seu NotebookLM e do seu ChatGPT.",
+    authors: [
+      { id: "kierkegaard", name: "Kierkegaard", work: "O Conceito de Angústia (1844)", color: "var(--accent)" },
+      { id: "fromm", name: "Fromm", work: "O Medo à Liberdade (1941)", color: "var(--rose)" },
+      { id: "may", name: "Rollo May", work: "O Homem à Procura de Si Mesmo (1953)", color: "var(--sky)" },
+      { id: "maslow", name: "Maslow", work: "Introdução à Psicologia do Ser (1962)", color: "var(--emerald)" }
+    ],
+    dimensions: [
+      {
+        id: "paralisia", label: "Paralisia diante da escolha",
+        cells: {
+          kierkegaard: { nlm: "“Vertigem da liberdade”: olhar para o aberto das próprias possibilidades. Escolher exige deixar outras alternativas de lado e assumir responsabilidade sem garantias.", gpt: "A pessoa pode ficar paralisada não por falta de alternativas, mas pela dificuldade de assumir as consequências de uma delas e renunciar às demais." },
+          fromm: { nlm: "A individuação deu a “liberdade de”, mas não a “liberdade para”. A paralisia vem do isolamento, da dúvida e da impotência após romper vínculos protetores.", gpt: "A independência não traz necessariamente segurança. A pessoa pode desejar ser livre e, ao mesmo tempo, procurar uma estrutura externa que decida por ela." },
+          may: { nlm: "“Vazio existencial” e obscurecimento da autoconsciência: apatia defensiva, indecisão e a convicção de não conseguir dirigir a própria trajetória.", gpt: "Quando a pessoa não reconhece claramente sentimentos, desejos e valores, perde referências internas. A questão é também a partir de quem se está escolhendo." },
+          maslow: { nlm: "Complexo de Jonas: medo da própria grandeza, evitação da responsabilidade e fuga dos próprios talentos; dizer-se “medíocre” antes de tentar.", gpt: "Tensão entre a necessidade de segurança e a possibilidade de crescimento; desenvolver capacidades pode ser vivido como ameaça." }
+        }
+      },
+      {
+        id: "fuga", label: "Fuga para prazer ou validação",
+        cells: {
+          kierkegaard: { nlm: "“Agarrar-se à finitude”: regressão ao estágio estético (prazeres imediatos, celular, jogos), apego a dogmatismos ou medir-se pela regra alheia.", gpt: "Distrações podem suspender temporariamente a necessidade de decidir. O problema não está no prazer em si, mas na função que ele desempenha." },
+          fromm: { nlm: "Conformismo de autômato, orientação mercantil (“quem vocês querem que eu seja?”), autoritarismo/simbiose, consumo e destrutividade.", gpt: "Três mecanismos de fuga: conformismo autômato, autoritarismo e destrutividade. Depender de aprovação é aplicação contemporânea, não exemplo original do autor." },
+          may: { nlm: "Sem clareza do que sente ou valoriza, funciona “de fora para dentro” (o “homem oco”), usando aprovação e gratificações imediatas como anestesia.", gpt: "A busca por estímulos e aprovação pode evitar o contato com o vazio e a solidão; a identidade passa a depender de como se é percebido." },
+          maslow: { nlm: "Recuo para a Motivação de Deficiência (D): tapar carências, buscar segurança e aprovação, evitando os Valores do Ser (B); também a dessacralização.", gpt: "Motivação D (carências e segurança) × Motivação B (capacidades e valor intrínseco). A motivação D não é necessariamente patológica." }
+        }
+      },
+      {
+        id: "autoria", label: "Medo da própria autoria",
+        cells: {
+          kierkegaard: { nlm: "Recusa do “salto qualitativo” rumo a uma existência singular; submissão à opinião da massa para evitar a responsabilidade intransferível de existir por si.", gpt: "Enquanto a possibilidade é só imaginada, não é preciso assumir consequências. Escolher torna uma possibilidade abstrata parte da própria existência." },
+          fromm: { nlm: "Servidão voluntária a autoridades, bolhas ou dogmas, abrindo mão do pensamento e do sentimento espontâneos por medo da solidão.", gpt: "Assumir a autoria é deixar a segurança da submissão a expectativas externas. A alternativa é a liberdade positiva: espontaneidade e vínculos não simbióticos." },
+          may: { nlm: "Falta de “coragem ontológica” para sustentar a ansiedade da diferenciação; recolhimento a uma “gaiola” comportamental e ao conformismo.", gpt: "Construir um centro próprio exige tolerar desaprovação, discordância e solidão. Nem toda ansiedade é construtiva." },
+          maslow: { nlm: "O esforço e a coragem contínuos para sustentar potenciais, e o temor de rejeição ligado à individuação, levam a um modo de vida adaptativo.", gpt: "O Complexo de Jonas: temer não só as limitações, mas também as próprias potencialidades e as responsabilidades que elas trazem." }
+        }
+      },
+      {
+        id: "divergencias", label: "Onde divergem",
+        cells: {
+          kierkegaard: { nlm: "Matriz: existencialismo filosófico e teologia. Superação teórica: salto qualitativo e existência singular.", gpt: "Investiga a relação do indivíduo com a possibilidade de escolher. Perspectiva filosófico-existencial. Problema central: angústia da possibilidade." },
+          fromm: { nlm: "Matriz: psicanálise social e teoria crítica. Superação teórica: liberdade positiva via trabalho espontâneo e amor produtivo.", gpt: "Investiga as condições sociais e psicológicas que levam a renunciar à liberdade. Perspectiva psicossocial. Problema central: peso da liberdade." },
+          may: { nlm: "Matriz: psicologia existencial-fenomenológica. Superação teórica: resgate do centro próprio e coragem ontológica.", gpt: "Investiga a capacidade de reconhecer a própria identidade e orientar-se por referências internas. Perspectiva psicológico-existencial." },
+          maslow: { nlm: "Matriz: psicologia humanista. Superação teórica: superar as defesas rumo aos Valores do Ser (B-values).", gpt: "Investiga os fundamentos motivacionais da ação e a resistência ao desenvolvimento das próprias potencialidades. Perspectiva humanista." }
+        }
+      }
+    ],
+    convergences: {
+      nlm: [
+        "Liberdade como fonte de tensão: os quatro rejeitam tratá-la como mero conforto; ela gera ansiedade ou angústia e exige elaboração.",
+        "Conformismo como defesa: adaptação passiva, dependência de validação externa e perda da singularidade reduzem o peso da responsabilidade individual.",
+        "A ansiedade não é reduzida a defeito mecânico: aparece como sinal de possibilidade aberta, tensão de individuação ou conflito entre segurança e crescimento."
+      ],
+      gpt: [
+        "A liberdade pode ser experimentada como fonte de desconforto.",
+        "O comportamento de fuga pode proporcionar segurança temporária.",
+        "A autonomia não se resume à ausência de restrições externas.",
+        "O desenvolvimento pessoal pode envolver conflitos, ansiedade e resistência.",
+        "Uma existência orientada só por expectativas externas pode comprometer a autonomia."
+      ]
+    },
+    readings: [
+      { author: "Kierkegaard", q: "Que possibilidade está sendo evitada?" },
+      { author: "Fromm", q: "Que responsabilidade está sendo delegada?" },
+      { author: "Rollo May", q: "De onde vem o desejo de estudar?" },
+      { author: "Maslow", q: "Que necessidade orienta cada comportamento?" }
+    ]
+  };
+
   return {
     SCI_TOPICS,
     ARTICLES,
@@ -1391,6 +1462,7 @@ window.PDI_DATA = (function () {
     PHASES,
     IF_THEN_PRESETS,
     TESTS,
-    TRACKER_HABITS
+    TRACKER_HABITS,
+    AUTHOR_MATRIX
   };
 })();

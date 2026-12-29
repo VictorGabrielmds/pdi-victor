@@ -580,7 +580,7 @@ window.PDI_DIAGRAMS = (function () {
       title: "6. Crise & Visão em Túnel (Plano de Segurança · Stanley-Brown)",
       subtitle: "Como a sobrecarga estreita o campo de visão (constrição cognitiva) e como cada passo clínico reabre o horizonte com segurança (Stanley & Brown, 2012).",
       defaultNode: "tunel",
-      timer: { label: "Respiração de Desaceleração (3 min)", seconds: 180, breath: true },
+      timer: { label: "Respiração de Desaceleração (3 min)", withBreath: true, presets: [{ label: "3 min", seconds: 180 }] },
       nodes: {
         tunel: {
           title: "1. Reconhecer a Visão em Túnel",
@@ -999,7 +999,298 @@ window.PDI_DIAGRAMS = (function () {
           </svg>
         `;
       }
-    }
+    },
+
+    /* ===== v7 · Sínteses NotebookLM + ChatGPT (Fundamento Filosófico / Teórico) ===== */
+    abismo: {
+      id: "abismo",
+      title: "11. O Corredor das Possibilidades & a Âncora da Finitude",
+      subtitle: "Kierkegaard (1844) · Rollo May (1953) — síntese NotebookLM + ChatGPT · Fundamento Filosófico / Teórico",
+      epistemicTag: "Fundamento Filosófico / Teórico",
+      epistemicNote: "Cena inspirada nas propostas visuais do NotebookLM (o aberto do possível e a âncora da finitude) e do ChatGPT (o corredor das possibilidades). As obras de Kierkegaard e Rollo May possuem relevância filosófica e intelectual, mas não constituem, por si mesmas, evidências científicas de eficácia terapêutica.",
+      defaultNode: "portas",
+      timer: null,
+      nodes: {
+        portas: {
+          title: "1. Diante de várias portas (Kierkegaard)",
+          badge: "Fundamento Filosófico · Kierkegaard",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "No 'corredor das possibilidades' (proposta do ChatGPT), a pessoa está diante de várias portas e não atravessa nenhuma. Para Kierkegaard, a angústia não tem objeto definido: ela nasce da abertura das possibilidades. A paralisia pode vir não da falta de alternativas, mas da dificuldade de assumir as consequências de uma delas e renunciar às demais.",
+          evidence: "Relevância filosófica e intelectual (não constitui evidência empírica de eficácia terapêutica). É uma hipótese interpretativa sobre o adiamento, não uma explicação causal comprovada.",
+          steps: [
+            "Observe se o travamento acontece justamente quando há mais de um caminho aberto.",
+            "Pergunta do ChatGPT: 'Que possibilidade está sendo evitada?'",
+            "Não é preciso responder tudo agora: apenas nomeie as portas que estão abertas."
+          ]
+        },
+        tensoes: {
+          title: "2. Duas forças opostas: atração e recuo",
+          badge: "Fundamento Filosófico · Kierkegaard · May",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "A síntese do NotebookLM descreve a ambivalência da angústia como 'antipatia simpatizante e simpatia antipatizante': uma força puxa para a possibilidade, outra recua diante da responsabilidade. Escolher um caminho implica deixar outros de lado e assumir responsabilidade sem garantias prévias. Para Rollo May, entra também a falta de 'coragem ontológica' para sustentar a ansiedade que acompanha a diferenciação.",
+          evidence: "Relevância filosófica e intelectual (não constitui evidência empírica de eficácia terapêutica). May observa que a ansiedade pode acompanhar o desenvolvimento da autonomia, mas isso não significa que toda ansiedade seja construtiva.",
+          steps: [
+            "Separe as duas forças: o que me atrai nesta escolha? Do que estou recuando?",
+            "Tratar o travamento como 'preguiça' pode esconder essa ambivalência (NotebookLM).",
+            "Registre as duas frases no Exercício 12, sem se julgar."
+          ]
+        },
+        ancora: {
+          title: "3. A âncora da finitude: rotina automática, distração, apatia",
+          badge: "Fundamento Filosófico · Kierkegaard · May",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "Para cessar a tontura, a pessoa 'agarra-se à finitude para nela firmar-se' (NotebookLM): prende-se a uma âncora pesada — rotina automática, distrações rápidas como celular e jogos, ou a apatia defensiva que May descreve. O ChatGPT lembra: o problema não está no prazer em si, mas na função que ele desempenha.",
+          evidence: "Relevância filosófica e intelectual (não constitui evidência empírica de eficácia terapêutica). Distrações podem suspender temporariamente a necessidade de decidir; o alívio não resolve necessariamente o conflito original.",
+          steps: [
+            "Identifique qual é a sua 'âncora' mais frequente quando uma decisão fica aberta.",
+            "Pergunte qual função ela cumpre: descansar, ou adiar o confronto com a escolha?",
+            "Sem condenar o prazer: observe a função, não o objeto."
+          ]
+        },
+        escolha: {
+          title: "4. Atravessar uma porta: da possibilidade à existência concreta",
+          badge: "Fundamento Filosófico · Kierkegaard · May",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "Enquanto uma possibilidade permanece apenas imaginada, não é preciso assumir suas consequências. Escolher significa transformar uma possibilidade abstrata em parte da própria existência (ChatGPT). Para May, isso pede recuperar o centro próprio; para Kierkegaard, o 'salto qualitativo' rumo a uma existência singular (NotebookLM).",
+          evidence: "Relevância filosófica e intelectual (não constitui evidência empírica de eficácia terapêutica). O propósito não é eliminar a angústia nem condenar o prazer, e sim compreender a função dos comportamentos.",
+          steps: [
+            "Escolha 1 porta e 1 passo pequeno e concreto que caiba hoje.",
+            "Aceite que atravessar uma porta deixa as outras para trás — isso faz parte de escolher.",
+            "Leve a observação ao psiquiatra se o travamento vier junto de sofrimento intenso."
+          ]
+        }
+      },
+      renderSvg(selected) {
+        const s = (id) => (selected === id ? "selected" : "");
+        const node = (id, x, num, l1, l2, col) => `
+            <g class="svg-node ${s(id)}" data-node="${id}">
+              <rect x="${x}" y="58" width="156" height="104" rx="14" fill="var(--bg-card)" stroke="${col}" stroke-width="2"/>
+              <text x="${x + 78}" y="86" text-anchor="middle" fill="${col}" font-size="11" font-family="var(--font-mono)" font-weight="700">${num}</text>
+              <text x="${x + 78}" y="112" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">${l1}</text>
+              <text x="${x + 78}" y="132" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">${l2}</text>
+            </g>`;
+        return `
+          <svg viewBox="0 0 720 262" role="img" aria-label="Diagrama: corredor das possibilidades e âncora da finitude">
+            <defs>
+              <marker id="arr-abismo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+              </marker>
+            </defs>
+            <path d="M 176 110 L 196 110" stroke="var(--accent)" stroke-width="2.3" fill="none" marker-end="url(#arr-abismo)"/>
+            <path d="M 352 110 L 372 110" stroke="var(--accent)" stroke-width="2.3" fill="none" marker-end="url(#arr-abismo)"/>
+            <path d="M 528 110 L 548 110" stroke="var(--emerald)" stroke-width="2.3" fill="none" marker-end="url(#arr-abismo)"/>
+            ${node("portas", 20, "1. PORTAS", "Várias", "possibilidades", "var(--accent)")}
+            ${node("tensoes", 196, "2. AMBIVALÊNCIA", "Atração ×", "recuo", "var(--sky)")}
+            ${node("ancora", 372, "3. ÂNCORA", "Finitude ·", "distração", "var(--rose)")}
+            ${node("escolha", 548, "4. ESCOLHA", "Atravessar", "1 porta", "var(--emerald)")}
+            <text x="360" y="204" text-anchor="middle" fill="var(--accent-text)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">FUNDAMENTO FILOSÓFICO / TEÓRICO · NÃO SUBSTITUI EVIDÊNCIA CLÍNICA EMPÍRICA</text>
+            <text x="360" y="230" text-anchor="middle" fill="var(--text-muted)" font-size="11">Clique em cada etapa ou dê Play para ouvir a explicação passo a passo</text>
+          </svg>
+        `;
+      }
+    },
+
+    conformismo: {
+      id: "conformismo",
+      title: "12. O Circuito do Conformismo e da Fuga",
+      subtitle: "Erich Fromm (1941), com Kierkegaard e Rollo May — síntese NotebookLM + ChatGPT · Fundamento Filosófico / Teórico",
+      epistemicTag: "Fundamento Filosófico / Teórico",
+      epistemicNote: "Cena inspirada no 'Circuito do Conformismo de Autômato' (NotebookLM) e no 'Circuito da fuga' (ChatGPT). A obra de Fromm possui relevância filosófica e intelectual, mas não constitui, por si mesma, evidência científica de eficácia terapêutica.",
+      defaultNode: "individuacao",
+      timer: null,
+      nodes: {
+        individuacao: {
+          title: "1. Individuação: 'liberdade de' sem 'liberdade para'",
+          badge: "Fundamento Filosófico · Fromm",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "Para Fromm, a individuação trouxe a 'liberdade de' (emancipação de amarras tradicionais), mas não garantiu a 'liberdade para' (realização positiva da individualidade). Romper vínculos protetores sem fortalecer o eu pode gerar isolamento, dúvida, impotência e insignificância. A pessoa pode desejar ser livre e, ao mesmo tempo, procurar uma estrutura externa que decida por ela.",
+          evidence: "Relevância filosófica e teórico-social (não constitui evidência empírica de eficácia terapêutica).",
+          steps: [
+            "Note em que áreas você ganhou independência, mas ainda se sente sem direção.",
+            "Pergunta do ChatGPT: 'Que responsabilidade está sendo delegada?'",
+            "Registre sem culpa: é uma observação, não um veredito."
+          ]
+        },
+        isolamento: {
+          title: "2. Medo à liberdade: a necessidade de aliviar a solidão",
+          badge: "Fundamento Filosófico · Fromm",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "Diante do isolamento, a psique busca eliminar a insegurança. Fromm descreve mecanismos de fuga: o conformismo autômato, o autoritarismo (buscar segurança na submissão ou no domínio) e a destrutividade. A dependência excessiva de aprovação afetiva é uma aplicação contemporânea desses conceitos, não um exemplo original do autor (ChatGPT).",
+          evidence: "Relevância filosófica e teórico-social (não constitui evidência empírica de eficácia terapêutica).",
+          steps: [
+            "Observe o que aparece logo antes de buscar aprovação ou uma regra externa.",
+            "Nomeie a sensação: solidão, dúvida, insegurança?",
+            "Se a angústia estiver intensa, isso é assunto para o acompanhamento com o psiquiatra."
+          ]
+        },
+        adaptacao: {
+          title: "3. Conformismo autômato e orientação mercantil",
+          badge: "Fundamento Filosófico · Fromm · May",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "No conformismo autômato, o pensamento próprio é substituído pela reprodução de comportamentos, opiniões e expectativas externas. Na orientação mercantil, a pergunta 'quem sou eu?' vira 'quem vocês querem que eu seja?'. Rollo May descreve algo próximo: funcionar 'de fora para dentro', dependendo de como se é percebido.",
+          evidence: "Relevância filosófica e intelectual (não constitui evidência empírica de eficácia terapêutica).",
+          steps: [
+            "Liste 1 meta ou opinião sua e pergunte: ela nasceu de mim ou da expectativa de alguém?",
+            "Perceba se você pede confirmação mesmo quando já tem elementos para julgar por conta própria.",
+            "Anote no Exercício 12."
+          ]
+        },
+        alivio: {
+          title: "4. Alívio provisório: o circuito recomeça",
+          badge: "Fundamento Filosófico · Fromm",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "A adaptação traz pertencimento e alívio provisórios, mas anula a autoria e reforça a dependência da validação externa, e o circuito recomeça (NotebookLM). O ChatGPT resume: o alívio não implica necessariamente a resolução do conflito original. Fromm contrapõe a isso a liberdade positiva: espontaneidade, pensamento independente, atividade criativa e vínculos não simbióticos.",
+          evidence: "Relevância filosófica e teórico-social (não constitui evidência empírica de eficácia terapêutica).",
+          steps: [
+            "Compare o alívio de minutos com o que fica horas depois.",
+            "Experimente 1 escolha pequena feita por critério próprio, sem pedir confirmação antes.",
+            "Liberdade positiva não é autossuficiência: vínculos genuínos continuam importantes."
+          ]
+        }
+      },
+      renderSvg(selected) {
+        const s = (id) => (selected === id ? "selected" : "");
+        const node = (id, x, y, num, l1, l2, col) => `
+            <g class="svg-node ${s(id)}" data-node="${id}">
+              <rect x="${x}" y="${y}" width="230" height="84" rx="14" fill="var(--bg-card)" stroke="${col}" stroke-width="2"/>
+              <text x="${x + 115}" y="${y + 26}" text-anchor="middle" fill="${col}" font-size="11" font-family="var(--font-mono)" font-weight="700">${num}</text>
+              <text x="${x + 115}" y="${y + 50}" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">${l1}</text>
+              <text x="${x + 115}" y="${y + 70}" text-anchor="middle" fill="var(--text-muted)" font-size="11">${l2}</text>
+            </g>`;
+        return `
+          <svg viewBox="0 0 720 330" role="img" aria-label="Diagrama: circuito do conformismo e da fuga, segundo Fromm">
+            <defs>
+              <marker id="arr-conf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+              </marker>
+            </defs>
+            <path d="M 290 82 L 426 82" stroke="var(--rose)" stroke-width="2.3" fill="none" marker-end="url(#arr-conf)"/>
+            <path d="M 545 124 L 545 176" stroke="var(--rose)" stroke-width="2.3" fill="none" marker-end="url(#arr-conf)"/>
+            <path d="M 430 218 L 294 218" stroke="var(--rose)" stroke-width="2.3" fill="none" marker-end="url(#arr-conf)"/>
+            <path d="M 175 176 L 175 124" stroke="var(--rose)" stroke-width="2.3" fill="none" marker-end="url(#arr-conf)"/>
+            ${node("individuacao", 60, 40, "1. INDIVIDUAÇÃO", "“Liberdade de”", "sem “liberdade para”", "var(--sky)")}
+            ${node("isolamento", 430, 40, "2. MEDO À LIBERDADE", "Isolamento", "e insegurança", "var(--accent)")}
+            ${node("alivio", 430, 176, "4. ALÍVIO PROVISÓRIO", "Pertencimento", "ilusório · recomeça", "var(--emerald)")}
+            ${node("adaptacao", 60, 176, "3. CONFORMISMO", "Autômato ·", "orientação mercantil", "var(--rose)")}
+            <text x="360" y="146" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)">CICLO</text>
+            <text x="360" y="162" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)">FECHADO</text>
+            <text x="360" y="292" text-anchor="middle" fill="var(--accent-text)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">FUNDAMENTO FILOSÓFICO / TEÓRICO · NÃO SUBSTITUI EVIDÊNCIA CLÍNICA EMPÍRICA</text>
+            <text x="360" y="314" text-anchor="middle" fill="var(--text-muted)" font-size="11">Clique em cada etapa ou dê Play para ouvir a explicação passo a passo</text>
+          </svg>
+        `;
+      }
+    },
+
+    bifurcacao: {
+      id: "bifurcacao",
+      title: "13. A Bifurcação entre Segurança e Crescimento",
+      subtitle: "Abraham Maslow (1962) — síntese NotebookLM + ChatGPT · Fundamento Filosófico / Teórico",
+      epistemicTag: "Fundamento Filosófico / Teórico",
+      epistemicNote: "Cena inspirada na 'Bifurcação entre Segurança e Crescimento' (NotebookLM) e nas 'Duas direções da motivação' (ChatGPT). A obra de Maslow possui relevância filosófica e intelectual, mas não constitui, por si mesma, evidência científica de eficácia terapêutica.",
+      defaultNode: "instante",
+      timer: null,
+      nodes: {
+        instante: {
+          title: "1. O instante de escolha",
+          badge: "Fundamento Teórico · Maslow",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "Maslow permite compreender a dificuldade de agir como uma tensão entre a necessidade de segurança e a possibilidade de crescimento. Embora haja um impulso à autoatualização, o desenvolvimento pode ser bloqueado pelo conflito entre esse impulso e as forças defensivas de segurança.",
+          evidence: "Relevância teórica na psicologia humanista (não constitui evidência empírica de eficácia terapêutica). Pergunta do ChatGPT: 'Que necessidade orienta cada comportamento?'",
+          steps: [
+            "Antes de agir, pare um instante e observe qual necessidade está falando mais alto.",
+            "Segurança e crescimento podem coexistir; não são uma oposição moral (ChatGPT).",
+            "Anote a observação no Exercício 12."
+          ]
+        },
+        deficiencia: {
+          title: "2. Direção da deficiência (Motivação D) e Complexo de Jonas",
+          badge: "Fundamento Teórico · Maslow",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "A Motivação de Deficiência (D) orienta-se pela satisfação de necessidades, redução de carências e busca de segurança e aprovação. O Complexo de Jonas descreve o medo da própria grandeza: temer não só as limitações, mas também as próprias potencialidades e as responsabilidades que elas trazem. A pessoa pode dizer que é 'medíocre' antes mesmo de tentar.",
+          evidence: "Relevância teórica na psicologia humanista (não constitui evidência empírica de eficácia terapêutica). A motivação de deficiência não é necessariamente patológica: segurança, pertencimento e afeto são necessidades legítimas (ChatGPT).",
+          steps: [
+            "Perceba quando o rótulo 'sou medíocre' aparece antes de qualquer tentativa.",
+            "Não trate a busca de segurança como defeito: ela é legítima.",
+            "Observe se o alívio imediato está substituindo algo que você valoriza."
+          ]
+        },
+        crescimento: {
+          title: "3. Direção do crescimento (Motivação B e Valores do Ser)",
+          badge: "Fundamento Teórico · Maslow",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "A Motivação de crescimento (B) orienta-se pelo desenvolvimento das capacidades e pelo valor intrínseco da experiência. O vetor de autoatualização envolve aceitar a vulnerabilidade, sustentar disciplina e expressar autoria, superando as defesas rumo aos Valores do Ser (B-values).",
+          evidence: "Relevância teórica na psicologia humanista (não constitui evidência empírica de eficácia terapêutica).",
+          steps: [
+            "Escolha 1 atividade que tenha valor por si mesma, não pela aprovação que traz.",
+            "Aceite que crescer expõe limitações — isso faz parte do processo.",
+            "Um bloco pequeno e regular vale mais como observação do que uma promessa grande."
+          ]
+        },
+        coexistencia: {
+          title: "4. As duas direções podem coexistir",
+          badge: "Fundamento Teórico · Maslow",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "O ChatGPT destaca que as duas direções podem coexistir e não constituem uma oposição moral. A investigação não busca condenar o prazer nem transformar autonomia em autossuficiência: busca entender que necessidade orienta cada comportamento. Pergunta de Maslow (ChatGPT): 'O que me inquieta mais: descobrir que não possuo determinada capacidade ou descobrir que a possuo e ter de assumir as responsabilidades decorrentes dela?'",
+          evidence: "Relevância teórica na psicologia humanista (não constitui evidência empírica de eficácia terapêutica). No PDI, este eixo filosófico permanece complementar ao eixo clínico baseado em evidências e ao acompanhamento profissional.",
+          steps: [
+            "Em vez de se classificar como D ou B, observe a proporção ao longo da semana.",
+            "Registre a pergunta de Maslow no Exercício 12.",
+            "Leve as observações ao psiquiatra se quiser discuti-las clinicamente."
+          ]
+        }
+      },
+      renderSvg(selected) {
+        const s = (id) => (selected === id ? "selected" : "");
+        return `
+          <svg viewBox="0 0 720 330" role="img" aria-label="Diagrama: bifurcação entre segurança e crescimento, segundo Maslow">
+            <defs>
+              <marker id="arr-bif" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+              </marker>
+            </defs>
+            <path d="M 196 150 C 250 150, 250 80, 300 80" stroke="var(--emerald)" stroke-width="2.3" fill="none" marker-end="url(#arr-bif)"/>
+            <path d="M 196 150 C 250 150, 250 222, 300 222" stroke="var(--rose)" stroke-width="2.3" fill="none" marker-end="url(#arr-bif)"/>
+            <path d="M 530 80 C 610 80, 620 120, 640 132" stroke="var(--sky)" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arr-bif)"/>
+            <path d="M 530 222 C 610 222, 620 182, 640 170" stroke="var(--sky)" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arr-bif)"/>
+
+            <g class="svg-node ${s("instante")}" data-node="instante">
+              <rect x="20" y="112" width="176" height="76" rx="14" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="2"/>
+              <text x="108" y="144" text-anchor="middle" fill="var(--accent-text)" font-size="11" font-family="var(--font-mono)" font-weight="700">1. INSTANTE DE</text>
+              <text x="108" y="166" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">ESCOLHA</text>
+            </g>
+            <g class="svg-node ${s("crescimento")}" data-node="crescimento">
+              <rect x="300" y="42" width="230" height="76" rx="14" fill="var(--bg-card)" stroke="var(--emerald)" stroke-width="2"/>
+              <text x="415" y="70" text-anchor="middle" fill="var(--emerald)" font-size="11" font-family="var(--font-mono)" font-weight="700">3. CRESCIMENTO (B)</text>
+              <text x="415" y="94" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">Valores do Ser · autoria</text>
+            </g>
+            <g class="svg-node ${s("deficiencia")}" data-node="deficiencia">
+              <rect x="300" y="184" width="230" height="76" rx="14" fill="var(--bg-card)" stroke="var(--rose)" stroke-width="2"/>
+              <text x="415" y="212" text-anchor="middle" fill="var(--rose)" font-size="11" font-family="var(--font-mono)" font-weight="700">2. DEFICIÊNCIA (D)</text>
+              <text x="415" y="236" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">Segurança · Complexo de Jonas</text>
+            </g>
+            <g class="svg-node ${s("coexistencia")}" data-node="coexistencia">
+              <rect x="596" y="112" width="108" height="76" rx="14" fill="var(--bg-card)" stroke="var(--sky)" stroke-width="2"/>
+              <text x="650" y="144" text-anchor="middle" fill="var(--sky)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">4. COEXISTEM</text>
+              <text x="650" y="166" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">sem moral</text>
+            </g>
+            <text x="360" y="292" text-anchor="middle" fill="var(--accent-text)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">FUNDAMENTO FILOSÓFICO / TEÓRICO · NÃO SUBSTITUI EVIDÊNCIA CLÍNICA EMPÍRICA</text>
+            <text x="360" y="314" text-anchor="middle" fill="var(--text-muted)" font-size="11">Clique em cada etapa ou dê Play para ouvir a explicação passo a passo</text>
+          </svg>
+        `;
+      }
+    },
   };
 
 
@@ -1123,7 +1414,7 @@ window.PDI_DIAGRAMS = (function () {
         '</text>' +
         '<rect x="225" y="126" width="382" height="24" rx="6" fill="var(--bg-card)" stroke="' + (mCfg.clean ? "var(--emerald)" : mCfg.overflow ? "var(--rose)" : "var(--border-strong)") + '" stroke-width="1.5"/>' +
         '<text x="416" y="142" text-anchor="middle" fill="' + (mCfg.clean ? "var(--emerald)" : mCfg.overflow ? "var(--rose)" : "var(--text)") + '" font-size="10.5" font-weight="700">' +
-          (mCfg.clean ? "Memória consolidada no longo prazo" : mCfg.overflow ? "Regra dos 3 min: marque '?' e avance para destravar" : "Cada distração rouba 1 slot útil de leitura") +
+          (mCfg.clean ? "Memória consolidada no longo prazo" : mCfg.overflow ? "Regra dos 3 min: marque '?' e avance para o próximo trecho" : "Cada distração rouba 1 slot útil de leitura") +
         '</text>';
       return frame(mCfg.label, mCfg.sub, slotsSvg + overflowSvg + charBlock);
     }
@@ -1367,6 +1658,136 @@ window.PDI_DIAGRAMS = (function () {
       return frame(fCfg.label, fCfg.sub, body);
     }
 
+
+    if (key === "abismo") {
+      const aCfg = {
+        portas:  { label: "CENA · CORREDOR DAS POSSIBILIDADES", sub: "Kierkegaard · várias portas abertas", col: "var(--accent)", note: "Paralisia pode vir do excesso de possibilidade, não da falta dela" },
+        tensoes: { label: "CENA · ATRAÇÃO × RECUO", sub: "Kierkegaard · May · ambivalência da angústia", col: "var(--sky)", note: "Uma força atrai a possibilidade; outra recua da responsabilidade" },
+        ancora:  { label: "CENA · ÂNCORA DA FINITUDE", sub: "Rotina automática · distração · apatia", col: "var(--rose)", note: "O problema não é o prazer em si, mas a função que ele cumpre" },
+        escolha: { label: "CENA · ATRAVESSAR UMA PORTA", sub: "Da possibilidade à existência concreta", col: "var(--emerald)", note: "Escolher torna concreto o que era só imaginado" }
+      }[selected] || { label: "CENA · CORREDOR DAS POSSIBILIDADES", sub: "", col: "var(--accent)", note: "" };
+      const doors = [
+        { x: 372, label: "Porta A", sub: "Estudo" },
+        { x: 452, label: "Porta B", sub: "Vínculo" },
+        { x: 532, label: "Porta C", sub: "Trabalho" },
+        { x: 612, label: "Porta D", sub: "Adiar" }
+      ].map((d, i) => {
+        const open = selected === "escolha" && i === 0;
+        const stroke = open ? "var(--emerald)" : (selected === "portas" ? "var(--accent)" : "var(--border-strong)");
+        return '<g' + (open ? ' class="char-float"' : '') + '>' +
+          '<rect x="' + d.x + '" y="52" width="62" height="92" rx="6" fill="' + (open ? "var(--emerald-soft)" : "var(--bg-card)") + '" stroke="' + stroke + '" stroke-width="' + (open ? 2.6 : 1.8) + '"/>' +
+          '<path d="M ' + (d.x + 6) + ' 52 Q ' + (d.x + 31) + ' 40 ' + (d.x + 56) + ' 52" fill="none" stroke="' + stroke + '" stroke-width="1.6"/>' +
+          '<circle cx="' + (d.x + 50) + '" cy="100" r="2.6" fill="' + stroke + '"/>' +
+          '<text x="' + (d.x + 31) + '" y="84" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">' + d.label + '</text>' +
+          '<text x="' + (d.x + 31) + '" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">' + d.sub + '</text>' +
+          '</g>';
+      }).join("");
+      const px = selected === "escolha" ? 300 : 150;
+      let extra = "";
+      if (selected === "portas") {
+        extra =
+          '<path d="M 176 100 L 366 80 M 176 100 L 366 96 M 176 100 L 366 106 M 176 100 L 366 122" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4" fill="none" class="anim-flow-path"/>' +
+          '<text x="150" y="44" text-anchor="middle" fill="var(--accent-text)" font-size="10.5" font-weight="700">O aberto do possível</text>';
+      } else if (selected === "tensoes") {
+        extra =
+          '<g class="char-float"><path d="M 166 96 L 330 96" stroke="var(--emerald)" stroke-width="3" marker-end="url(#arr-abismo)"/><text x="250" y="88" text-anchor="middle" fill="var(--emerald)" font-size="10.5" font-weight="700">Atração pela possibilidade →</text></g>' +
+          '<g class="char-float"><path d="M 136 118 L 40 118" stroke="var(--rose)" stroke-width="3" marker-end="url(#arr-abismo)"/><text x="88" y="136" text-anchor="middle" fill="var(--rose)" font-size="10" font-weight="700">← Recuo diante da</text><text x="88" y="148" text-anchor="middle" fill="var(--rose)" font-size="10" font-weight="700">responsabilidade</text></g>';
+      } else if (selected === "ancora") {
+        extra =
+          '<path d="M 138 112 Q 100 124 70 128" stroke="var(--rose)" stroke-width="2.4" fill="none"/>' +
+          '<g class="char-weight"><rect x="30" y="112" width="58" height="36" rx="6" fill="var(--rose)" fill-opacity="0.22" stroke="var(--rose)" stroke-width="2"/>' +
+          '<text x="59" y="128" text-anchor="middle" fill="var(--rose)" font-size="9.5" font-weight="800">ÂNCORA</text>' +
+          '<text x="59" y="141" text-anchor="middle" fill="var(--rose)" font-size="8.5">finitude</text></g>' +
+          '<rect x="214" y="118" width="22" height="32" rx="4" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.8" class="char-float"/>' +
+          '<text x="236" y="130" fill="var(--rose)" font-size="10" font-weight="700">Celular ·</text><text x="236" y="143" fill="var(--rose)" font-size="10" font-weight="700">jogo · rotina</text>';
+      } else if (selected === "escolha") {
+        extra =
+          '<path d="M 318 104 L 366 100" stroke="var(--emerald)" stroke-width="2.6" marker-end="url(#arr-abismo)" class="anim-flow-path"/>' +
+          '<path d="M 286 116 Q 200 150 92 140" stroke="var(--text-muted)" stroke-width="1.6" stroke-dasharray="3 4" fill="none"/>' +
+          '<rect x="30" y="124" width="58" height="30" rx="6" fill="var(--bg-card)" stroke="var(--text-muted)" stroke-width="1.4"/>' +
+          '<text x="59" y="143" text-anchor="middle" fill="var(--text-muted)" font-size="9">âncora solta</text>';
+      }
+      const body =
+        '<line x1="28" y1="150" x2="692" y2="150" stroke="var(--border-strong)" stroke-width="2.4" stroke-linecap="round"/>' +
+        extra + doors +
+        '<g transform="translate(' + px + ', 0)">' +
+          '<circle cx="0" cy="70" r="12" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.4"/>' +
+          '<path d="M 0 82 L 0 118 M -14 96 L 14 94 M 0 118 L -10 148 M 0 118 L 10 148" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+          (selected === "portas" || selected === "tensoes" ? '<path d="M -20 62 Q 0 50 20 62" stroke="' + aCfg.col + '" stroke-width="1.8" stroke-dasharray="3 3" fill="none" class="char-float"/>' : '') +
+        '</g>' +
+        '<text x="360" y="166" text-anchor="middle" fill="' + aCfg.col + '" font-size="10.5" font-family="var(--font-mono)" font-weight="700">' + aCfg.note + '</text>';
+      return frame(aCfg.label, aCfg.sub, body);
+    }
+
+    if (key === "conformismo") {
+      const kCfg = {
+        individuacao: { label: "CENA · 1. INDIVIDUAÇÃO", sub: "Fromm · “liberdade de” sem “liberdade para”", col: "var(--sky)", active: 0, note: "Independência sem direção pode trazer isolamento" },
+        isolamento:   { label: "CENA · 2. MEDO À LIBERDADE", sub: "Fromm · aliviar a insegurança", col: "var(--accent)", active: 1, note: "Desejar ser livre e buscar quem decida por mim" },
+        adaptacao:    { label: "CENA · 3. CONFORMISMO AUTÔMATO", sub: "Fromm · “Quem vocês querem que eu seja?”", col: "var(--rose)", active: 2, note: "Funcionar de fora para dentro (May)" },
+        alivio:       { label: "CENA · 4. ALÍVIO PROVISÓRIO", sub: "Pertencimento ilusório · o ciclo recomeça", col: "var(--emerald)", active: 3, note: "O alívio não resolve necessariamente o conflito original" }
+      }[selected] || { label: "CENA · CIRCUITO DO CONFORMISMO", sub: "", col: "var(--rose)", active: 0, note: "" };
+      const stations = [
+        { x: 118, y: 62, t: "1. Individuação", c: "var(--sky)" },
+        { x: 470, y: 62, t: "2. Medo à liberdade", c: "var(--accent)" },
+        { x: 470, y: 118, t: "3. Conformismo", c: "var(--rose)" },
+        { x: 118, y: 118, t: "4. Alívio provisório", c: "var(--emerald)" }
+      ];
+      const boxes = stations.map((st, i) => {
+        const on = i === kCfg.active;
+        return '<rect x="' + st.x + '" y="' + st.y + '" width="134" height="32" rx="9" fill="' + (on ? "var(--bg-card)" : "var(--bg-subtle)") + '" stroke="' + st.c + '" stroke-width="' + (on ? 2.8 : 1.3) + '"' + (on ? ' class="char-float"' : '') + '/>' +
+          '<text x="' + (st.x + 67) + '" y="' + (st.y + 20) + '" text-anchor="middle" fill="' + (on ? "var(--text)" : "var(--text-muted)") + '" font-size="10.5" font-weight="700">' + st.t + '</text>';
+      }).join("");
+      const arrows =
+        '<path d="M 254 78 L 466 78" stroke="var(--rose)" stroke-width="2" fill="none" marker-end="url(#arr-conf)" class="anim-flow-path"/>' +
+        '<path d="M 537 94 L 537 116" stroke="var(--rose)" stroke-width="2" fill="none" marker-end="url(#arr-conf)" class="anim-flow-path"/>' +
+        '<path d="M 468 134 L 256 134" stroke="var(--rose)" stroke-width="2" fill="none" marker-end="url(#arr-conf)" class="anim-flow-path"/>' +
+        '<path d="M 185 118 L 185 96" stroke="var(--rose)" stroke-width="2" fill="none" marker-end="url(#arr-conf)" class="anim-flow-path"/>';
+      let mid = "";
+      if (selected === "adaptacao") {
+        mid = '<text x="360" y="104" text-anchor="middle" fill="var(--rose)" font-size="10" font-weight="700">“Quem vocês querem</text><text x="360" y="117" text-anchor="middle" fill="var(--rose)" font-size="10" font-weight="700">que eu seja?”</text>';
+      } else if (selected === "individuacao") {
+        mid = '<text x="360" y="110" text-anchor="middle" fill="var(--sky)" font-size="10" font-weight="700">sem vínculos protetores</text>';
+      } else if (selected === "isolamento") {
+        mid = '<text x="360" y="110" text-anchor="middle" fill="var(--accent-text)" font-size="10" font-weight="700">solidão · dúvida</text>';
+      } else {
+        mid = '<text x="360" y="110" text-anchor="middle" fill="var(--emerald)" font-size="10" font-weight="700">autoria adiada</text>';
+      }
+      // character in center-bottom area? place small figure left of loop? Loop occupies center. Put figure at bottom strip.
+      const body =
+        arrows + boxes + mid +
+        '<text x="360" y="166" text-anchor="middle" fill="' + kCfg.col + '" font-size="10.5" font-family="var(--font-mono)" font-weight="700">' + kCfg.note + '</text>';
+      return frame(kCfg.label, kCfg.sub, body);
+    }
+
+    if (key === "bifurcacao") {
+      const bCfg = {
+        instante:    { label: "CENA · INSTANTE DE ESCOLHA", sub: "Maslow · segurança × crescimento", col: "var(--accent)", note: "Que necessidade orienta cada comportamento?" },
+        deficiencia: { label: "CENA · MOTIVAÇÃO D · COMPLEXO DE JONAS", sub: "Segurança · aprovação · “sou medíocre”", col: "var(--rose)", note: "Motivação D não é defeito: segurança e afeto são legítimos" },
+        crescimento: { label: "CENA · MOTIVAÇÃO B · VALORES DO SER", sub: "Vulnerabilidade · disciplina · autoria", col: "var(--emerald)", note: "Crescer por valor intrínseco, não por aprovação" },
+        coexistencia:{ label: "CENA · AS DUAS DIREÇÕES COEXISTEM", sub: "Sem oposição moral", col: "var(--sky)", note: "As duas direções podem coexistir e não são uma oposição moral" }
+      }[selected] || { label: "CENA · BIFURCAÇÃO", sub: "", col: "var(--accent)", note: "" };
+      const upOn = selected === "crescimento" || selected === "coexistencia";
+      const dnOn = selected === "deficiencia" || selected === "coexistencia";
+      const figX = selected === "crescimento" ? 300 : selected === "deficiencia" ? 300 : 170;
+      const figY = selected === "crescimento" ? 44 : selected === "deficiencia" ? 96 : 76;
+      const body =
+        '<path d="M 236 100 C 300 100, 310 62, 372 58" stroke="var(--emerald)" stroke-width="' + (upOn ? 3.2 : 1.8) + '" fill="none" marker-end="url(#arr-bif)"' + (upOn ? ' class="anim-flow-path"' : ' opacity="0.55"') + '/>' +
+        '<path d="M 236 108 C 300 108, 310 140, 372 144" stroke="var(--rose)" stroke-width="' + (dnOn ? 3.2 : 1.8) + '" fill="none" marker-end="url(#arr-bif)"' + (dnOn ? ' class="anim-flow-path"' : ' opacity="0.55"') + '/>' +
+        '<rect x="376" y="40" width="300" height="40" rx="10" fill="var(--bg-card)" stroke="var(--emerald)" stroke-width="' + (upOn ? 2.6 : 1.4) + '"/>' +
+        '<text x="526" y="57" text-anchor="middle" fill="var(--emerald)" font-size="10.5" font-weight="800">Crescimento · Motivação B</text>' +
+        '<text x="526" y="72" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Valores do Ser · disciplina · autoria</text>' +
+        '<rect x="376" y="124" width="300" height="40" rx="10" fill="var(--bg-card)" stroke="var(--rose)" stroke-width="' + (dnOn ? 2.6 : 1.4) + '"/>' +
+        '<text x="526" y="141" text-anchor="middle" fill="var(--rose)" font-size="10.5" font-weight="800">Deficiência · Motivação D</text>' +
+        '<text x="526" y="156" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Segurança · aprovação · Complexo de Jonas</text>' +
+        '<g transform="translate(' + figX + ', ' + figY + ')"><g class="char-float">' +
+          '<circle cx="0" cy="8" r="11" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.3"/>' +
+          '<path d="M 0 19 L 0 46 M -13 30 L 13 30 M 0 46 L -9 64 M 0 46 L 9 64" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" fill="none"/>' +
+        '</g></g>' +
+        (selected === "instante" ? '<circle cx="170" cy="104" r="40" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 4" class="char-breathe-ring"/>' : '') +
+        '<text x="360" y="168" text-anchor="middle" fill="' + bCfg.col + '" font-size="10" font-family="var(--font-mono)" font-weight="700">' + bCfg.note + '</text>';
+      return frame(bCfg.label, bCfg.sub, body);
+    }
+
     // Scene 6: crise — Visão em Túnel & Plano de Segurança Stanley-Brown (100% clinical & safe)
     const cCfg = {
       tunel:      { label: "CENA · VISÃO EM TÚNEL (CONSTRIÇÃO COGNITIVA)", sub: "Campo estreito · estado temporário", rx: 58, ry: 44, col: "var(--accent)", note: "Sobrecarga estreita a visão — não é sentença", badges: ["Sono < 6h", "Sem remédio", "Culpa"] },
@@ -1457,7 +1878,27 @@ window.PDI_DIAGRAMS = (function () {
       { nodeId: "fuga", durationMs: 5800, caption: "Passo 2/4 · Fromm (1941): Fuga da liberdade (aprovação externa e piloto automático) versus liberdade positiva (autoria e criação ativa).", speech: "Segundo passo. Erich Fromm mostrou que fugimos da liberdade pelo conformismo autômato ou pela submissão à aprovação externa. A saída é a liberdade positiva, criando com autoria." },
       { nodeId: "centro", durationMs: 5800, caption: "Passo 3/4 · Rollo May (1953): Sair do vazio interior reconstruindo um centro próprio e a coragem de escolher apesar da ansiedade construtiva.", speech: "Terceiro passo. Rollo May ensina que o vazio interior cresce quando vivemos pelo olhar alheio. Reconstruir um centro próprio exige coragem de escolher apesar da ansiedade." },
       { nodeId: "ser", durationMs: 6000, caption: "Passo 4/4 · Maslow (1962): Trocar Motivação D (tapar buraco) por Motivação B (crescimento genuíno) e encarar o Complexo de Jonas.", speech: "Quarto passo. Abraham Maslow distinguiu agir por carência de agir por crescimento genuíno, e alertou sobre o Complexo de Jonas, que é recuar por medo da própria capacidade. Lembrando: estas quatro obras são fundamento filosófico e teórico, não evidência clínica empírica." }
-    ]
+    ],
+    abismo: [
+      { nodeId: "portas", durationMs: 5600, caption: "Passo 1/4 · Kierkegaard: no corredor das possibilidades, a pessoa está diante de várias portas e não atravessa nenhuma. A angústia nasce da abertura do possível.", speech: "Primeiro passo. No corredor das possibilidades, a pessoa está diante de várias portas e não atravessa nenhuma. Para Kierkegaard, a angústia nasce justamente da abertura das possibilidades." },
+      { nodeId: "tensoes", durationMs: 5800, caption: "Passo 2/4 · Ambivalência: uma força atrai a possibilidade; outra recua diante da responsabilidade. May fala da coragem de sustentar essa ansiedade.", speech: "Segundo passo. A angústia é ambivalente. Uma força atrai a pessoa para a possibilidade, e outra a faz recuar diante da responsabilidade. Rollo May fala da coragem de sustentar essa ansiedade." },
+      { nodeId: "ancora", durationMs: 5800, caption: "Passo 3/4 · Âncora da finitude: para cessar a tontura, a pessoa se prende à rotina automática, à distração ou à apatia. O problema não é o prazer, mas a função que ele cumpre.", speech: "Terceiro passo. Para cessar a tontura, a pessoa se agarra à finitude: a rotina automática, a distração ou a apatia. O problema não está no prazer em si, mas na função que ele cumpre." },
+      { nodeId: "escolha", durationMs: 6000, caption: "Passo 4/4 · Atravessar uma porta torna concreto o que era apenas imaginado. Fundamento filosófico e teórico, não evidência clínica empírica.", speech: "Quarto passo. Atravessar uma porta torna concreto aquilo que era apenas imaginado. Lembrando: estas obras são fundamento filosófico e teórico, não evidência clínica empírica." }
+    ],
+    conformismo: [
+      { nodeId: "individuacao", durationMs: 5600, caption: "Passo 1/4 · Fromm: a individuação trouxe a “liberdade de”, mas não garantiu a “liberdade para”. Pode surgir isolamento e insegurança.", speech: "Primeiro passo. Para Erich Fromm, a individuação trouxe a liberdade de, mas não garantiu a liberdade para. Sem vínculos protetores, podem surgir isolamento e insegurança." },
+      { nodeId: "isolamento", durationMs: 5600, caption: "Passo 2/4 · Medo à liberdade: a pessoa pode desejar ser livre e, ao mesmo tempo, procurar uma estrutura externa que decida por ela.", speech: "Segundo passo. Diante do medo à liberdade, a pessoa pode desejar ser livre e, ao mesmo tempo, procurar uma estrutura externa que decida por ela." },
+      { nodeId: "adaptacao", durationMs: 5800, caption: "Passo 3/4 · Conformismo autômato e orientação mercantil: “quem sou eu?” vira “quem vocês querem que eu seja?”.", speech: "Terceiro passo. No conformismo autômato, o pensamento próprio é trocado pelas expectativas externas. Na orientação mercantil, a pergunta quem sou eu vira: quem vocês querem que eu seja?" },
+      { nodeId: "alivio", durationMs: 6000, caption: "Passo 4/4 · Alívio provisório: o pertencimento ilusório adia a autoria e o circuito recomeça. Fromm contrapõe a liberdade positiva. Fundamento filosófico e teórico.", speech: "Quarto passo. A adaptação traz um alívio provisório, mas o circuito recomeça. Fromm contrapõe a isso a liberdade positiva, com pensamento próprio e vínculos sem submissão. Estas obras são fundamento filosófico e teórico." }
+    ],
+    bifurcacao: [
+      { nodeId: "instante", durationMs: 5400, caption: "Passo 1/4 · Maslow: no instante de escolha há uma tensão entre a necessidade de segurança e a possibilidade de crescimento.", speech: "Primeiro passo. Para Maslow, no instante de escolha existe uma tensão entre a necessidade de segurança e a possibilidade de crescimento." },
+      { nodeId: "deficiencia", durationMs: 6000, caption: "Passo 2/4 · Motivação D: buscar segurança e reduzir carências. O Complexo de Jonas é temer as próprias potencialidades. Motivação D não é defeito.", speech: "Segundo passo. A motivação de deficiência busca segurança e aprovação. O Complexo de Jonas é o medo das próprias potencialidades. Mas a motivação de deficiência não é um defeito: segurança e afeto são necessidades legítimas." },
+      { nodeId: "crescimento", durationMs: 5600, caption: "Passo 3/4 · Motivação B: desenvolver capacidades pelo valor intrínseco da experiência, aceitando a vulnerabilidade e a autoria.", speech: "Terceiro passo. A motivação de crescimento desenvolve as capacidades pelo valor da própria experiência, aceitando a vulnerabilidade e a autoria." },
+      { nodeId: "coexistencia", durationMs: 6000, caption: "Passo 4/4 · As duas direções podem coexistir e não são uma oposição moral. Fundamento filosófico e teórico, complementar ao acompanhamento clínico.", speech: "Quarto passo. As duas direções podem coexistir e não formam uma oposição moral. Este eixo é fundamento filosófico e teórico, complementar ao acompanhamento clínico." }
+    ],
+
+
   };
 
   for (const key of Object.keys(DIAGRAMS)) {
