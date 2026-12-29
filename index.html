@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <header class="topbar">
@@ -70,9 +70,47 @@
     <section id="tab-cenas" class="tab-panel">
       <div class="section-head" style="margin-top:0.5rem;">
         <div>
-          <h2>Passo 2 · 13 Cenas Animadas &amp; Diagramas Narrados</h2>
-          <p>As cenas seguem as mesmas 4 etapas do Passo 1 (Entender). Escolha uma cena no seletor, toque em qualquer bloco do desenho e use os botões abaixo dela para ir ao exercício e à fonte ligados a ela.</p>
+          <h2>Passo 2 · Vídeos POV (estilo YouTube) &amp; 13 Cenas Animadas</h2>
+          <p>Comece pelos 4 vídeos explicativos em primeira pessoa (POV) — um para cada etapa, na sequência causal <em>existe uma coisa → eu faço → mas tem outra coisa → explico → eu faço diferente</em> — e aprofunde nos 13 diagramas interativos abaixo.</p>
         </div>
+      </div>
+
+      <div class="pov-studio card" id="povStudio">
+        <div class="pov-studio-head">
+          <div>
+            <span class="badge badge-indigo">Vídeos Explicativos POV · Ilustrações por IA + Narração</span>
+            <h3 class="pov-title" id="povVideoTitle">Etapa 1 · Você tenta começar, dá parafuso e joga pra IA</h3>
+          </div>
+          <span class="badge badge-amber" id="povEpistemicBadge" hidden>Fundamento Filosófico / Teórico</span>
+        </div>
+
+        <div class="pov-player-wrap">
+          <video id="povVideoPlayer" class="pov-video" controls playsinline preload="metadata" poster="videos/etapa1-poster.jpg?v=9">
+            <source id="povVideoSource" src="videos/etapa1-parafuso-ia.mp4?v=9" type="video/mp4" />
+            Seu navegador não suporta reprodução de vídeo HTML5.
+          </video>
+        </div>
+
+        <div class="pov-beats" id="povBeats" aria-label="Sequência narrativa do vídeo">
+          <span class="pov-beat">01 · Existe uma coisa</span>
+          <span class="pov-beat-arrow" aria-hidden="true">→</span>
+          <span class="pov-beat">02 · Eu faço uma coisa</span>
+          <span class="pov-beat-arrow" aria-hidden="true">→</span>
+          <span class="pov-beat">03 · Mas tem outra coisa</span>
+          <span class="pov-beat-arrow" aria-hidden="true">→</span>
+          <span class="pov-beat">04 · Explico</span>
+          <span class="pov-beat-arrow" aria-hidden="true">→</span>
+          <span class="pov-beat">05 · Eu faço diferente</span>
+        </div>
+
+        <div class="pov-actions" id="povVideoActions"></div>
+
+        <div class="pov-grid" id="povVideoGrid" role="tablist" aria-label="Escolher vídeo POV por etapa"></div>
+      </div>
+
+      <div class="cenas-subhead">
+        <h3>Cenas Interativas Passo a Passo (13 diagramas)</h3>
+        <p>Escolha uma cena no seletor, toque em qualquer bloco do desenho e ouça a narração por etapa.</p>
       </div>
 
       <div class="scene-picker card">
@@ -506,10 +544,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=8"></script>
-  <script src="diagrams.js?v=8"></script>
-  <script src="exercises.js?v=8"></script>
-  <script src="sync.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="data.js?v=9"></script>
+  <script src="diagrams.js?v=9"></script>
+  <script src="exercises.js?v=9"></script>
+  <script src="sync.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

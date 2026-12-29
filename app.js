@@ -301,7 +301,7 @@
   }
 
   function narrationSrc(diagId, idx) {
-    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=8";
+    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=9";
   }
 
   function getNarrationAudio() {
@@ -463,7 +463,8 @@
       const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
       const tl = diag.timeline || [];
       playStepNarration(diag, tl, diagPlayer.stepIdx, tl[diagPlayer.stepIdx] || {}, true);
-      renderDiagram();
+      renderPovStudio();
+    renderDiagram();
     } else {
       scheduleVisualTimer(diagPlayer.visualRemaining || 4200);
       renderDiagram();
@@ -1913,6 +1914,114 @@
 
 
 
+
+  /* ==================== v9: ESTÚDIO DE VÍDEOS POV (YOUTUBE) ==================== */
+  const POV_VIDEOS = [
+    {
+      id: "etapa1",
+      stage: 1,
+      title: "Etapa 1 · Você tenta começar, dá parafuso e joga pra IA",
+      shortTitle: "Parafuso e IA",
+      duration: "0:49",
+      src: "videos/etapa1-parafuso-ia.mp4?v=9",
+      poster: "videos/etapa1-poster.jpg?v=9",
+      exerciseId: "desabstracao_autossabotagem",
+      exerciseLabel: "Praticar: Desabstração em 3 Passos (Ex. 13) →",
+      epistemicTag: ""
+    },
+    {
+      id: "etapa2",
+      stage: 2,
+      title: "Etapa 2 · A fuga rápida, a culpa e a vontade de largar tudo",
+      shortTitle: "Fuga e Autossabotagem",
+      duration: "0:53",
+      src: "videos/etapa2-fuga-autossabotagem.mp4?v=9",
+      poster: "videos/etapa2-poster.jpg?v=9",
+      exerciseId: "abc",
+      exerciseLabel: "Praticar: Análise Funcional ABC (Ex. 1) →",
+      epistemicTag: ""
+    },
+    {
+      id: "etapa3",
+      stage: 3,
+      title: "Etapa 3 · Por que parece que você é um peso — e o que está por baixo",
+      shortTitle: "Raízes e Autoria",
+      duration: "0:53",
+      src: "videos/etapa3-raizes-autoria.mp4?v=9",
+      poster: "videos/etapa3-poster.jpg?v=9",
+      exerciseId: "autoinvestigacao_profunda",
+      exerciseLabel: "Praticar: Auto-Investigação Profunda (Ex. 12) →",
+      epistemicTag: "Fundamento Filosófico / Teórico (não evidência clínica por si só)"
+    },
+    {
+      id: "etapa4",
+      stage: 4,
+      title: "Etapa 4 · No dia ruim, quando tudo parece perdido — o piso de 2 minutos",
+      shortTitle: "Dia Ruim · Piso 2 min",
+      duration: "0:55",
+      src: "videos/etapa4-dia-ruim-reconstrucao.mp4?v=9",
+      poster: "videos/etapa4-poster.jpg?v=9",
+      exerciseId: "psiquiatra",
+      exerciseLabel: "Praticar: Preparação para Consulta & Piso Mínimo →",
+      epistemicTag: ""
+    }
+  ];
+  let activePovId = "etapa1";
+
+  function renderPovStudio() {
+    const v = POV_VIDEOS.find((x) => x.id === activePovId) || POV_VIDEOS[0];
+    const titleEl = document.getElementById("povVideoTitle");
+    const badgeEl = document.getElementById("povEpistemicBadge");
+    const videoEl = document.getElementById("povVideoPlayer");
+    const sourceEl = document.getElementById("povVideoSource");
+    const actionsEl = document.getElementById("povVideoActions");
+    const gridEl = document.getElementById("povVideoGrid");
+    if (titleEl) titleEl.textContent = v.title;
+    if (badgeEl) {
+      if (v.epistemicTag) {
+        badgeEl.textContent = v.epistemicTag;
+        badgeEl.hidden = false;
+      } else {
+        badgeEl.hidden = true;
+      }
+    }
+    if (videoEl && sourceEl) {
+      const wantSrc = v.src;
+      if (sourceEl.getAttribute("src") !== wantSrc) {
+        videoEl.pause();
+        videoEl.setAttribute("poster", v.poster);
+        sourceEl.setAttribute("src", wantSrc);
+        videoEl.load();
+      }
+    }
+    if (actionsEl) {
+      actionsEl.innerHTML =
+        '<button class="btn btn-primary" data-go="praticar:' + v.exerciseId + '">' + escapeHtml(v.exerciseLabel) + '</button>' +
+        '<button class="btn" data-go="entender:etapa' + v.stage + '">Voltar à Etapa ' + v.stage + ' (Entender)</button>';
+      bindGoButtons(actionsEl);
+    }
+    if (gridEl) {
+      gridEl.innerHTML = POV_VIDEOS.map((item) => {
+        const isActive = item.id === v.id;
+        return '<button class="pov-card' + (isActive ? " active" : "") + '" type="button" role="tab" aria-selected="' + isActive + '" data-pov="' + item.id + '">' +
+          '<div class="pov-thumb-wrap">' +
+          '<img class="pov-thumb" src="' + item.poster + '" alt="' + escapeHtml(item.shortTitle) + '" loading="lazy" />' +
+          '<span class="pov-dur">' + item.duration + '</span>' +
+          '</div>' +
+          '<div class="pov-card-meta">' +
+          '<span class="pov-stage-pill">Etapa ' + item.stage + '</span>' +
+          '<span class="pov-card-title">' + escapeHtml(item.shortTitle) + '</span>' +
+          '</div></button>';
+      }).join("");
+      gridEl.querySelectorAll("[data-pov]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activePovId = btn.dataset.pov;
+          renderPovStudio();
+        });
+      });
+    }
+  }
+
   /* ==================== v8: SEQUÊNCIA ÚNICA EM 5 PASSOS ==================== */
   const STEPS = {
     entender: "1. Entender",
@@ -2031,7 +2140,12 @@
     }
     if (!STEPS[step]) step = "entender";
     switchTab(step);
-    if (step === "cenas" && sub && DIAGRAMS[sub]) {
+    if (step === "cenas" && sub && /^video-etapa[1-4]$/.test(sub)) {
+      activePovId = sub.replace("video-", "");
+      renderPovStudio();
+      const studioEl = document.getElementById("povStudio");
+      if (studioEl) setTimeout(() => studioEl.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    } else if (step === "cenas" && sub && DIAGRAMS[sub]) {
       stopDiagramPlayer();
       state.activeDiag = sub;
       saveState();
@@ -2130,6 +2244,7 @@
         '<div class="flow-mech">' + b.mech.map((m) => '<div class="flow-mech-item"><strong>' + escapeHtml(m[0]) + '</strong><span>' + m[1] + '</span></div>').join("") + '</div>' +
         (b.note ? '<p class="flow-note">' + escapeHtml(b.note) + '</p>' : "") +
         '<div class="flow-links"><span class="flow-k">Continua em</span>' +
+        '<button class="chip-link chip-video" data-go="cenas:video-etapa' + st.n + '">🎬 Assistir Vídeo POV desta etapa ▶</button>' +
         st.scenes.map((sc) => '<button class="chip-link" data-go="cenas:' + sc + '">▶ Cena ' + escapeHtml(sceneLabel(sc)) + '</button>').join("") +
         st.exercises.map((ex) => '<button class="chip-link chip-ex" data-go="praticar:' + ex + '">✎ ' + escapeHtml(exLabel(ex)) + '</button>').join("") +
         '<button class="chip-link chip-src" data-go="' + srcTarget + '">📚 ' + escapeHtml(st.source.label) + '</button>' +
@@ -2275,6 +2390,7 @@
     bindV8();
     switchTab("entender");
     renderHeroKpis();
+    renderPovStudio();
     renderDiagram();
     renderAuthorMatrix();
     renderDomains();
