@@ -780,3 +780,14 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .player-select { font-size: 16px; padding: 0.45rem 0.5rem; }
   .player-select-voice { flex: 1 1 160px; max-width: 100%; }
 }
+
+.badge-voice-prof {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  white-space: nowrap;
+}

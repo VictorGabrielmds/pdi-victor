@@ -272,7 +272,7 @@
     gapPending: false
   };
 
-  /* ---- Narração com voz neural masculina pré-gerada (pt-BR-AntonioNeural, arquivos audio/<diag>-<passo>.mp3) ---- */
+  /* ---- Narração com voz masculina calma pré-gerada (Kokoro-82M pm_alex, pt-BR, arquivos audio/<diag>-<passo>.mp3) ---- */
   const TTS_RATE_KEY = "pdi_tts_rate";
   const AUDIO_GAP_MS = 500;
   let narrationAudio = null;     // um único elemento <audio> reutilizado (compatível com iPhone)
@@ -296,7 +296,7 @@
   }
 
   function narrationSrc(diagId, idx) {
-    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3";
+    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=3";
   }
 
   function getNarrationAudio() {
@@ -534,7 +534,8 @@
     html += '<button class="btn" id="btnPlayerPrev" title="Passo anterior"' + (idx === 0 ? " disabled" : "") + '>⏮</button>';
     html += '<button class="btn" id="btnPlayerNext" title="Próximo passo"' + (idx >= tl.length - 1 ? " disabled" : "") + '>⏭</button>';
     html += '<button class="btn btn-ghost" id="btnPlayerRestart" title="Reiniciar">↺</button>';
-    html += '<button class="btn ' + (diagPlayer.audioOn ? "btn-emerald" : "btn-ghost") + '" id="btnPlayerAudio" title="Narração com voz neural masculina em português">' + (diagPlayer.audioOn ? "🔊 Voz IA ON" : "🔇 Voz IA OFF") + '</button>';
+    html += '<button class="btn ' + (diagPlayer.audioOn ? "btn-emerald" : "btn-ghost") + '" id="btnPlayerAudio" title="Narração com voz neural masculina em português">' + (diagPlayer.audioOn ? "🔊 Voz IA (Professor) ON" : "🔇 Voz IA OFF") + '</button>';
+    html += '<span class="badge badge-voice-prof" title="Narração gerada por IA com voz masculina calma em português do Brasil">Voz IA · Professor</span>';
     html += '<select class="player-select" id="playerTtsRate" aria-label="Velocidade da narração" title="Velocidade da narração">';
     html += '<option value="0.9"' + (rate === 0.9 ? " selected" : "") + '>0.9x</option>';
     html += '<option value="1"' + (rate === 1 ? " selected" : "") + '>1.0x</option>';
