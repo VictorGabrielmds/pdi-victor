@@ -1,5 +1,5 @@
 /* ==========================================================================
-   diagrams.js — 6 Cenas Animadas com Personagens + Diagramas Científicos SVG Interativos + Metadados dos Nós
+   diagrams.js — 9 Cenas Animadas com Personagens + Diagramas Científicos SVG Interativos + Metadados dos Nós
    Cada nó clicável abre mecanismo, evidência, ação concreta e timer integrado.
    ========================================================================== */
 
@@ -669,6 +669,336 @@ window.PDI_DIAGRAMS = (function () {
           </g>
         </svg>`;
       }
+    },
+
+    psicanalise: {
+      id: "psicanalise",
+      title: "7. Psicanálise: Compulsão à Repetição, Falso Self e Elaboração",
+      subtitle: "Por que o que não ganha palavras se repete como ato e como a simbolização quebra a máscara do Falso Self (Freud, 1914; Winnicott, 1965; Shedler, 2010).",
+      defaultNode: "repeticao",
+      timer: null,
+      nodes: {
+        repeticao: {
+          title: "1. Compulsão à Repetição (Freud)",
+          badge: "Padrão Inconsciente",
+          badgeClass: "badge-rose",
+          mechanism: "Aquilo que não foi simbolizado e elaborado em palavras tende a ser reencenado em atos (acting-out): o mesmo roteiro de fuga, autossabotagem ou conflito nos vínculos volta a ocorrer.",
+          evidence: "Freud (1914, 'Recordar, Repetir e Elaborar'); Shedler (2010) & Leichsenring et al. (2023): trabalhar padrões relacionais recorrentes gera mudança duradoura.",
+          steps: [
+            "Identifique o roteiro que se repete (não apenas o episódio isolado de hoje).",
+            "Pergunte: 'Onde já vivi esse mesmo final de culpa, fuga ou rejeição antes?'",
+            "Registre o padrão no Exercício 8 (Mapa de Repetição & Falso Self)."
+          ]
+        },
+        falsoself: {
+          title: "2. Falso Self & Busca de Aprovação (Winnicott)",
+          badge: "Máscara Social",
+          badgeClass: "badge-amber",
+          mechanism: "Para evitar rejeição, constrói-se uma máscara adaptativa (Falso Self) voltada a agradar ou impressionar. Essa performance exige energia constante e gera sensação de vazio e farsa.",
+          evidence: "Winnicott (1965, 'O Ambiente e os Processos de Maturação'): o Falso Self protege o núcleo vulnerável, mas impede vitalidade e autenticidade.",
+          steps: [
+            "Note quando a busca por aprovação feminina ou social vira tentativa de provar que você tem valor.",
+            "Separe 'o que eu quero de verdade' de 'o que faria alguém me aprovar'.",
+            "Permita-se 1 gesto honesto sem performance nesta semana."
+          ]
+        },
+        afeto: {
+          title: "3. O Afeto Real Por Baixo do Impulso",
+          badge: "Camada Profunda",
+          badgeClass: "badge-sky",
+          mechanism: "Sob o impulso (jogos, sexo compulsivo, autocrítica dura) há um afeto primário difícil de tolerar: solidão, vergonha, luto pelo término ou medo de abandono (Bowlby, 1988).",
+          evidence: "Clínica psicodinâmica e teoria do apego (Bowlby, 1988): sintomas impulsivos frequentemente funcionam como reguladores precários de dor relacional.",
+          steps: [
+            "Antes de agir no impulso, pause 60 segundos e nomeie a emoção exata no corpo.",
+            "Diferencie raiva/urgência (superfície) de tristeza, solidão ou medo (raiz).",
+            "Tolere sentir o afeto sem precisar apagá-lo na hora."
+          ]
+        },
+        simbolizacao: {
+          title: "4. Simbolização & Mentalização (Elaborar em Palavras)",
+          badge: "Elaboração",
+          badgeClass: "badge-emerald",
+          mechanism: "Quando o afeto ganha linguagem e contexto ('estou sentindo rejeição e medo'), o sistema deixa de precisar atuar no impulso. Elaborar transforma sintoma em escolha consciente.",
+          evidence: "Shedler (2010) & Fonagy (mentalização): colocar estados internos em palavras reduz atuação impulsiva e aumenta autonomia emocional.",
+          steps: [
+            "Escreva 3 linhas honestas no Exercício 8 antes de ceder ao impulso.",
+            "Observe como o impulso perde força quando o sentimento real é nomeado.",
+            "Leve os padrões recorrentes para elaboração clínica contínua."
+          ]
+        }
+      },
+      renderSvg: function (selected) {
+        const cls = (id) => "svg-node" + (selected === id ? " selected" : "");
+        return `
+        <svg viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Psicanálise: Compulsão à Repetição, Falso Self e Elaboração">
+          <defs><marker id="arrPsi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--sky)"/></marker></defs>
+          <path d="M 335 72 L 385 72" stroke="var(--sky)" stroke-width="2.2" fill="none" marker-end="url(#arrPsi)"/>
+          <path d="M 540 124 L 540 164" stroke="var(--sky)" stroke-width="2.2" fill="none" marker-end="url(#arrPsi)"/>
+          <path d="M 385 218 L 335 218" stroke="var(--emerald)" stroke-width="2.4" fill="none" marker-end="url(#arrPsi)"/>
+          <g class="${cls("repeticao")}" data-node="repeticao"><rect x="28" y="28" width="305" height="92" rx="12" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2"/><text x="46" y="54" fill="var(--rose)" font-size="11" font-family="var(--font-mono)" font-weight="700">1. COMPULSÃO À REPETIÇÃO</text><text x="46" y="76" fill="var(--text)" font-size="13" font-weight="700">O não-dito volta como ato</text><text x="46" y="96" fill="var(--text-muted)" font-size="11">Mesmo roteiro em vínculos e fugas (Freud)</text></g>
+          <g class="${cls("falsoself")}" data-node="falsoself"><rect x="387" y="28" width="305" height="92" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="405" y="54" fill="var(--accent-text)" font-size="11" font-family="var(--font-mono)" font-weight="700">2. FALSO SELF (WINNICOTT)</text><text x="405" y="76" fill="var(--text)" font-size="13" font-weight="700">Máscara de aprovação externa</text><text x="405" y="96" fill="var(--text-muted)" font-size="11">Consome energia e gera sensação de farsa</text></g>
+          <g class="${cls("afeto")}" data-node="afeto"><rect x="387" y="172" width="305" height="92" rx="12" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="2"/><text x="405" y="198" fill="var(--sky)" font-size="11" font-family="var(--font-mono)" font-weight="700">3. AFETO REAL POR BAIXO</text><text x="405" y="220" fill="var(--text)" font-size="13" font-weight="700">Tristeza, vergonha, medo de rejeição</text><text x="405" y="240" fill="var(--text-muted)" font-size="11">Impulso age como curto-circuito da dor</text></g>
+          <g class="${cls("simbolizacao")}" data-node="simbolizacao"><rect x="28" y="172" width="305" height="92" rx="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2.2"/><text x="46" y="198" fill="var(--emerald)" font-size="11" font-family="var(--font-mono)" font-weight="700">4. SIMBOLIZAÇÃO &amp; ELABORAÇÃO</text><text x="46" y="220" fill="var(--text)" font-size="13" font-weight="700">Colocar o afeto em palavras</text><text x="46" y="240" fill="var(--text-muted)" font-size="11">Quebra a repetição (Exercício 8)</text></g>
+        </svg>`;
+      }
+    },
+
+    humanismo: {
+      id: "humanismo",
+      title: "8. Psicologia Humanista: Self Real vs. Self Ideal e Congruência",
+      subtitle: "Como condições de valor criam vergonha paralisante e como a congruência libera a mudança real (Carl Rogers, 1961; Elliott et al., 2021).",
+      defaultNode: "condicoes",
+      timer: null,
+      nodes: {
+        condicoes: {
+          title: "1. Condições de Valor (Rogers)",
+          badge: "Exigência Externa",
+          badgeClass: "badge-amber",
+          mechanism: "Regras internalizadas de que você só teria valor se cumprisse um ideal rígido (ITA, perfeição, aprovação total, nunca falhar). Quando a vida foge do roteiro, o valor próprio desaba.",
+          evidence: "Carl Rogers (1961, 'Tornar-se Pessoa'): condições de valor distorcem a experiência organísmica e alimentam autocrítica crônica.",
+          steps: [
+            "Liste as regras invisíveis de valor ('eu só presto se...').",
+            "Pergunte: de onde veio essa régua? Ela ajuda você a agir ou só paralisa?",
+            "Troque aprovação condicionada por respeito baseado em fatos."
+          ]
+        },
+        incongruencia: {
+          title: "2. Incongruência: Abismo Self Ideal × Self Real",
+          badge: "Conflito Interno",
+          badgeClass: "badge-rose",
+          mechanism: "Quanto maior a distância entre o Self Ideal inatingível e o Self Real de hoje, maiores a vergonha, a ansiedade e a vontade de se esconder em fugas.",
+          evidence: "Elliott et al. (2021): reduzir incongruência e autocrítica severa está diretamente associado à melhora sustentada em depressão e autoestima.",
+          steps: [
+            "Observe o abismo sem se atacar: o sofrimento vem da distância da régua, não de 'ser defeituoso'.",
+            "Compare-se com sua linha de base real de ontem, não com um ideal fictício.",
+            "Registre esse contraste no Exercício 9."
+          ]
+        },
+        paradoxo: {
+          title: "3. O Paradoxo da Mudança (Aceitar para Transformar)",
+          badge: "Ponto de Virada",
+          badgeClass: "badge-sky",
+          mechanism: "Rogers descreveu: 'Quando me aceito exatamente como sou, então posso mudar'. Rejeitar o Self Real ('sou um coitado') trava a energia; enxergar o ponto real libera movimento.",
+          evidence: "Psicologia Humanista (Rogers, 1961): autoaceitação honesta não é acomodação — é o pré-requisito psicológico para crescer sem colapsar.",
+          steps: [
+            "Substitua rótulos humilhantes por fatos objetivos do seu ponto de partida atual.",
+            "Reconheça o que você já construiu (ensino médio, trabalho em TI/IA, buscar ajuda médica).",
+            "Aceite o limite de hoje para planejar o degrau real de amanhã."
+          ]
+        },
+        congruencia: {
+          title: "4. Congruência & Escolhas Autênticas",
+          badge: "Integração",
+          badgeClass: "badge-emerald",
+          mechanism: "Os dois círculos se aproximam: o que você pensa, sente e faz passa a caminhar na mesma direção, sem precisar impressionar ninguém.",
+          evidence: "Elliott et al. (2021): maior congruência reduz esgotamento emocional e fortalece vínculos genuínos.",
+          steps: [
+            "Escolha 1 ação hoje alinhada ao que importa para você, mesmo sem aplauso.",
+            "Fale com honestidade sobre seus limites sem máscara.",
+            "Revise seu Diário de Congruência (Exercício 9) toda semana."
+          ]
+        }
+      },
+      renderSvg: function (selected) {
+        const cls = (id) => "svg-node" + (selected === id ? " selected" : "");
+        return `
+        <svg viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Psicologia Humanista: Self Real vs Self Ideal e Congruência">
+          <defs><marker id="arrHum" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/></marker></defs>
+          <path d="M 335 72 L 385 72" stroke="var(--emerald)" stroke-width="2.2" fill="none" marker-end="url(#arrHum)"/>
+          <path d="M 540 124 L 540 164" stroke="var(--emerald)" stroke-width="2.2" fill="none" marker-end="url(#arrHum)"/>
+          <path d="M 385 218 L 335 218" stroke="var(--emerald)" stroke-width="2.4" fill="none" marker-end="url(#arrHum)"/>
+          <g class="${cls("condicoes")}" data-node="condicoes"><rect x="28" y="28" width="305" height="92" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="46" y="54" fill="var(--accent-text)" font-size="11" font-family="var(--font-mono)" font-weight="700">1. CONDIÇÕES DE VALOR</text><text x="46" y="76" fill="var(--text)" font-size="13" font-weight="700">Régua rígida: ITA, perfeição</text><text x="46" y="96" fill="var(--text-muted)" font-size="11">Aprovação condicionada gera medo de falhar</text></g>
+          <g class="${cls("incongruencia")}" data-node="incongruencia"><rect x="387" y="28" width="305" height="92" rx="12" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2"/><text x="405" y="54" fill="var(--rose)" font-size="11" font-family="var(--font-mono)" font-weight="700">2. INCONGRUÊNCIA (ABISMO)</text><text x="405" y="76" fill="var(--text)" font-size="13" font-weight="700">Self Ideal × Self Real distantes</text><text x="405" y="96" fill="var(--text-muted)" font-size="11">Vergonha crônica e paralisia (Rogers)</text></g>
+          <g class="${cls("paradoxo")}" data-node="paradoxo"><rect x="387" y="172" width="305" height="92" rx="12" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="2"/><text x="405" y="198" fill="var(--sky)" font-size="11" font-family="var(--font-mono)" font-weight="700">3. PARADOXO DA MUDANÇA</text><text x="405" y="220" fill="var(--text)" font-size="13" font-weight="700">Enxergar o real libera ação</text><text x="405" y="240" fill="var(--text-muted)" font-size="11">Fatos honestos no lugar de humilhação</text></g>
+          <g class="${cls("congruencia")}" data-node="congruencia"><rect x="28" y="172" width="305" height="92" rx="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2.2"/><text x="46" y="198" fill="var(--emerald)" font-size="11" font-family="var(--font-mono)" font-weight="700">4. CONGRUÊNCIA</text><text x="46" y="220" fill="var(--text)" font-size="13" font-weight="700">Respeito próprio de dentro p/ fora</text><text x="46" y="240" fill="var(--text-muted)" font-size="11">Escolhas autênticas (Exercício 9)</text></g>
+        </svg>`;
+      }
+    },
+
+    existencial: {
+      id: "existencial",
+      title: "9. Existencialismo & Logoterapia: Liberdade, Vazio e Sentido",
+      subtitle: "Os 4 dados existenciais (Yalom, 1980) e a construção prática de sentido no lugar da anestesia do vazio (Frankl, 1946; Vos et al., 2015).",
+      defaultNode: "liberdade",
+      timer: null,
+      nodes: {
+        liberdade: {
+          title: "1. Liberdade & Responsabilidade (Autoria)",
+          badge: "Yalom · Dado 1",
+          badgeClass: "badge-sky",
+          mechanism: "Você não escolheu tudo o que aconteceu no passado, mas só você pode ser o autor das respostas no presente. Terceirizar a autoria ('não tenho jeito') mantém a impotência.",
+          evidence: "Irvin Yalom (1980, 'Psicoterapia Existencial'): assumir responsabilidade pelas escolhas atuais é o eixo da mudança existencial.",
+          steps: [
+            "Troque 'eu não consigo' por 'o que estou escolhendo fazer agora nos próximos 15 minutos?'",
+            "Assuma 1 decisão concreta hoje sem esperar motivação mágica.",
+            "Reconheça sua autoria também ao reparar erros nos vínculos."
+          ]
+        },
+        solidao: {
+          title: "2. Solidão Existencial & Vínculos Saudáveis",
+          badge: "Yalom · Dado 2",
+          badgeClass: "badge-indigo",
+          mechanism: "Nenhuma outra pessoa pode viver sua vida ou preencher sozinha o núcleo da sua identidade. Quando esperamos salvamento afetivo, sobrecarregamos o relacionamento.",
+          evidence: "Yalom (1980): vínculos maduros surgem do encontro entre duas pessoas inteiras, não da fusão desesperada por validação.",
+          steps: [
+            "Diferencie estar sozinho (condição administrável) de ser indigno (pensamento distorcido).",
+            "Construa rotina e identidade própria antes de buscar outro relacionamento.",
+            "Cultive amizades e conversas reais fora do eixo de validação romântica."
+          ]
+        },
+        vazio: {
+          title: "3. Vazio Existencial vs. Anestesia (Frankl)",
+          badge: "Logoterapia",
+          badgeClass: "badge-rose",
+          mechanism: "Viktor Frankl mostrou que a ausência de sentido gera 'vazio existencial' — frequentemente anestesiado com excesso de jogos, sexo impulsivo ou consumo passivo de telas.",
+          evidence: "Viktor Frankl (1946) & Vos, Craig & Cooper (2015): terapias focadas em sentido reduzem sofrimento e aumentam propósito (d = 0,65).",
+          steps: [
+            "Quando o tédio apertar à noite, reconheça: 'isto é falta de direção, não falta de dopamina'.",
+            "Pratique derreflexão: saia da ruminação sobre si mesmo engajando-se em algo útil.",
+            "Mapeie no Exercício 10 qual vazio você tentou anestesiar nesta semana."
+          ]
+        },
+        sentido: {
+          title: "4. Finitude Construtiva & Sentido Prático",
+          badge: "Autoria de Vida",
+          badgeClass: "badge-emerald",
+          mechanism: "O tempo de vida é limitado — e é justamente isso que dá peso real às escolhas de hoje. Segundo Frankl, sentido nasce em 3 vias: uma obra, um vínculo genuíno e a postura ética diante das dificuldades.",
+          evidence: "Frankl (1946) & Yalom (1980): consciência construtiva da finitude orienta prioridades reais para viver com mais presença e responsabilidade.",
+          steps: [
+            "Defina 1 micro-obra concreta para os próximos 7 dias (estudo, projeto técnico ou serviço real).",
+            "Escolha 1 gesto de cuidado genuíno com alguém da sua rede real.",
+            "Feche o domingo perguntando: 'Que escolha desta semana honrou quem eu quero ser?'"
+          ]
+        }
+      },
+      renderSvg: function (selected) {
+        const cls = (id) => "svg-node" + (selected === id ? " selected" : "");
+        return `
+        <svg viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Existencialismo e Logoterapia: Liberdade, Solidão, Vazio e Sentido">
+          <defs><marker id="arrEx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/></marker></defs>
+          <path d="M 335 72 L 385 72" stroke="var(--emerald)" stroke-width="2.2" fill="none" marker-end="url(#arrEx)"/>
+          <path d="M 540 124 L 540 164" stroke="var(--emerald)" stroke-width="2.2" fill="none" marker-end="url(#arrEx)"/>
+          <path d="M 385 218 L 335 218" stroke="var(--emerald)" stroke-width="2.4" fill="none" marker-end="url(#arrEx)"/>
+          <g class="${cls("liberdade")}" data-node="liberdade"><rect x="28" y="28" width="305" height="92" rx="12" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="2"/><text x="46" y="54" fill="var(--sky)" font-size="11" font-family="var(--font-mono)" font-weight="700">1. LIBERDADE &amp; AUTORIA</text><text x="46" y="76" fill="var(--text)" font-size="13" font-weight="700">Responsabilidade no presente</text><text x="46" y="96" fill="var(--text-muted)" font-size="11">Ninguém escolhe no seu lugar (Yalom)</text></g>
+          <g class="${cls("solidao")}" data-node="solidao"><rect x="387" y="28" width="305" height="92" rx="12" fill="var(--bg-card)" stroke="var(--indigo)" stroke-width="2"/><text x="405" y="54" fill="var(--indigo)" font-size="11" font-family="var(--font-mono)" font-weight="700">2. SOLIDÃO EXISTENCIAL</text><text x="405" y="76" fill="var(--text)" font-size="13" font-weight="700">Sustentar-se por dentro</text><text x="405" y="96" fill="var(--text-muted)" font-size="11">Vínculos maduros sem buscar salvamento</text></g>
+          <g class="${cls("vazio")}" data-node="vazio"><rect x="387" y="172" width="305" height="92" rx="12" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2"/><text x="405" y="198" fill="var(--rose)" font-size="11" font-family="var(--font-mono)" font-weight="700">3. VAZIO EXISTENCIAL (FRANKL)</text><text x="405" y="220" fill="var(--text)" font-size="13" font-weight="700">Anestesia alivia minutos, aumenta vazio</text><text x="405" y="240" fill="var(--text-muted)" font-size="11">Derreflexão: sair do loop autocrítico</text></g>
+          <g class="${cls("sentido")}" data-node="sentido"><rect x="28" y="172" width="305" height="92" rx="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2.2"/><text x="46" y="198" fill="var(--emerald)" font-size="11" font-family="var(--font-mono)" font-weight="700">4. TEMPO &amp; SENTIDO PRÁTICO</text><text x="46" y="220" fill="var(--text)" font-size="13" font-weight="700">Obra · vínculo genuíno · postura</text><text x="46" y="240" fill="var(--text-muted)" font-size="11">Cada semana conta (Exercício 10)</text></g>
+        </svg>`;
+      }
+    },
+
+    /* ---------- 10. FILOSOFIA CLÍNICA: ANGÚSTIA, LIBERDADE, CENTRO PRÓPRIO E SER ---------- */
+    fundamentos: {
+      id: "fundamentos",
+      title: "10. Filosofia Clínica: Angústia, Liberdade, Centro Próprio e Ser",
+      subtitle: "Kierkegaard (1844) · Fromm (1941) · Rollo May (1953) · Maslow (1962) — Fundamento Filosófico / Teórico",
+      epistemicTag: "Fundamento Filosófico / Teórico",
+      epistemicNote: "Estas 4 obras possuem relevância filosófica e intelectual para aprofundar compreensão existencial e de sentido, mas não constituem, por si mesmas, evidências científicas de eficácia terapêutica. As intervenções clínicas seguem os estudos empíricos.",
+      defaultNode: "vertigem",
+      nodes: {
+        vertigem: {
+          title: "1. Kierkegaard (1844): A Vertigem da Liberdade",
+          badge: "Fundamento Filosófico · Kierkegaard",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "Em 'O Conceito de Angústia' (1844), Kierkegaard distingue medo (que tem objeto definido) de angústia — a vertigem sentida diante da possibilidade aberta de escolher. Travar ou fugir para telas costuma ser tentar escapar dessa vertigem.",
+          evidence: "Relevância filosófica e intelectual (não constitui evidência empírica de eficácia terapêutica). Aprofunda a leitura existencial da paralisia diante de escolhas reais.",
+          steps: [
+            "Quando sentir aperto antes de decidir ou estudar, nomeie: 'Isto é a vertigem da liberdade, não uma sentença de incapacidade.'",
+            "Evite anestesiar o desconforto nos primeiros 5 minutos.",
+            "Transforme a possibilidade aberta em 1 escolha concreta pequena hoje."
+          ]
+        },
+        fuga: {
+          title: "2. Fromm (1941): Fuga da Liberdade vs. Liberdade Positiva",
+          badge: "Fundamento Filosófico · Fromm",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "Em 'O Medo à Liberdade' (1941), Erich Fromm descreve mecanismos de fuga (conformismo autômato, submissão à aprovação externa, destrutividade) usados para não carregar o peso da autonomia — em contraste com a liberdade positiva (ação criativa e vínculo sem simbiose).",
+          evidence: "Relevância filosófica e teórico-social (não constitui evidência empírica de eficácia terapêutica). Ajuda a identificar onde você entrega as rédeas à aprovação ou ao piloto automático.",
+          steps: [
+            "Observe onde você age como 'autômato' (delegando tudo à IA ou buscando validação automática).",
+            "Solte 1 fio de dependência externa por dia fazendo uma escolha por critério próprio.",
+            "Pratique liberdade positiva: produza 1 trecho autoral (código, resumo ou conversa honesta)."
+          ]
+        },
+        centro: {
+          title: "3. Rollo May (1953): Do Vazio ao Centro Próprio",
+          badge: "Fundamento Filosófico · Rollo May",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "Em 'O Homem à Procura de Si Mesmo' (1953), Rollo May analisa o vazio interior e a perda do centro próprio: sem referência interna, o sujeito depende do olhar alheio para se sentir real. A reconstrução exige coragem de existir e escolher apesar da ansiedade construtiva.",
+          evidence: "Relevância filosófica e existencial (não constitui evidência empírica de eficácia terapêutica). Complementa o trabalho clínico de identidade e limites.",
+          steps: [
+            "Ao sentir vazio ou carência, pause antes de buscar aprovação externa imediata.",
+            "Pergunte-se: 'Qual é o meu eixo aqui, mesmo se ninguém estiver olhando?'",
+            "Use a ansiedade construtiva como sinal de movimento real, não como motivo para recuar."
+          ]
+        },
+        ser: {
+          title: "4. Maslow (1962): Motivação D vs. B e Complexo de Jonas",
+          badge: "Fundamento Filosófico · Maslow",
+          badgeClass: "badge-amber",
+          evidenceLabel: "Nota Epistêmica & Obra",
+          mechanism: "Em 'Introdução à Psicologia do Ser' (1962), Maslow contrapõe a Motivação de Deficiência (D: tapar buracos de carência e medo) à Motivação de Ser (B: criar e aprender por valor genuíno), e descreve o Complexo de Jonas — recuar diante da própria capacidade por medo do peso de crescer.",
+          evidence: "Relevância teórica e filosófica na psicologia humanista (não constitui evidência empírica de eficácia terapêutica). Ajuda a diferenciar fuga por carência de crescimento autêntico.",
+          steps: [
+            "Verifique se sua ação hoje nasce de carência/medo (D) ou de construção genuína (B).",
+            "Reconheça o Complexo de Jonas quando você se diminui para não assumir o esforço de aprender.",
+            "Dedique 1 bloco semanal a criar ou estudar algo por curiosidade real e autoria."
+          ]
+        }
+      },
+      renderSvg(selected) {
+        const s = (id) => (selected === id ? "selected" : "");
+        return `
+          <svg viewBox="0 0 720 268" role="img" aria-label="Diagrama Filosofia Clínica: Kierkegaard, Fromm, Rollo May e Maslow">
+            <defs>
+              <marker id="arr-fund" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+              </marker>
+            </defs>
+            <path d="M 186 116 L 210 116" stroke="var(--accent)" stroke-width="2.3" fill="none" marker-end="url(#arr-fund)"/>
+            <path d="M 358 116 L 382 116" stroke="var(--sky)" stroke-width="2.3" fill="none" marker-end="url(#arr-fund)"/>
+            <path d="M 530 116 L 554 116" stroke="var(--emerald)" stroke-width="2.3" fill="none" marker-end="url(#arr-fund)"/>
+
+            <g class="svg-node ${s("vertigem")}" data-node="vertigem">
+              <rect x="24" y="64" width="162" height="106" rx="14" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="2"/>
+              <text x="105" y="92" text-anchor="middle" fill="var(--accent-text)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">1. KIERKEGAARD</text>
+              <text x="105" y="114" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">Vertigem da</text>
+              <text x="105" y="132" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">Liberdade</text>
+              <text x="105" y="154" text-anchor="middle" fill="var(--text-muted)" font-size="10">Angústia ≠ medo</text>
+            </g>
+
+            <g class="svg-node ${s("fuga")}" data-node="fuga">
+              <rect x="210" y="64" width="148" height="106" rx="14" fill="var(--bg-card)" stroke="var(--rose)" stroke-width="2"/>
+              <text x="284" y="92" text-anchor="middle" fill="var(--rose)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">2. FROMM</text>
+              <text x="284" y="114" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">Fuga vs.</text>
+              <text x="284" y="132" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">Lib. Positiva</text>
+              <text x="284" y="154" text-anchor="middle" fill="var(--text-muted)" font-size="10">Sair do piloto aut.</text>
+            </g>
+
+            <g class="svg-node ${s("centro")}" data-node="centro">
+              <rect x="382" y="64" width="148" height="106" rx="14" fill="var(--bg-card)" stroke="var(--sky)" stroke-width="2"/>
+              <text x="456" y="92" text-anchor="middle" fill="var(--sky)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">3. ROLLO MAY</text>
+              <text x="456" y="114" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">Do Vazio ao</text>
+              <text x="456" y="132" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">Centro Próprio</text>
+              <text x="456" y="154" text-anchor="middle" fill="var(--text-muted)" font-size="10">Coragem de existir</text>
+            </g>
+
+            <g class="svg-node ${s("ser")}" data-node="ser">
+              <rect x="554" y="64" width="148" height="106" rx="14" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2.2"/>
+              <text x="628" y="92" text-anchor="middle" fill="var(--emerald)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">4. MASLOW</text>
+              <text x="628" y="114" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">Motivação B &amp;</text>
+              <text x="628" y="132" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="700">C. de Jonas</text>
+              <text x="628" y="154" text-anchor="middle" fill="var(--text-muted)" font-size="10">Criar em vez de tapar</text>
+            </g>
+
+            <text x="360" y="218" text-anchor="middle" fill="var(--accent-text)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">FUNDAMENTO FILOSÓFICO / TEÓRICO · NÃO SUBSTITUI EVIDÊNCIA CLÍNICA EMPÍRICA</text>
+            <text x="360" y="242" text-anchor="middle" fill="var(--text-muted)" font-size="11">Clique nos 4 pensadores ou dê Play para ouvir a explicação passo a passo</text>
+          </svg>
+        `;
+      }
     }
   };
 
@@ -864,6 +1194,179 @@ window.PDI_DIAGRAMS = (function () {
       return frame("CENA · ESCADA DE EXPOSIÇÃO (DEGRAU " + (idx + 1) + "/5)", "Ansiedade cai com exposição repetida", body);
     }
 
+
+    if (key === "psicanalise") {
+      const pCfg = {
+        repeticao:    { label: "CENA · COMPULSÃO À REPETIÇÃO (FREUD)", sub: "Mesmo roteiro em loop", maskX: 255, col: "var(--rose)", bubble: "De novo o mesmo final...", loop: true, words: false },
+        falsoself:    { label: "CENA · FALSO SELF (WINNICOTT)", sub: "Máscara buscando aprovação", maskX: 238, col: "var(--accent)", bubble: "Preciso agradar / provar valor", loop: false, words: false },
+        afeto:        { label: "CENA · AFETO REAL POR BAIXO", sub: "Tristeza, vergonha, medo de rejeição", maskX: 288, col: "var(--sky)", bubble: "Por baixo do impulso há dor real", loop: false, words: false },
+        simbolizacao: { label: "CENA · SIMBOLIZAÇÃO & ELABORAÇÃO", sub: "Dor ganha linguagem → loop quebra", maskX: 330, col: "var(--emerald)", bubble: "'Estou triste e com medo — não preciso fugir'", loop: false, words: true }
+      }[selected] || { label: "CENA · PSICANÁLISE", sub: "", maskX: 255, col: "var(--sky)", bubble: "", loop: false, words: false };
+
+      const body =
+        // Repetition loop track on left
+        (pCfg.loop ? '<path d="M 65 112 A 42 26 0 1 1 149 112 A 42 26 0 1 1 65 112" fill="none" stroke="var(--rose)" stroke-width="2.2" stroke-dasharray="5 4" class="char-tunnel"/><text x="107" y="115" text-anchor="middle" fill="var(--rose)" font-size="9.5" font-weight="700">REPETIÇÃO</text>' : '<rect x="52" y="92" width="112" height="36" rx="8" fill="var(--bg-card)" stroke="' + pCfg.col + '" stroke-width="1.5"/><text x="108" y="114" text-anchor="middle" fill="' + pCfg.col + '" font-size="10" font-weight="700">' + (pCfg.words ? "Loop quebrado ✓" : "Afeto interno") + '</text>') +
+        // Character
+        '<g transform="translate(220, 68)">' +
+          '<circle cx="0" cy="14" r="13" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.4"/>' +
+          '<path d="M 0 27 L 0 64 M -14 40 L 18 40 M 0 64 L -10 86 M 0 64 L 10 86" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+          '<text x="0" y="98" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Self Real</text>' +
+        '</g>' +
+        // Floating Mask ("Falso Self") peeling away as elaboration grows
+        '<g transform="translate(' + pCfg.maskX + ', 72)" class="char-float">' +
+          '<rect x="-14" y="0" width="28" height="24" rx="8" fill="var(--bg-card)" stroke="' + pCfg.col + '" stroke-width="2" opacity="' + (pCfg.words ? "0.35" : "0.95") + '"/>' +
+          '<circle cx="-5" cy="9" r="2" fill="' + pCfg.col + '"/><circle cx="5" cy="9" r="2" fill="' + pCfg.col + '"/>' +
+          '<path d="M -6 16 Q 0 20 6 16" stroke="' + pCfg.col + '" stroke-width="1.6" fill="none"/>' +
+          '<text x="0" y="37" text-anchor="middle" fill="' + pCfg.col + '" font-size="9">' + (pCfg.words ? "Sem máscara" : "Falso Self") + '</text>' +
+        '</g>' +
+        // Speech/symbolization box on right
+        '<rect x="392" y="64" width="290" height="62" rx="12" fill="var(--bg-card)" stroke="' + pCfg.col + '" stroke-width="2"/>' +
+        '<text x="537" y="90" text-anchor="middle" fill="' + pCfg.col + '" font-size="10.5" font-family="var(--font-mono)" font-weight="700">' + (pCfg.words ? "PALAVRAS > ATUAÇÃO" : "MECANISMO PSICODINÂMICO") + '</text>' +
+        '<text x="537" y="110" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">' + pCfg.bubble + '</text>';
+      return frame(pCfg.label, pCfg.sub, body);
+    }
+
+    if (key === "humanismo") {
+      const hCfg = {
+        condicoes:     { label: "CENA · CONDIÇÕES DE VALOR (ROGERS)", sub: "Exigência externa rígida", dist: 155, col: "var(--accent)", note: "Régua inatingível gera medo de falhar" },
+        incongruencia: { label: "CENA · INCONGRUÊNCIA (ABISMO)", sub: "Self Real rejeitado × Self Ideal distante", dist: 175, col: "var(--rose)", note: "Abismo = vergonha crônica e paralisia" },
+        paradoxo:      { label: "CENA · PARADOXO DA MUDANÇA", sub: "Enxergar o real aproxima os círculos", dist: 85, col: "var(--sky)", note: "Aceitar o ponto real libera movimento" },
+        congruencia:   { label: "CENA · CONGRUÊNCIA (INTEGRAÇÃO)", sub: "Self Real e valores alinhados", dist: 28, col: "var(--emerald)", note: "Mudança autêntica de dentro para fora ✓" }
+      }[selected] || { label: "CENA · HUMANISMO", sub: "", dist: 120, col: "var(--sky)", note: "" };
+
+      const leftX = 360 - hCfg.dist;
+      const rightX = 360 + hCfg.dist;
+      const body =
+        // Connecting tension line
+        '<line x1="' + leftX + '" y1="96" x2="' + rightX + '" y2="96" stroke="' + hCfg.col + '" stroke-width="2" stroke-dasharray="5 4"/>' +
+        // Self Real circle + character
+        '<circle cx="' + leftX + '" cy="96" r="46" fill="var(--sky)" fill-opacity="0.14" stroke="var(--sky)" stroke-width="2.2"/>' +
+        '<text x="' + leftX + '" y="92" text-anchor="middle" fill="var(--sky)" font-size="11" font-weight="800">SELF REAL</text>' +
+        '<text x="' + leftX + '" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Quem você é hoje</text>' +
+        // Self Ideal circle
+        '<circle cx="' + rightX + '" cy="96" r="46" fill="' + hCfg.col + '" fill-opacity="0.14" stroke="' + hCfg.col + '" stroke-width="2.2" class="char-float"/>' +
+        '<text x="' + rightX + '" y="92" text-anchor="middle" fill="' + hCfg.col + '" font-size="11" font-weight="800">SELF IDEAL</text>' +
+        '<text x="' + rightX + '" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">' + (selected === "congruencia" ? "Valores possíveis" : "Perfeição / ITA") + '</text>' +
+        '<text x="360" y="158" text-anchor="middle" fill="' + hCfg.col + '" font-size="11" font-family="var(--font-mono)" font-weight="700">' + hCfg.note + '</text>';
+      return frame(hCfg.label, hCfg.sub, body);
+    }
+
+    if (key === "existencial") {
+      const eCfg = {
+        liberdade: { label: "CENA · LIBERDADE & AUTORIA (YALOM)", sub: "Dado 1 · Responsabilidade no presente", idx: 0, col: "var(--sky)", note: "Você é o autor das escolhas de hoje" },
+        solidao:   { label: "CENA · SOLIDÃO EXISTENCIAL (YALOM)", sub: "Dado 2 · Sustentar-se por dentro", idx: 1, col: "var(--indigo)", note: "Vínculos saudáveis sem buscar salvamento" },
+        vazio:     { label: "CENA · VAZIO EXISTENCIAL (FRANKL)", sub: "Dado 3 · Anestesia ≠ Sentido", idx: 2, col: "var(--rose)", note: "Estímulo rápido não preenche falta de sentido" },
+        sentido:   { label: "CENA · TEMPO & SENTIDO PRÁTICO", sub: "Dado 4 · Finitude construtiva", idx: 3, col: "var(--emerald)", note: "Obra · vínculo genuíno · postura ética ✓" }
+      }[selected] || { label: "CENA · EXISTENCIAL", sub: "", idx: 0, col: "var(--emerald)", note: "" };
+
+      const pillars = ["1. Liberdade", "2. Solidão", "3. Vazio", "4. Sentido"];
+      let pSvg = "";
+      for (let i = 0; i < 4; i++) {
+        const px = 210 + i * 118;
+        const active = i === eCfg.idx;
+        pSvg += '<rect x="' + px + '" y="56" width="106" height="66" rx="10" fill="' + (active ? eCfg.col : "var(--bg-card)") + '" fill-opacity="' + (active ? "0.22" : "1") + '" stroke="' + (active ? eCfg.col : "var(--border-strong)") + '" stroke-width="' + (active ? "2.4" : "1.4") + '"/>';
+        pSvg += '<text x="' + (px + 53) + '" y="86" text-anchor="middle" fill="' + (active ? "var(--text)" : "var(--text-muted)") + '" font-size="11" font-weight="800">' + pillars[i] + '</text>';
+        pSvg += '<text x="' + (px + 53) + '" y="104" text-anchor="middle" fill="' + (active ? eCfg.col : "var(--text-muted)") + '" font-size="9">' + (active ? "Em foco" : "Dado existencial") + '</text>';
+      }
+      const body =
+        '<g transform="translate(108, 64)" class="char-float">' +
+          '<circle cx="0" cy="14" r="13" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.4"/>' +
+          '<path d="M 0 27 L 0 64 M -14 40 L 18 36 M 0 64 L -10 86 M 0 64 L 10 86" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+          '<text x="0" y="98" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Autoria</text>' +
+        '</g>' +
+        pSvg +
+        '<text x="440" y="152" text-anchor="middle" fill="' + eCfg.col + '" font-size="11" font-family="var(--font-mono)" font-weight="700">' + eCfg.note + '</text>';
+      return frame(eCfg.label, eCfg.sub, body);
+    }
+
+
+    if (key === "fundamentos") {
+      const fCfg = {
+        vertigem: { label: "CENA · KIERKEGAARD (1844) · VERTIGEM DA LIBERDADE", sub: "Fundamento filosófico · possibilidade aberta", col: "var(--accent)", note: "Angústia = vertigem de poder escolher (não anestesiar)" },
+        fuga:     { label: "CENA · FROMM (1941) · FUGA VS. LIBERDADE POSITIVA", sub: "Fundamento filosófico · cortar fios externos", col: "var(--rose)", note: "Soltar fios de aprovação/autômato → autoria ativa" },
+        centro:   { label: "CENA · ROLLO MAY (1953) · CENTRO PRÓPRIO", sub: "Fundamento filosófico · eixo interno firme", col: "var(--sky)", note: "Reconstruir eixo interno em vez de viver pelo olhar alheio" },
+        ser:      { label: "CENA · MASLOW (1962) · MOTIVAÇÃO D → B & JONAS", sub: "Fundamento teórico · sair do 'tapar buraco'", col: "var(--emerald)", note: "Superar Complexo de Jonas → criar por valor genuíno ✓" }
+      }[selected] || { label: "CENA · FILOSOFIA CLÍNICA", sub: "", col: "var(--accent)", note: "" };
+
+      let sceneBody = "";
+      if (selected === "vertigem") {
+        // Personagem diante de 3 portas/caminhos abertos sentindo vertigem
+        sceneBody =
+          '<g transform="translate(150, 56)" class="char-float">' +
+            '<circle cx="0" cy="14" r="13" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.4"/>' +
+            '<path d="M 0 27 L 0 64 M -14 42 L 16 36 M 0 64 L -10 86 M 0 64 L 10 86" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+            '<path d="M -22 8 Q 0 -6 22 8" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="3 3" fill="none"/>' +
+          '</g>' +
+          '<path d="M 190 96 L 285 68 M 190 96 L 285 96 M 190 96 L 285 124" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>' +
+          '<rect x="296" y="48" width="110" height="32" rx="8" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="1.8"/>' +
+          '<text x="351" y="68" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">Porta A · Estudo</text>' +
+          '<rect x="296" y="84" width="110" height="32" rx="8" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="1.8"/>' +
+          '<text x="351" y="104" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">Porta B · Vínculo</text>' +
+          '<rect x="296" y="120" width="110" height="32" rx="8" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.4"/>' +
+          '<text x="351" y="140" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">Porta C · Adiar</text>' +
+          '<rect x="444" y="62" width="218" height="66" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>' +
+          '<text x="553" y="88" text-anchor="middle" fill="var(--accent-text)" font-size="11" font-weight="800">Nomear a vertigem</text>' +
+          '<text x="553" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="10">Escolher 1 passo de 10 min</text>';
+      } else if (selected === "fuga") {
+        // Personagem soltando fios de marionete da aprovação externa / piloto automático
+        sceneBody =
+          '<line x1="120" y1="42" x2="220" y2="42" stroke="var(--rose)" stroke-width="3" stroke-linecap="round"/>' +
+          '<text x="170" y="38" text-anchor="middle" fill="var(--rose)" font-size="9.5" font-weight="700">Aprovação / Piloto Aut.</text>' +
+          '<path d="M 140 44 L 154 78 M 200 44 L 186 78" stroke="var(--rose)" stroke-width="1.6" stroke-dasharray="4 4"/>' +
+          '<text x="170" y="66" text-anchor="middle" fill="var(--rose)" font-size="13" font-weight="800">✂</text>' +
+          '<g transform="translate(170, 68)">' +
+            '<circle cx="0" cy="12" r="12" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.4"/>' +
+            '<path d="M 0 24 L 0 58 M -16 36 L 16 36 M 0 58 L -10 78 M 0 58 L 10 78" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" fill="none"/>' +
+          '</g>' +
+          '<path d="M 248 102 L 336 102" stroke="var(--emerald)" stroke-width="2.4" stroke-dasharray="6 4"/>' +
+          '<g transform="translate(416, 62)" class="char-float">' +
+            '<circle cx="0" cy="14" r="13" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2.4"/>' +
+            '<path d="M 0 27 L 0 64 M -15 38 L 18 30 M 0 64 L -10 86 M 0 64 L 10 86" stroke="var(--emerald)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+          '</g>' +
+          '<rect x="478" y="62" width="186" height="66" rx="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.8"/>' +
+          '<text x="571" y="88" text-anchor="middle" fill="var(--emerald)" font-size="11" font-weight="800">Liberdade Positiva</text>' +
+          '<text x="571" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="10">Criação ativa · vínculo livre</text>';
+      } else if (selected === "centro") {
+        // Personagem reconstruindo eixo interno firme vs olhares externos
+        sceneBody =
+          '<circle cx="112" cy="76" r="18" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+          '<text x="112" y="80" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Olhar 1</text>' +
+          '<circle cx="112" cy="122" r="18" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+          '<text x="112" y="126" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Olhar 2</text>' +
+          '<circle cx="350" cy="96" r="52" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="2.2" class="char-breathe-ring"/>' +
+          '<line x1="350" y1="48" x2="350" y2="144" stroke="var(--sky)" stroke-width="2" stroke-dasharray="4 3"/>' +
+          '<g transform="translate(350, 60)">' +
+            '<circle cx="0" cy="12" r="12" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.4"/>' +
+            '<path d="M 0 24 L 0 56 M -14 36 L 14 36 M 0 56 L -9 76 M 0 56 L 9 76" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+          '</g>' +
+          '<rect x="466" y="60" width="198" height="72" rx="12" fill="var(--bg-card)" stroke="var(--sky)" stroke-width="1.8"/>' +
+          '<text x="565" y="86" text-anchor="middle" fill="var(--sky)" font-size="11" font-weight="800">Eixo Interno Firme</text>' +
+          '<text x="565" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="10">Valores próprios · coragem</text>' +
+          '<text x="565" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Ansiedade construtiva</text>';
+      } else {
+        // Maslow: saindo de Motivação D (tapar buraco) para Motivação B (construção genuína)
+        sceneBody =
+          '<rect x="44" y="58" width="186" height="72" rx="12" fill="var(--bg-card)" stroke="var(--rose)" stroke-width="1.6" stroke-dasharray="4 3"/>' +
+          '<text x="137" y="84" text-anchor="middle" fill="var(--rose)" font-size="11" font-weight="800">Motivação D (Carência)</text>' +
+          '<text x="137" y="104" text-anchor="middle" fill="var(--text-muted)" font-size="10">Tapar buraco · aprovação</text>' +
+          '<text x="137" y="120" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Complexo de Jonas (recuo)</text>' +
+          '<path d="M 242 94 L 322 94" stroke="var(--emerald)" stroke-width="2.6"/>' +
+          '<g transform="translate(362, 60)" class="char-float">' +
+            '<circle cx="0" cy="12" r="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2.4"/>' +
+            '<path d="M 0 24 L 0 56 M -14 38 L 18 26 M 0 56 L -9 76 M 0 56 L 9 76" stroke="var(--emerald)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+          '</g>' +
+          '<rect x="434" y="58" width="230" height="72" rx="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2"/>' +
+          '<text x="549" y="84" text-anchor="middle" fill="var(--emerald)" font-size="11" font-weight="800">Motivação B (Crescimento)</text>' +
+          '<text x="549" y="104" text-anchor="middle" fill="var(--text)" font-size="10">Criar · aprender por interesse real</text>' +
+          '<text x="549" y="120" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Assumir a própria capacidade ✓</text>';
+      }
+
+      const body =
+        sceneBody +
+        '<text x="360" y="158" text-anchor="middle" fill="' + fCfg.col + '" font-size="10.5" font-family="var(--font-mono)" font-weight="700">' + fCfg.note + '</text>';
+      return frame(fCfg.label, fCfg.sub, body);
+    }
+
     // Scene 6: crise — Visão em Túnel & Plano de Segurança Stanley-Brown (100% clinical & safe)
     const cCfg = {
       tunel:      { label: "CENA · VISÃO EM TÚNEL (CONSTRIÇÃO COGNITIVA)", sub: "Campo estreito · estado temporário", rx: 58, ry: 44, col: "var(--accent)", note: "Sobrecarga estreita a visão — não é sentença", badges: ["Sono < 6h", "Sem remédio", "Culpa"] },
@@ -930,6 +1433,30 @@ window.PDI_DIAGRAMS = (function () {
       { nodeId: "corpo", durationMs: 5000, caption: "Passo 2/4: Quebre a escalada no corpo sem telas: água fria, sair do quarto, respiração 4s/6s e afastar meios de risco.", speech: "Segundo passo. Quebre a escalada no corpo sem telas: água fria, sair do quarto, respiração lenta e afastar meios de risco." },
       { nodeId: "rede", durationMs: 5200, caption: "Passo 3/4: Acione a rede real antes que piore: pessoa de confiança, CVV 188 (24h gratuito), CAPS ou SAMU 192.", speech: "Terceiro passo. Acione a sua rede real: pessoa de confiança, CVV 188 gratuito 24 horas, CAPS ou SAMU 192 em risco imediato." },
       { nodeId: "psiquiatra", durationMs: 5000, caption: "Passo 4/4: Leve o Exercício 7 e o Dossiê Consolidado ao psiquiatra para ajustar medicação, sono e acompanhamento.", speech: "Quarto passo. Leve o registro estruturado ao psiquiatra para ajustar medicação, sono e acompanhamento contínuo." }
+    ],
+    psicanalise: [
+      { nodeId: "repeticao", durationMs: 5200, caption: "Passo 1/4: Compulsão à repetição (Freud): o que não ganha palavras tende a voltar como ato nos vínculos e nas fugas.", speech: "Primeiro passo. Na psicanálise, aquilo que não foi colocado em palavras tende a voltar como ato." },
+      { nodeId: "falsoself", durationMs: 5200, caption: "Passo 2/4: Falso Self (Winnicott): a máscara para buscar aprovação externa consome energia e gera sensação de farsa.", speech: "Segundo passo. Buscar aprovação externa constrói um falso self que consome energia e gera sensação de farsa." },
+      { nodeId: "afeto", durationMs: 5200, caption: "Passo 3/4: Por baixo do impulso há um afeto difícil (tristeza, vergonha, rejeição); agir funciona como curto-circuito.", speech: "Terceiro passo. Por baixo do impulso existe um afeto difícil como tristeza, vergonha ou rejeição." },
+      { nodeId: "simbolizacao", durationMs: 5200, caption: "Passo 4/4: Simbolização: pausar e colocar o afeto real em palavras quebra a necessidade de repetir o sintoma.", speech: "Quarto passo. A saída psicanalítica é colocar o afeto real em palavras antes de atuar." }
+    ],
+    humanismo: [
+      { nodeId: "condicoes", durationMs: 5200, caption: "Passo 1/4: Condições de valor (Rogers): regras rígidas de perfeição (ITA, nunca falhar) distorcem o valor próprio.", speech: "Primeiro passo. Condições de valor são regras rígidas sobre o que precisaríamos ser para merecer respeito." },
+      { nodeId: "incongruencia", durationMs: 5200, caption: "Passo 2/4: Incongruência: o abismo entre o Self Ideal inatingível e o Self Real alimenta vergonha e paralisia.", speech: "Segundo passo. O abismo entre o self ideal e o self real cria incongruência, vergonha e paralisia." },
+      { nodeId: "paradoxo", durationMs: 5200, caption: "Passo 3/4: Paradoxo da mudança (Rogers): você só transforma aquilo que primeiro aceita enxergar com honestidade.", speech: "Terceiro passo. Você só consegue transformar aquilo que primeiro aceita enxergar com honestidade." },
+      { nodeId: "congruencia", durationMs: 5200, caption: "Passo 4/4: Congruência: aproximar Self Real e valores possíveis constrói respeito próprio de dentro para fora.", speech: "Quarto passo. A congruência aproxima o self real de escolhas autênticas, construindo respeito próprio." }
+    ],
+    existencial: [
+      { nodeId: "liberdade", durationMs: 5200, caption: "Passo 1/4: Liberdade & responsabilidade (Yalom): mesmo com passado difícil, só você pode ser autor das escolhas de hoje.", speech: "Primeiro passo. Liberdade com responsabilidade significa assumir autoria das escolhas no presente." },
+      { nodeId: "solidao", durationMs: 5200, caption: "Passo 2/4: Solidão existencial: nenhuma aprovação externa substitui sustentar-se por dentro em vínculos maduros.", speech: "Segundo passo. Nenhuma aprovação externa preenche sozinha o centro da sua identidade." },
+      { nodeId: "vazio", durationMs: 5200, caption: "Passo 3/4: Vazio existencial (Frankl): anestesiar falta de sentido com estímulos rápidos alivia minutos e aumenta o vazio.", speech: "Terceiro passo. Anestesiar o vazio existencial com estímulos rápidos alivia minutos e aumenta o vazio." },
+      { nodeId: "sentido", durationMs: 5400, caption: "Passo 4/4: Finitude construtiva & sentido: cada semana conta para viver escolhas reais (obra, vínculo genuíno e postura).", speech: "Quarto passo. Justamente porque o tempo é limitado, cada semana conta para construir sentido real." }
+    ],
+    fundamentos: [
+      { nodeId: "vertigem", durationMs: 5600, caption: "Passo 1/4 · Kierkegaard (1844): A angústia é a vertigem da liberdade diante de possibilidades abertas — nomeie-a em vez de anestesiar.", speech: "Primeiro passo. Kierkegaard chamou a angústia de vertigem da liberdade. Ela nasce diante da possibilidade real de escolher, e não deve ser anestesiada." },
+      { nodeId: "fuga", durationMs: 5800, caption: "Passo 2/4 · Fromm (1941): Fuga da liberdade (aprovação externa e piloto automático) versus liberdade positiva (autoria e criação ativa).", speech: "Segundo passo. Erich Fromm mostrou que fugimos da liberdade pelo conformismo autômato ou pela submissão à aprovação externa. A saída é a liberdade positiva, criando com autoria." },
+      { nodeId: "centro", durationMs: 5800, caption: "Passo 3/4 · Rollo May (1953): Sair do vazio interior reconstruindo um centro próprio e a coragem de escolher apesar da ansiedade construtiva.", speech: "Terceiro passo. Rollo May ensina que o vazio interior cresce quando vivemos pelo olhar alheio. Reconstruir um centro próprio exige coragem de escolher apesar da ansiedade." },
+      { nodeId: "ser", durationMs: 6000, caption: "Passo 4/4 · Maslow (1962): Trocar Motivação D (tapar buraco) por Motivação B (crescimento genuíno) e encarar o Complexo de Jonas.", speech: "Quarto passo. Abraham Maslow distinguiu agir por carência de agir por crescimento genuíno, e alertou sobre o Complexo de Jonas, que é recuar por medo da própria capacidade. Lembrando: estas quatro obras são fundamento filosófico e teórico, não evidência clínica empírica." }
     ]
   };
 

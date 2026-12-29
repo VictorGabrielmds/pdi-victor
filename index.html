@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <header class="topbar">
@@ -50,25 +50,39 @@
         <div class="eyebrow">Sem linguagem de coach · Mecanismos clínicos &amp; cognitivos</div>
         <h1>Entenda o mecanismo antes de tentar mudar o comportamento.</h1>
         <p class="hero-lead">
-          Clique nos nós dos 5 diagramas abaixo para ver o <strong>mecanismo científico</strong>, a <strong>referência</strong> e o <strong>passo a passo curto</strong>. Zero muros de texto.
+          Clique nos nós dos 10 diagramas abaixo para ver o <strong>mecanismo científico</strong>, a <strong>referência</strong> e o <strong>passo a passo curto</strong>. Zero muros de texto.
         </p>
         <div class="kpi-strip" id="heroKpis"></div>
       </div>
 
       <div class="section-head" style="margin-top:0.5rem;">
         <div>
-          <h2>6 Cenas Animadas &amp; Diagramas Científicos</h2>
+          <h2>10 Cenas Animadas &amp; Diagramas Científicos</h2>
           <p>Selecione um mecanismo e clique em qualquer bloco do desenho para inspecionar e usar o timer integrado.</p>
         </div>
       </div>
 
       <div class="diagram-selector" role="tablist" aria-label="Diagramas interativos">
-        <button class="diag-tab active" data-diag="ciclo">1. Ciclo de Esquiva (Reforço Negativo)</button>
-        <button class="diag-tab" data-diag="urge">2. Curva da Fissura (Urge Surfing)</button>
-        <button class="diag-tab" data-diag="memoria">3. Memória de Trabalho &amp; Travamento</button>
-        <button class="diag-tab" data-diag="ia">4. IA Passiva vs. Recuperação Ativa</button>
-        <button class="diag-tab" data-diag="exposicao">5. Escada de Exposição &amp; Dicção</button>
-        <button class="diag-tab" data-diag="crise">6. Crise &amp; Visão em Túnel (Plano de Segurança)</button>
+        <div class="diag-group">
+          <span class="diag-group-label">Cognitivo &amp; Comportamental (1–6)</span>
+          <div class="diag-strip">
+            <button class="diag-tab active" data-diag="ciclo">1. Ciclo de Esquiva</button>
+            <button class="diag-tab" data-diag="urge">2. Curva da Fissura</button>
+            <button class="diag-tab" data-diag="memoria">3. Memória &amp; Travamento</button>
+            <button class="diag-tab" data-diag="ia">4. IA &amp; Regra 70/30</button>
+            <button class="diag-tab" data-diag="exposicao">5. Exposição &amp; Dicção</button>
+            <button class="diag-tab" data-diag="crise">6. Crise &amp; Visão em Túnel</button>
+          </div>
+        </div>
+        <div class="diag-group">
+          <span class="diag-group-label">Profundidade: Psicanálise · Humanismo · Existencial · Filosofia (7–10)</span>
+          <div class="diag-strip">
+            <button class="diag-tab" data-diag="psicanalise">7. Psicanálise · Repetição &amp; Falso Self</button>
+            <button class="diag-tab" data-diag="humanismo">8. Humanismo · Self Real × Ideal</button>
+            <button class="diag-tab" data-diag="existencial">9. Existencial · Vazio &amp; Sentido</button>
+            <button class="diag-tab" data-diag="fundamentos">10. Filosofia · Angústia, Liberdade &amp; Ser</button>
+          </div>
+        </div>
       </div>
 
       <div class="diagram-layout">
@@ -433,10 +447,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=4"></script>
-  <script src="diagrams.js?v=4"></script>
-  <script src="exercises.js?v=4"></script>
-  <script src="sync.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data.js?v=6"></script>
+  <script src="diagrams.js?v=6"></script>
+  <script src="exercises.js?v=6"></script>
+  <script src="sync.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

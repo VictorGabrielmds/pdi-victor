@@ -1,5 +1,5 @@
 /* ==========================================================================
-   exercises.js — 7 Exercícios Clínicos Preenchíveis + Dossiê Consolidado (.md)
+   exercises.js — 10 Exercícios Clínicos Preenchíveis + Dossiê Consolidado (.md)
    Salva tudo em localStorage (via state.exercises) e reúne tudo em 1 clique.
    Zero linguagem de coach.
    ========================================================================== */
@@ -114,6 +114,56 @@ window.PDI_EXERCISES = (function () {
         { key: "sonoEnergia", label: "Padrão de sono, energia diurna e efeitos colaterais percebidos:", type: "textarea", placeholder: "Ex.: dormindo às 2h, acordando cansado; sonolência à tarde" },
         { key: "duvidasMed", label: "2 a 3 perguntas objetivas para fazer ao psiquiatra na consulta:", type: "textarea", placeholder: "Ex.: 1) Há equivalente gratuito no SUS/REMUME? 2) Vale investigar TDAH formalmente?" }
       ]
+    },
+    {
+      id: "psicanalise_padrao",
+      shortLabel: "8. Repetição & Falso Self",
+      title: "8. Mapa de Repetição & Falso Self (Psicanálise / Winnicott)",
+      citation: "Freud (1914) · Winnicott (1965) · Shedler (2010) — Simbolização",
+      intro: "Vá abaixo da superfície do impulso: identifique o roteiro repetitivo, a máscara de aprovação (Falso Self) e o afeto real que precisa ganhar palavras.",
+      fields: [
+        { key: "padraoRepetido", label: "Que padrão ou roteiro percebo que estou repetindo (nos vínculos, nos estudos ou na fuga)?", type: "textarea", placeholder: "Ex.: começo motivado, travo, sinto vergonha, busco validação ou fuga e depois me puno" },
+        { key: "mascaraFalsoSelf", label: "Que 'máscara' (Falso Self) usei recentemente para buscar aprovação ou evitar rejeição?", type: "textarea", placeholder: "Ex.: fingir que entendi, buscar aprovação feminina para me sentir válido, esconder insegurança" },
+        { key: "afetoEvitado", label: "Que dor ou afeto difícil tentei evitar sentir quando atuei no impulso?", type: "textarea", placeholder: "Ex.: sensação de solidão, medo de não ser suficiente, tristeza após o término" },
+        { key: "emPalavras", label: "Se eu colocar esse afeto em palavras honestas (sem atuar), o que ele realmente diz?", type: "textarea", placeholder: "Ex.: 'Estou magoado e com medo de ficar sozinho, mas atuar no impulso só piora isso'" }
+      ]
+    },
+    {
+      id: "humanismo_congruencia",
+      shortLabel: "9. Congruência (Rogers)",
+      title: "9. Diário de Congruência & Condições de Valor (Humanismo / Rogers)",
+      citation: "Carl R. Rogers (1961) · Elliott et al. (2021) — Abordagem Centrada na Pessoa",
+      intro: "Aproxime o Self Ideal (cobranças impossíveis) do Self Real (quem você é hoje) para sair da vergonha paralisante e conseguir mudar de verdade.",
+      fields: [
+        { key: "cobrancaIdeal", label: "Que cobrança do 'Self Ideal' ou condição de valor está me paralisando hoje?", type: "textarea", placeholder: "Ex.: 'Eu deveria ter passado no ITA / deveria ser genial sem esforço / deveria agradar todos'" },
+        { key: "verdadeAtual", label: "Qual é a verdade honesta e sem humilhação sobre o meu ponto atual (Self Real)?", type: "textarea", placeholder: "Ex.: 'Tenho 25 anos, concluí o ensino médio, trabalho com TI e IA, e estou reconstruindo foco e saúde'" },
+        { key: "escolhaAutentica", label: "Que 1 escolha eu faria hoje se não precisasse impressionar ninguém?", type: "textarea", placeholder: "Ex.: 'Estudar 15 minutos no meu ritmo real e ir dormir às 23h sem culpa'" }
+      ]
+    },
+    {
+      id: "existencial_sentido",
+      shortLabel: "10. Autoria & Sentido",
+      title: "10. Inventário Existencial de Autoria & Sentido (Yalom / Frankl)",
+      citation: "Irvin D. Yalom (1980) · Viktor E. Frankl (1946) · Vos et al. (2015)",
+      intro: "Troque a anestesia do vazio existencial por autoria concreta: responsabilidade no presente e 1 ação real com sentido nos próximos 7 dias.",
+      fields: [
+        { key: "terceirizando", label: "Onde estou terceirizando minha liberdade/responsabilidade hoje (culpando o passado ou esperando salvamento)?", type: "textarea", placeholder: "Ex.: 'Esperar sentir vontade mágica para estudar ou esperar alguém me validar para me respeitar'" },
+        { key: "vazioAnestesiado", label: "Que vazio ou tédio existencial tentei anestesiar esta semana (e com qual estímulo)?", type: "textarea", placeholder: "Ex.: 'Sexta à noite senti vazio e joguei 4 horas sem nem gostar'" },
+        { key: "acaoSentido7d", label: "Que 1 ação concreta traz sentido real (obra, vínculo genuíno ou postura ética) nos próximos 7 dias?", type: "textarea", placeholder: "Ex.: 'Construir 1 módulo próprio de código sem copiar da IA e conversar honestamente com 1 amigo'" }
+      ]
+    },
+    {
+      id: "filosofia_autonomia",
+      shortLabel: "11. Angústia, Liberdade & Ser",
+      title: "11. Mapa de Angústia, Liberdade & Motivação (Kierkegaard · Fromm · May · Maslow)",
+      citation: "Fundamento Filosófico / Teórico · Kierkegaard (1844) · Fromm (1941) · Rollo May (1953) · Maslow (1962)",
+      intro: "Reflexão existencial e de autoria (relevância filosófica e intelectual; não constitui por si mesma evidência clínica empírica). Mapeie onde você foge da liberdade e transforme carência em escolha concreta.",
+      fields: [
+        { key: "vertigemLiberdade", label: "1. Onde senti 'vertigem da liberdade' (evitei escolher ou adiei uma decisão)? (Kierkegaard)", type: "textarea", placeholder: "Ex.: 'Adiei decidir meu horário fixo de estudo e abri o jogo para não encarar a escolha'" },
+        { key: "fugaAprovacao", label: "2. Em que momento fugi da liberdade buscando aprovação externa ou piloto automático? (Fromm / Rollo May)", type: "textarea", placeholder: "Ex.: 'Mandei a IA fazer tudo sem pensar ou busquei validação externa para aliviar o vazio'" },
+        { key: "motivacaoJonas", label: "3. Minha ação hoje nasce de carência/medo (Motivação D) ou de construção genuína (Motivação B)? Onde aparece o Complexo de Jonas (medo de tentar e crescer)? (Maslow)", type: "textarea", placeholder: "Ex.: 'Motivação D na hora da carência; Complexo de Jonas quando digo que sou medíocre para não tentar estudar de verdade'" },
+        { key: "escolhaAutonoma", label: "4. Qual é 1 escolha autônoma concreta que sustento hoje mesmo com desconforto?", type: "textarea", placeholder: "Ex.: 'Estudar 15 minutos no meu ritmo, sem celular por perto e sem depender de elogio'" }
+      ]
     }
   ];
 
@@ -193,7 +243,7 @@ window.PDI_EXERCISES = (function () {
     }
     lines.push("");
 
-    // 5. Todos os 7 Exercícios Preenchidos
+    // 5. Todos os 10 Exercícios Preenchidos
     lines.push("## 5. Exercícios Clínicos Preenchidos");
     const exMap = state.exercises || {};
     let anyEx = false;

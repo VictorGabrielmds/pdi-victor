@@ -34,7 +34,7 @@
       theme: "dark",
       speechRate: 1,
       activeDiag: "ciclo",
-      selectedNode: { ciclo: "gatilho", urge: "pico", memoria: "gargalo", ia: "ativa", exposicao: "degrau1", crise: "tunel" },
+      selectedNode: { ciclo: "gatilho", urge: "pico", memoria: "gargalo", ia: "ativa", exposicao: "degrau1", crise: "tunel", psicanalise: "repeticao", humanismo: "condicoes", existencial: "liberdade" },
       horizon: 1,
       consistency: 5,
       phase: 1,
@@ -296,7 +296,7 @@
   }
 
   function narrationSrc(diagId, idx) {
-    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=4";
+    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=6";
   }
 
   function getNarrationAudio() {
@@ -639,8 +639,12 @@
     if (stage) {
       stage.innerHTML = `
         <div style="margin-bottom:0.65rem;">
-          <strong style="font-size:0.96rem;">${escapeHtml(diag.title)}</strong>
+          <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+            <strong style="font-size:0.96rem;">${escapeHtml(diag.title)}</strong>
+            ${diag.epistemicTag ? `<span class="badge badge-amber">${escapeHtml(diag.epistemicTag)}</span>` : ""}
+          </div>
           <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.15rem;">${escapeHtml(diag.subtitle)}</div>
+          ${diag.epistemicNote ? `<div style="margin-top:0.45rem;padding:0.45rem 0.65rem;border-radius:8px;background:var(--accent-soft);border:1px solid var(--border-strong);font-size:0.78rem;color:var(--text);">${escapeHtml(diag.epistemicNote)}</div>` : ""}
         </div>
         ${diag.renderSvg(sel, diagPlayer.playing)}
       `;
@@ -700,7 +704,7 @@
       <span class="badge ${node.badgeClass || "badge-sky"}">${escapeHtml(node.badge)}</span>
       <h3 style="margin:0.5rem 0 0.45rem;">${escapeHtml(node.title)}</h3>
       <p style="font-size:0.89rem;margin:0 0 0.65rem;"><strong>Mecanismo:</strong> ${escapeHtml(node.mechanism)}</p>
-      <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 0.7rem;"><strong>Evidência:</strong> ${escapeHtml(node.evidence)}</p>
+      <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 0.7rem;"><strong>${escapeHtml(node.evidenceLabel || "Evidência")}:</strong> ${escapeHtml(node.evidence)}</p>
       <div style="font-size:0.76rem;font-family:var(--font-mono);color:var(--emerald);font-weight:700;text-transform:uppercase;">Como aplicar agora</div>
       <ol class="inspector-step-list">
         ${node.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
@@ -1373,9 +1377,12 @@
             <div class="sci-title">${escapeHtml(item.title)}</div>
             <div class="sci-sub">${escapeHtml(item.authors)} (${item.year}) · ${escapeHtml(item.venue)}</div>
           </div>
-          <span class="badge ${item.type === "article" ? "badge-sky" : "badge-indigo"}">
-            ${item.type === "article" ? "Artigo" : "Livro"}
-          </span>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;">
+            ${item.epistemicTag ? `<span class="badge badge-amber">${escapeHtml(item.epistemicTag)}</span>` : ""}
+            <span class="badge ${item.type === "article" ? "badge-sky" : "badge-indigo"}">
+              ${item.type === "article" ? "Artigo" : "Livro"}
+            </span>
+          </div>
         </summary>
         <div class="sci-grid">
           <div class="sci-block">
@@ -1383,7 +1390,7 @@
             ${escapeHtml(item.conceito)}
           </div>
           <div class="sci-block">
-            <span class="sci-block-label">Evidência</span>
+            <span class="sci-block-label">${item.epistemicTag ? "Estatuto Epistêmico" : "Evidência"}</span>
             ${escapeHtml(item.evidencia)}
           </div>
           <div class="sci-block">

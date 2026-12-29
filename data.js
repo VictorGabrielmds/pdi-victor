@@ -14,7 +14,8 @@ window.PDI_DATA = (function () {
     { id: "ia", label: "IA & Cognição" },
     { id: "impulso", label: "Compulsão & Impulso" },
     { id: "social", label: "Ansiedade Social & Dicção" },
-    { id: "base", label: "Sono, Exercício & Hábitos" }
+    { id: "base", label: "Sono, Exercício & Hábitos" },
+    { id: "profundidade", label: "Psicanálise, Humanismo & Existencial" }
   ];
 
   const ARTICLES = [
@@ -359,6 +360,78 @@ window.PDI_DATA = (function () {
         "Defina ações físicas imediatas sem telas (água fria, sair do quarto, respiração 4s/6s).",
         "Mantenha salvos os contatos reais: pessoa de confiança, CVV 188 (24h), CAPS e SAMU 192."
       ]
+    },
+    {
+      id: "shedler-2010",
+      type: "article",
+      topic: "profundidade",
+      title: "The Efficacy of Psychodynamic Psychotherapy",
+      authors: "Shedler, J.",
+      year: 2010,
+      venue: "American Psychologist, 65(2), 98–109",
+      url: "https://pubmed.ncbi.nlm.nih.gov/20141265/",
+      conceito: "Psicoterapia psicodinâmica foca em afetos evitados, padrões relacionais recorrentes (compulsão à repetição) e defesas — buscando mudança estrutural além do alívio sintomático imediato.",
+      evidencia: "Revisão de meta-análises mostrando tamanhos de efeito tão grandes quanto outras terapias empiricamente validadas, com ganhos que continuam crescendo após o término do tratamento.",
+      oQueFazer: "Mapear padrões repetitivos nos vínculos e fugas em vez de tratar cada recaída como um evento isolado.",
+      comoFazer: [
+        "Identifique o roteiro emocional recorrente antes de agir no impulso (ex.: rejeição → vergonha → fuga).",
+        "Coloque o afeto evitado em palavras no Exercício 8 (Mapa de Repetição & Falso Self).",
+        "Observe onde a busca por aprovação externa substitui o que você realmente sente."
+      ]
+    },
+    {
+      id: "leichsenring-2023",
+      type: "article",
+      topic: "profundidade",
+      title: "The status of psychodynamic psychotherapy as an empirically supported treatment for common mental disorders – an umbrella review based on updated criteria",
+      authors: "Leichsenring, F., Abbass, A., Heim, N., Keefe, J. R., Kisely, S., Luyten, P., Rabung, S., & Steinert, C.",
+      year: 2023,
+      venue: "World Psychiatry, 22(2), 286–304",
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10168167/",
+      conceito: "Avaliação guarda-chuva moderna das evidências empíricas da psicoterapia psicodinâmica em transtornos depressivos, ansiosos e de personalidade.",
+      evidencia: "Umbrella review publicada na World Psychiatry (2023) confirmando eficácia robusta e manutenção dos ganhos em seguimento de longo prazo para depressão e transtornos comuns.",
+      oQueFazer: "Integrar ferramentas comportamentais diárias (chão) com elaboração emocional profunda dos conflitos de identidade e vínculo.",
+      comoFazer: [
+        "Use os protocolos comportamentais para estabilizar sono, medicação e estudo.",
+        "Reserve um espaço semanal estruturado para elaborar afetos, culpa e padrões relacionais sem atuação impulsiva.",
+        "Discuta com seu médico se psicoterapia psicodinâmica/focal faz sentido junto ao acompanhamento psiquiátrico."
+      ]
+    },
+    {
+      id: "vos-2015",
+      type: "article",
+      topic: "profundidade",
+      title: "Existential therapies: A meta-analysis of their effects on psychological outcomes",
+      authors: "Vos, J., Craig, M., & Cooper, M.",
+      year: 2015,
+      venue: "Journal of Consulting and Clinical Psychology, 83(1), 115–128",
+      url: "https://pubmed.ncbi.nlm.nih.gov/25045907/",
+      conceito: "Terapias existenciais e centradas no sentido trabalham explicitamente vazio existencial, responsabilidade pelas escolhas, isolamento e direção de vida.",
+      evidencia: "Meta-análise de 21 ensaios clínicos randomizados mostrando efeitos positivos significativos no aumento de sentido de vida (d = 0,65) e redução de psicopatologia e sofrimento.",
+      oQueFazer: "Substituir a anestesia do vazio (estímulos rápidos) por 1 compromisso concreto de sentido (obra, vínculo genuíno ou postura) por semana.",
+      comoFazer: [
+        "Diferencie 'tédio/vazio existencial' de 'preguiça' — o vazio pede direção, não autoflagelo.",
+        "Escolha 1 projeto pequeno com autoria própria nesta semana (Exercício 10).",
+        "Assuma 1 responsabilidade concreta sem terceirizar a culpa para o passado."
+      ]
+    },
+    {
+      id: "elliott-2021",
+      type: "article",
+      topic: "profundidade",
+      title: "Research on humanistic-experiential psychotherapies: Updated review",
+      authors: "Elliott, R., Watson, J., Timulak, L., & Sharbanee, J.",
+      year: 2021,
+      venue: "Bergin and Garfield's Handbook of Psychotherapy and Behavior Change (7ª ed., Wiley)",
+      url: "https://www.wiley.com/en-ca/Bergin+and+Garfield%27s+Handbook+of+Psychotherapy+and+Behavior+Change%2C+7th+Edition-p-9781119536567",
+      conceito: "Psicoterapias humanistas-experienciais (centradas na pessoa e focadas na emoção): promovem congruência entre Self Real e Self Ideal e reduzem vergonha internalizada.",
+      evidencia: "Síntese meta-analítica abrangente de décadas de ensaios clínicos demonstrando grandes ganhos pré-pós e equivalência clínica em depressão, dificuldade relacional e autocrítica severa.",
+      oQueFazer: "Trocar o julgamento condenatório ('sou um coitado/medíocre') por observação honesta do ponto real atual (congruência).",
+      comoFazer: [
+        "Identifique qual 'condição de valor' externa está gerando vergonha (Exercício 9).",
+        "Descreva sua realidade atual sem adjetivos humilhantes — apenas fatos e necessidades.",
+        "Tome 1 decisão diária baseada no seu valor real, não na necessidade de impressionar."
+      ]
     }
   ];
 
@@ -523,6 +596,190 @@ window.PDI_DATA = (function () {
         "Pratique dicção em voz alta 10 min/dia para ganhar fluência motora.",
         "Grave 2 minutos por semana explicando um conceito técnico e ouça de forma objetiva.",
         "Faça 1 micro-interação social planejada por semana (ex.: pergunta breve ou opinião curta)."
+      ]
+    },
+    {
+      id: "book-freud-1914",
+      type: "book",
+      topic: "profundidade",
+      title: "Recordar, Repetir e Elaborar (1914) / Além do Princípio do Prazer (1920)",
+      authors: "Sigmund Freud",
+      year: 1914,
+      venue: "Obras Completas (Companhia das Letras / Standard Edition)",
+      url: "https://www.companhiadasletras.com.br/livro/9788535917468/historia-de-uma-neurose-infantil-e-outros-textos",
+      conceito: "Compulsão à repetição e acting-out: o que não é simbolizado em palavras tende a ser reencenado em atos repetitivos (nos vínculos e nas fugas).",
+      evidencia: "Texto técnico fundador da clínica psicanalítica sobre como transformar atuação impulsiva em elaboração consciente.",
+      oQueFazer: "Interromper a repetição automática perguntando: 'Que cena antiga ou afeto estou reencenando agora?'",
+      comoFazer: [
+        "Anote episódios em que o mesmo desfecho (culpa, briga, fuga) se repetiu.",
+        "Antes do ato impulsivo, escreva 2 frases sobre o sentimento real por baixo da urgência.",
+        "Use o Exercício 8 para transformar atuação em linguagem."
+      ]
+    },
+    {
+      id: "book-winnicott-1965",
+      type: "book",
+      topic: "profundidade",
+      title: "O Ambiente e os Processos de Maturação (The Maturational Processes and the Facilitating Environment)",
+      authors: "Donald W. Winnicott",
+      year: 1965,
+      venue: "Artmed / Routledge (Psicanálise Clínica)",
+      url: "https://www.routledge.com/The-Maturational-Processes-and-the-Facilitating-Environment-Studies-in-the/Winnicott/p/book/9780946439843",
+      conceito: "Self Verdadeiro vs. Falso Self: quando nos moldamos para agradar e obter aprovação externa, o Falso Self protege, mas gera exaustão e sensação de farsa.",
+      evidencia: "Referência clássica da psicanálise das relações objetais aplicada à clínica de identidade, vergonha e autenticidade.",
+      oQueFazer: "Reconhecer em quais situações você veste uma máscara para conseguir validação (especialmente afetiva/feminina) e praticar gestos espontâneos reais.",
+      comoFazer: [
+        "Observe quando você diz 'sim' ou se molda apenas para evitar rejeição.",
+        "Diferencie desejo genuíno de busca por aplauso.",
+        "Construa espaços onde você pode existir sem performance."
+      ]
+    },
+    {
+      id: "book-bowlby-1988",
+      type: "book",
+      topic: "profundidade",
+      title: "Uma Base Segura (A Secure Base: Clinical Applications of Attachment Theory)",
+      authors: "John Bowlby",
+      year: 1988,
+      venue: "Artmed / Routledge (Teoria do Apego)",
+      url: "https://www.routledge.com/A-Secure-Base-Clinical-Applications-of-Attachment-Theory/Bowlby/p/book/9780415355278",
+      conceito: "Teoria do Apego: modelos internos de vínculo explicam como medo de abandono, necessidade de validação e reações defensivas operam nos relacionamentos.",
+      evidencia: "Base empírica de décadas em psicologia do desenvolvimento e clínica relacional sobre regulação afetiva e vínculos seguros.",
+      oQueFazer: "Compreender seu estilo de apego e os gatilhos de abandono/rejeição para construir vínculos responsáveis sem depender de validação constante.",
+      comoFazer: [
+        "Identifique o medo central ativado em conflitos afetivos (rejeição, inadequação, controle).",
+        "Pratique regulação emocional antes de responder no calor do conflito.",
+        "Construa uma base segura interna e uma rede real (não apenas um relacionamento)."
+      ]
+    },
+    {
+      id: "book-rogers-1961",
+      type: "book",
+      topic: "profundidade",
+      title: "Tornar-se Pessoa (On Becoming a Person)",
+      authors: "Carl R. Rogers, PhD",
+      year: 1961,
+      venue: "WMF Martins Fontes / Houghton Mifflin (Psicologia Humanista)",
+      url: "https://www.harpercollins.com/products/on-becoming-a-person-carl-r-rogers",
+      conceito: "Incongruência (abismo entre Self Real e Self Ideal), condições de valor e congruência: 'O curioso paradoxo é que quando me aceito exatamente como sou, então posso mudar'.",
+      evidencia: "Obra fundadora da abordagem centrada na pessoa, apoiada por extensa pesquisa em processo psicoterapêutico.",
+      oQueFazer: "Desmontar exigências impossíveis de perfeição (ITA, 'gênio', aprovação total) e partir honestamente do seu Self Real de hoje.",
+      comoFazer: [
+        "Escreva sem filtro a diferença entre quem você acha que 'deveria' ser e quem você é hoje (Exercício 9).",
+        "Abandone rótulos globais humilhantes ('coitado', 'peso vivo') em favor de descrições verdadeiras.",
+        "Faça 1 escolha congruente hoje que respeite seus limites e valores reais."
+      ]
+    },
+    {
+      id: "book-yalom-1980",
+      type: "book",
+      topic: "profundidade",
+      title: "Psicoterapia Existencial (Existential Psychotherapy)",
+      authors: "Irvin D. Yalom, MD",
+      year: 1980,
+      venue: "Basic Books (Psiquiatria & Psicoterapia Existencial)",
+      url: "https://www.basicbooks.com/titles/irvin-d-yalom/existential-psychotherapy/9780465021475/",
+      conceito: "Os 4 dados últimos da existência: Liberdade & Responsabilidade (autoria da própria vida), Isolamento Existencial, Sentido e Finitude do tempo.",
+      evidencia: "Tratado clínico de referência mundial na psiquiatria existencial (Stanford), integrando filosofia existencial e prática clínica rigorosa.",
+      oQueFazer: "Assumir autoria ativa das escolhas presentes e usar a consciência do tempo limitado de forma construtiva para viver projetos reais.",
+      comoFazer: [
+        "Troque 'não consigo' por 'estou escolhendo evitar agora — qual é o custo real disso?'.",
+        "Aceite que nenhum vínculo externo preenche sozinho sua identidade.",
+        "Direcione sua energia para 1 escolha de autoria real nesta semana (Exercício 10)."
+      ]
+    },
+    {
+      id: "book-frankl-1946",
+      type: "book",
+      topic: "profundidade",
+      title: "Em Busca de Sentido (Man's Search for Meaning)",
+      authors: "Viktor E. Frankl, MD, PhD",
+      year: 1946,
+      venue: "Vozes / Beacon Press (Logoterapia & Análise Existencial)",
+      url: "https://www.beacon.org/Mans-Search-for-Meaning-P1379.aspx",
+      conceito: "Vazio existencial, vontade de sentido e derreflexão (sair da hiper-observação autocrítica voltando-se para uma obra, um vínculo genuíno ou uma postura ética).",
+      evidencia: "Obra fundadora da Logoterapia, cujos princípios de terapias centradas no sentido são corroborados por meta-análises modernas (Vos et al., 2015).",
+      oQueFazer: "Praticar derreflexão: sair do loop obsessivo sobre 'o que há de errado comigo' engajando-se em uma contribuição concreta fora do próprio umbigo.",
+      comoFazer: [
+        "Quando o vazio apertar à noite, nomeie: 'isto é vazio existencial pedindo sentido, não mais estímulo'.",
+        "Defina 1 micro-obra concreta (estudo, código, ajuda real a alguém) para os próximos 7 dias.",
+        "Avalie seu progresso pela postura que você escolhe manter, não só pelo resultado imediato."
+      ]
+    },
+    {
+      id: "book-kierkegaard-1844",
+      type: "book",
+      topic: "profundidade",
+      epistemicTag: "Fundamento Filosófico / Teórico",
+      title: "O Conceito de Angústia (Begrebet Angest / The Concept of Anxiety)",
+      authors: "Søren Kierkegaard",
+      year: 1844,
+      venue: "Vozes / Princeton University Press (Filosofia Existencial)",
+      url: "https://plato.stanford.edu/entries/kierkegaard/",
+      conceito: "Angústia como 'vertigem da liberdade': diferente do medo (que aponta para um objeto definido), a angústia nasce diante da possibilidade aberta de escolher — e é por isso que a mente tenta fugir para distrações automáticas.",
+      evidencia: "Nota epistêmica: obra de relevância filosófica e intelectual clássica; não constitui, por si mesma, evidência científica de eficácia terapêutica. Aprofunda a compreensão existencial da escolha, enquanto as intervenções clínicas seguem estudos empíricos.",
+      oQueFazer: "Parar de tratar a angústia diante de uma decisão difícil como defeito ou sinal de fuga, reconhecendo-a como o preço natural de ter liberdade de escolha.",
+      comoFazer: [
+        "Quando travar diante de uma tarefa ou decisão, pergunte: 'Isto é medo de um perigo real ou angústia de escolher um caminho?'",
+        "Nomeie em voz baixa: 'Estou diante de uma possibilidade aberta; não preciso anestesiar isso agora.'",
+        "Escolha 1 passo pequeno e concreto de 10 minutos para sair da paralisia e sustentar a decisão."
+      ]
+    },
+    {
+      id: "book-fromm-1941",
+      type: "book",
+      topic: "profundidade",
+      epistemicTag: "Fundamento Filosófico / Teórico",
+      title: "O Medo à Liberdade (Escape from Freedom)",
+      authors: "Erich Fromm",
+      year: 1941,
+      venue: "LTC / Farrar & Rinehart (Psicanálise Social & Humanismo)",
+      url: "https://en.wikipedia.org/wiki/Fear_of_Freedom",
+      conceito: "Mecanismos de fuga da liberdade (conformismo autômato, submissão à aprovação externa e destrutividade) vs. liberdade positiva: realizar-se pelo trabalho criativo, pensamento próprio e vínculo sem simbiose.",
+      evidencia: "Nota epistêmica: obra de relevância filosófica, sociológica e intelectual; não constitui, por si mesma, evidência científica de eficácia terapêutica. Ilumina os padrões de dependência de aprovação, complementando protocolos clínicos baseados em evidências.",
+      oQueFazer: "Trocar a fuga para o piloto automático ou para a validação externa pela liberdade positiva: criar algo com as próprias mãos e se relacionar sem precisar ser 'salvo'.",
+      comoFazer: [
+        "Mapeie 1 situação do dia em que você entrou em 'conformismo autômato' (delegar tudo à IA, rolar telas ou agradar para ser aceito).",
+        "Diferencie 'liberdade de' (não ter ninguém cobrando) de 'liberdade para' (escolher construir uma habilidade real).",
+        "Pratique 1 bloco diário de criação espontânea sem buscar aplauso imediato."
+      ]
+    },
+    {
+      id: "book-may-1953",
+      type: "book",
+      topic: "profundidade",
+      epistemicTag: "Fundamento Filosófico / Teórico",
+      title: "O Homem à Procura de Si Mesmo (Man's Search for Himself)",
+      authors: "Rollo May",
+      year: 1953,
+      venue: "Vozes / W. W. Norton (Psicologia Existencial)",
+      url: "https://openlibrary.org/books/OL19677938M/Man%27s_search_for_himself",
+      conceito: "Vazio interior, solidão e perda do centro próprio: quando uma pessoa perde a referência interna, passa a depender do olhar alheio para se sentir real. A saída envolve coragem de existir e escolher apesar da ansiedade construtiva.",
+      evidencia: "Nota epistêmica: obra de relevância filosófica e intelectual na psicologia existencial; não constitui, por si mesma, evidência científica de eficácia terapêutica. Serve para aprofundar autoconhecimento e autoria, ao lado das intervenções clínicas validadas.",
+      oQueFazer: "Reconstruir um centro próprio (valores, rotina e limites internos) para não oscilar completamente conforme a rejeição ou aprovação de outras pessoas.",
+      comoFazer: [
+        "Quando sentir vazio ou carência intensa, resista por 10 minutos a buscar validação externa imediata.",
+        "Escreva 3 linhas respondendo: 'O que eu mesmo valorizo e respeito nesta situação, independentemente de plateia?'",
+        "Trate a ansiedade de se posicionar como ansiedade construtiva — sinal de que você está saindo da passividade."
+      ]
+    },
+    {
+      id: "book-maslow-1962",
+      type: "book",
+      topic: "profundidade",
+      epistemicTag: "Fundamento Filosófico / Teórico",
+      title: "Introdução à Psicologia do Ser (Toward a Psychology of Being)",
+      authors: "Abraham H. Maslow",
+      year: 1962,
+      venue: "Eldorado / Van Nostrand (Psicologia Humanista)",
+      url: "https://openlibrary.org/books/OL21135636M/Toward_a_psychology_of_being",
+      conceito: "Motivação de Deficiência (D-motivation: agir para tapar buracos de carência e medo) vs. Motivação de Ser/Crescimento (B-motivation: aprender e criar por interesse genuíno), autoatualização e Complexo de Jonas (evitar a própria capacidade por medo do peso de crescer).",
+      evidencia: "Nota epistêmica: obra de relevância filosófica e teórica fundadora da psicologia humanista; não constitui, por si mesma, evidência científica de eficácia terapêutica. Oferece lentes úteis para diferenciar carência de crescimento, complementando métodos empíricos.",
+      oQueFazer: "Reconhecer quando você sabota um projeto por Complexo de Jonas (medo de tentar de verdade e assumir responsabilidade pelo próprio potencial) e cultivar pequenas ações de Motivação B.",
+      comoFazer: [
+        "Antes de uma ação (estudar, falar com alguém, programar), classifique: 'Isto é Motivação D (tapar buraco/aprovação) ou Motivação B (construção genuína)?'",
+        "Identifique 1 área onde você se chama de 'medíocre' para evitar o esforço real de se desenvolver (Complexo de Jonas).",
+        "Reserve 20 minutos por semana para aprender ou construir algo pelo puro valor de entender, sem comparar com ninguém."
       ]
     }
   ];
