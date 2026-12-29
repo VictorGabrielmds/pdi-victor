@@ -1,5 +1,5 @@
 /* ==========================================================================
-   diagrams.js — 5 Diagramas Científicos SVG Interativos + Metadados dos Nós
+   diagrams.js — 6 Cenas Animadas com Personagens + Diagramas Científicos SVG Interativos + Metadados dos Nós
    Cada nó clicável abre mecanismo, evidência, ação concreta e timer integrado.
    ========================================================================== */
 
@@ -573,9 +573,325 @@ window.PDI_DIAGRAMS = (function () {
           </g>
         </svg>`;
       }
+    },
+
+    crise: {
+      id: "crise",
+      title: "6. Crise & Visão em Túnel (Plano de Segurança · Stanley-Brown)",
+      subtitle: "Como a sobrecarga estreita o campo de visão (constrição cognitiva) e como cada passo clínico reabre o horizonte com segurança (Stanley & Brown, 2012).",
+      defaultNode: "tunel",
+      timer: { label: "Respiração de Desaceleração (3 min)", seconds: 180, breath: true },
+      nodes: {
+        tunel: {
+          title: "1. Reconhecer a Visão em Túnel",
+          badge: "Estado Temporário",
+          badgeClass: "badge-amber",
+          mechanism: "Exaustão, privação de sono, falha nos 3 remédios e culpa intensa produzem constrição cognitiva: o campo de atenção se estreita e o cérebro faz uma dor passageira parecer definitiva.",
+          evidence: "Stanley & Brown (2012): crises de desesperança funcionam em ondas limitadas no tempo; nomear o estreitamento cognitivo reduz a fusão com pensamentos absolutos.",
+          steps: [
+            "Diga em voz alta: 'Estou em visão em túnel por sobrecarga — isso é temporário, não é uma sentença'.",
+            "Cheque se houve falha nos medicamentos ou sono abaixo de 6 horas nas últimas 48h.",
+            "Adie qualquer decisão definitiva enquanto o nível de ativação estiver alto."
+          ]
+        },
+        corpo: {
+          title: "2. Quebrar a Escalada no Corpo (Sem Telas)",
+          badge: "Regulação Física",
+          badgeClass: "badge-sky",
+          mechanism: "No pico de sobrecarga emocional, debater pensamentos na cabeça costuma alimentar a espiral. Intervenções físicas diretas reduzem a ativação autonômica em poucos minutos.",
+          evidence: "Stanley & Brown (2012) — Degraus 1 e 2 do Plano de Segurança: estratégias internas de desaceleração e segurança do ambiente.",
+          steps: [
+            "Lave o rosto e os pulsos com água fria por 30 segundos (reflexo de desaceleração).",
+            "Saia do quarto e afaste o celular/telas por pelo menos 10 minutos.",
+            "Faça 5 ciclos de respiração lenta (4s puxando pelo nariz, 6s soltando pela boca) e afaste meios de risco."
+          ]
+        },
+        rede: {
+          title: "3. Acionar a Rede Real Antes Que Piore",
+          badge: "Apoio Imediato",
+          badgeClass: "badge-emerald",
+          mechanism: "O isolamento fecha o túnel; o contato com outro ser humano interrompe o monólogo interno e traz perspectiva externa real.",
+          evidence: "Stanley & Brown (2012) — Degraus 3 a 5: acionar pessoas de confiança e serviços profissionais de crise (CVV 188, CAPS, SAMU 192).",
+          steps: [
+            "Envie mensagem direta para 1 pessoa de confiança ('Não estou bem hoje, podemos conversar 10 min?').",
+            "Ligue 188 ou acesse cvv.org.br (CVV — atendimento gratuito e sigiloso 24h).",
+            "Em risco imediato ou descompensação aguda, procure o CAPS ou acione o SAMU 192."
+          ]
+        },
+        psiquiatra: {
+          title: "4. Levar o Registro ao Psiquiatra",
+          badge: "Cuidado Médico",
+          badgeClass: "badge-indigo",
+          mechanism: "Recaídas de humor e pensamentos de crise são sinais clínicos objetivos de que a medicação, o fornecimento contínuo ou o sono precisam de ajuste médico.",
+          evidence: "Adesão contínua à farmacoterapia e acompanhamento psiquiátrico estruturado são fatores protetores centrais na prevenção de novas crises.",
+          steps: [
+            "Preencha o Exercício 7 (Roteiro para o Psiquiatra) na aba Exercícios.",
+            "Exporte o Dossiê Consolidado (.md) ou imprima o resumo clínico para levar na consulta.",
+            "Peça orientação sobre acesso contínuo aos 3 remédios via UBS/REMUME, CAPS ou FEME-MA."
+          ]
+        }
+      },
+      renderSvg: function (selected) {
+        const cls = (id) => "svg-node" + (selected === id ? " selected" : "");
+        return `
+        <svg viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plano de Segurança Stanley-Brown e Visão em Túnel">
+          <defs>
+            <marker id="arrCrise" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/>
+            </marker>
+          </defs>
+          <path d="M 335 72 L 385 72" stroke="var(--emerald)" stroke-width="2.4" fill="none" marker-end="url(#arrCrise)"/>
+          <path d="M 540 124 L 540 164" stroke="var(--emerald)" stroke-width="2.4" fill="none" marker-end="url(#arrCrise)"/>
+          <path d="M 385 218 L 335 218" stroke="var(--emerald)" stroke-width="2.4" fill="none" marker-end="url(#arrCrise)"/>
+          <g class="${cls("tunel")}" data-node="tunel">
+            <rect x="28" y="28" width="305" height="92" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+            <text x="46" y="54" fill="var(--accent-text)" font-size="11" font-family="var(--font-mono)" font-weight="700">1. RECONHECER A VISÃO EM TÚNEL</text>
+            <text x="46" y="76" fill="var(--text)" font-size="13" font-weight="700">Sobrecarga temporária, não sentença</text>
+            <text x="46" y="96" fill="var(--text-muted)" font-size="11">Falta de remédio, sono e culpa estreitam o foco</text>
+          </g>
+          <g class="${cls("corpo")}" data-node="corpo">
+            <rect x="387" y="28" width="305" height="92" rx="12" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="2"/>
+            <text x="405" y="54" fill="var(--sky)" font-size="11" font-family="var(--font-mono)" font-weight="700">2. DESACELERAR NO CORPO (SEM TELAS)</text>
+            <text x="405" y="76" fill="var(--text)" font-size="13" font-weight="700">Água fria · sair do quarto · 4s/6s</text>
+            <text x="405" y="96" fill="var(--text-muted)" font-size="11">Afastar meios de risco e baixar ativação</text>
+          </g>
+          <g class="${cls("rede")}" data-node="rede">
+            <rect x="387" y="172" width="305" height="92" rx="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2.2"/>
+            <text x="405" y="198" fill="var(--emerald)" font-size="11" font-family="var(--font-mono)" font-weight="700">3. ACIONAR A REDE REAL</text>
+            <text x="405" y="220" fill="var(--text)" font-size="13" font-weight="700">Confiança · CVV 188 · CAPS · SAMU 192</text>
+            <text x="405" y="240" fill="var(--text-muted)" font-size="11">Quebrar o isolamento antes que piore</text>
+          </g>
+          <g class="${cls("psiquiatra")}" data-node="psiquiatra">
+            <rect x="28" y="172" width="305" height="92" rx="12" fill="var(--bg-card)" stroke="var(--indigo)" stroke-width="2.2"/>
+            <text x="46" y="198" fill="var(--indigo)" font-size="11" font-family="var(--font-mono)" font-weight="700">4. LEVAR REGISTRO AO PSIQUIATRA</text>
+            <text x="46" y="220" fill="var(--text)" font-size="13" font-weight="700">Ajuste clínico, 3 remédios e sono</text>
+            <text x="46" y="240" fill="var(--text-muted)" font-size="11">Use o Exercício 7 + Dossiê Consolidado</text>
+          </g>
+        </svg>`;
+      }
     }
   };
 
+
+  /* ==================== CENAS ANIMADAS COM PERSONAGENS (6 DIAGRAMAS) ==================== */
+  function renderCharacterScene(key, selected) {
+    const frame = (tag, subtitle, body) =>
+      '<g class="char-scene">' +
+        '<rect x="14" y="8" width="692" height="164" rx="14" class="char-stage-bg"/>' +
+        '<text x="30" y="29" fill="var(--sky)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">' + tag + '</text>' +
+        '<text x="690" y="29" text-anchor="end" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">' + subtitle + '</text>' +
+        body +
+      '</g>';
+
+    if (key === "ciclo") {
+      const cfg = {
+        gatilho: { label: "CENA · GATILHO", sub: "Peso leve (30%) · travado no parágrafo", slouch: 6, weightH: 22, weightCol: "var(--sky)", weightLbl: "Desconforto", phone: false, timer: false, erect: false },
+        esquiva: { label: "CENA · FUGA IMEDIATA", sub: "Peso subindo (55%) · mão no celular", slouch: 14, weightH: 34, weightCol: "var(--rose)", weightLbl: "Esquiva", phone: true, timer: false, erect: false },
+        alivio:  { label: "CENA · ALÍVIO DE 10 MIN", sub: "Reforço negativo (70%)", slouch: 10, weightH: 42, weightCol: "var(--accent)", weightLbl: "Alívio curto", phone: true, timer: false, erect: false },
+        custo:   { label: "CENA · DIA SEGUINTE", sub: "Peso acumulado (95%) · postura curva", slouch: 22, weightH: 54, weightCol: "var(--rose)", weightLbl: "Culpa + Atraso", phone: false, timer: false, erect: false },
+        saida:   { label: "CENA · ATIVAÇÃO (5 MIN)", sub: "Postura ereta · peso caindo (15%)", slouch: 0, weightH: 14, weightCol: "var(--emerald)", weightLbl: "Leveza", phone: false, timer: true, erect: true }
+      }[selected] || { label: "CENA · CICLO", sub: "", slouch: 6, weightH: 22, weightCol: "var(--sky)", weightLbl: "Peso", phone: false, timer: false, erect: false };
+
+      const headY = 74 + cfg.slouch;
+      const headX = 248 + (cfg.slouch * 0.65);
+      const torsoPath = cfg.erect
+        ? "M 248 92 L 248 134"
+        : "M 248 134 Q " + (248 + cfg.slouch * 0.8) + " 110 " + headX + " " + (headY + 14);
+      const armPath = cfg.phone
+        ? "M " + headX + " " + (headY + 20) + " L 335 122"
+        : cfg.timer
+          ? "M 248 104 L 316 118"
+          : "M " + headX + " " + (headY + 22) + " L 296 128";
+
+      const body =
+        // Desk & chair
+        '<line x1="160" y1="138" x2="490" y2="138" stroke="var(--border-strong)" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="215" y="138" width="10" height="24" rx="3" fill="var(--border-strong)"/>' +
+        '<rect x="440" y="138" width="10" height="24" rx="3" fill="var(--border-strong)"/>' +
+        // Book on desk
+        '<rect x="292" y="124" width="48" height="12" rx="3" fill="var(--bg-card)" stroke="' + (cfg.erect ? "var(--emerald)" : "var(--sky)") + '" stroke-width="1.8"/>' +
+        (selected === "gatilho" ? '<circle cx="316" cy="104" r="11" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="1.5" class="char-float"/><text x="316" y="108" text-anchor="middle" fill="var(--sky)" font-size="13" font-weight="800">?</text>' : '') +
+        // Phone / game glow
+        (cfg.phone ? '<g class="char-float"><rect x="355" y="104" width="26" height="34" rx="5" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2"/><circle cx="368" cy="121" r="4" fill="var(--rose)"/><text x="392" y="118" fill="var(--rose)" font-size="10.5" font-weight="700">' + (selected === "alivio" ? "Alívio 10 min" : "Celular / Jogo") + '</text></g>' : '') +
+        // 5-min timer on desk
+        (cfg.timer ? '<g class="char-float"><circle cx="368" cy="116" r="18" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2.2"/><text x="368" y="120" text-anchor="middle" fill="var(--emerald)" font-size="10.5" font-family="var(--font-mono)" font-weight="800">5m</text><text x="396" y="114" fill="var(--emerald)" font-size="11" font-weight="700">Protocolo Mínimo</text><text x="396" y="128" fill="var(--text-muted)" font-size="10">1º passo concluído ✓</text></g>' : '') +
+        // Character
+        '<g>' +
+          '<circle cx="' + headX + '" cy="' + headY + '" r="13" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.4"/>' +
+          '<path d="' + torsoPath + '" stroke="var(--text)" stroke-width="3.2" stroke-linecap="round" fill="none"/>' +
+          '<path d="' + armPath + '" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+          '<path d="M 248 134 L 234 156 M 248 134 L 266 156" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round"/>' +
+        '</g>' +
+        // Weight block meter on right
+        '<g class="' + (cfg.erect ? "" : "char-weight") + '">' +
+          '<rect x="520" y="' + (146 - cfg.weightH) + '" width="150" height="' + cfg.weightH + '" rx="8" fill="' + cfg.weightCol + '" fill-opacity="0.22" stroke="' + cfg.weightCol + '" stroke-width="2"/>' +
+          '<text x="595" y="' + (146 - cfg.weightH / 2 + 4) + '" text-anchor="middle" fill="' + cfg.weightCol + '" font-size="11" font-family="var(--font-mono)" font-weight="700">' + cfg.weightLbl + '</text>' +
+          '<text x="595" y="162" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">CARGA EMOCIONAL</text>' +
+        '</g>';
+      return frame(cfg.label, cfg.sub, body);
+    }
+
+    if (key === "urge") {
+      const waveMap = {
+        disparo: { label: "CENA · ONDA SUBINDO (0–2 MIN)", sub: "Celular longe · nomear a onda", peakY: 98, col: "var(--sky)", breath: false, note: "É só uma onda temporária" },
+        pico:    { label: "CENA · PICO DA FISSURA (3–7 MIN)", sub: "Respiração 4s puxa · 6s solta", peakY: 54, col: "var(--rose)", breath: true, note: "Puxa 4s · Solta 6s" },
+        queda:   { label: "CENA · QUEDA NATURAL (10–15 MIN)", sub: "Sem reforço a onda baixa sozinha", peakY: 122, col: "var(--emerald)", breath: false, note: "Impulso enfraquecido ✓" },
+        ceder:   { label: "CENA · RETOMAR SEM CULPA", sub: "Fechar aba e voltar ao protocolo", peakY: 72, col: "var(--accent)", breath: true, note: "Deslize ≠ fracasso total" }
+      }[selected] || { label: "CENA · URGE SURFING", sub: "", peakY: 54, col: "var(--rose)", breath: true, note: "" };
+
+      const wavePath = "M 30 148 C 120 148, 220 " + waveMap.peakY + ", 340 " + waveMap.peakY + " C 460 " + waveMap.peakY + ", 540 148, 690 148 L 690 164 L 30 164 Z";
+      const charY = waveMap.peakY + 14;
+      const body =
+        '<g class="char-wave-drift">' +
+          '<path d="' + wavePath + '" fill="' + waveMap.col + '" fill-opacity="0.16" stroke="' + waveMap.col + '" stroke-width="2.4"/>' +
+        '</g>' +
+        // Character standing balanced on wave
+        '<g transform="translate(340,' + (charY - 36) + ')">' +
+          '<ellipse cx="0" cy="40" rx="26" ry="5" fill="var(--bg-card)" stroke="' + waveMap.col + '" stroke-width="2"/>' +
+          (waveMap.breath ? '<circle cx="0" cy="12" r="22" fill="none" stroke="var(--emerald)" stroke-width="2.5" stroke-dasharray="4 3" class="char-breathe-ring"/>' : '') +
+          '<circle cx="0" cy="-8" r="11" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.3"/>' +
+          '<path d="M 0 3 L 0 26 M -16 12 L 16 12 M 0 26 L -10 38 M 0 26 L 10 38" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" fill="none"/>' +
+        '</g>' +
+        // Phone placed away on left
+        '<g>' +
+          '<rect x="52" y="96" width="24" height="38" rx="4" fill="var(--bg-card)" stroke="var(--text-muted)" stroke-width="1.6"/>' +
+          '<line x1="48" y1="134" x2="80" y2="96" stroke="var(--emerald)" stroke-width="2.2"/>' +
+          '<text x="64" y="148" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Celular longe</text>' +
+        '</g>' +
+        '<rect x="492" y="50" width="186" height="34" rx="8" fill="var(--bg-card)" stroke="' + waveMap.col + '" stroke-width="1.6"/>' +
+        '<text x="585" y="71" text-anchor="middle" fill="' + waveMap.col + '" font-size="11" font-weight="700">' + waveMap.note + '</text>';
+      return frame(waveMap.label, waveMap.sub, body);
+    }
+
+    if (key === "memoria") {
+      const mCfg = {
+        intrinseca:  { label: "CENA · CARGA INTRÍNSECA", sub: "1 de 4 slots em uso", slots: ["Parágrafo"], overflow: false, clean: false },
+        ruido:       { label: "CENA · CARGA ESTRANHA", sub: "3 de 4 slots ocupados por ruído", slots: ["Parágrafo", "Sono < 6h", "Celular"], overflow: false, clean: false },
+        gargalo:     { label: "CENA · TRANSBORDAMENTO (~4 ITENS)", sub: "Memória lotada → travamento", slots: ["Parágrafo", "Sono < 6h", "Celular", "Cobrança"], overflow: true, clean: false },
+        recuperacao: { label: "CENA · RECUPERAÇÃO ATIVA", sub: "Livro fechado · explicar 2 ideias", slots: ["? (3 min)", "2 ideias"], overflow: false, clean: true }
+      }[selected] || { label: "CENA · MEMÓRIA", sub: "", slots: ["Parágrafo"], overflow: false, clean: false };
+
+      let slotsSvg = "";
+      for (let i = 0; i < 4; i++) {
+        const x = 225 + i * 98;
+        const filled = i < mCfg.slots.length;
+        const col = mCfg.clean ? "var(--emerald)" : (mCfg.overflow ? "var(--rose)" : (i === 0 ? "var(--sky)" : "var(--accent)"));
+        slotsSvg += '<rect x="' + x + '" y="52" width="88" height="34" rx="7" fill="' + (filled ? col : "var(--bg-card)") + '" fill-opacity="' + (filled ? "0.22" : "1") + '" stroke="' + (filled ? col : "var(--border-strong)") + '" stroke-width="1.8"/>';
+        slotsSvg += '<text x="' + (x + 44) + '" y="73" text-anchor="middle" fill="' + (filled ? "var(--text)" : "var(--text-muted)") + '" font-size="10.5" font-weight="700">' + (filled ? mCfg.slots[i] : "Livre") + '</text>';
+      }
+      const overflowSvg = mCfg.overflow
+        ? '<g class="char-overflow"><rect x="622" y="48" width="70" height="36" rx="7" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2"/><text x="657" y="69" text-anchor="middle" fill="var(--rose)" font-size="10" font-weight="800">TRAVOU!</text></g>'
+        : '';
+      const charBlock =
+        '<g transform="translate(120, 74)">' +
+          '<circle cx="0" cy="14" r="13" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.4"/>' +
+          '<path d="M 0 27 L 0 64 M 0 40 L -16 54 M 0 40 L 18 52 M 0 64 L -12 86 M 0 64 L 12 86" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+          (mCfg.clean ? '<path d="M 22 10 Q 32 14 22 18 M 28 5 Q 42 14 28 23" stroke="var(--emerald)" stroke-width="2" fill="none" class="char-float"/>' : '') +
+        '</g>' +
+        '<text x="415" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">' +
+          (mCfg.clean ? "Distrações removidas · livro fechado · 2 ideias explicadas em voz alta ✓" : "4 SLOTS DA MEMÓRIA DE TRABALHO (Baddeley & Sweller)") +
+        '</text>' +
+        '<rect x="225" y="126" width="382" height="24" rx="6" fill="var(--bg-card)" stroke="' + (mCfg.clean ? "var(--emerald)" : mCfg.overflow ? "var(--rose)" : "var(--border-strong)") + '" stroke-width="1.5"/>' +
+        '<text x="416" y="142" text-anchor="middle" fill="' + (mCfg.clean ? "var(--emerald)" : mCfg.overflow ? "var(--rose)" : "var(--text)") + '" font-size="10.5" font-weight="700">' +
+          (mCfg.clean ? "Memória consolidada no longo prazo" : mCfg.overflow ? "Regra dos 3 min: marque '?' e avance para destravar" : "Cada distração rouba 1 slot útil de leitura") +
+        '</text>';
+      return frame(mCfg.label, mCfg.sub, slotsSvg + overflowSvg + charBlock);
+    }
+
+    if (key === "ia") {
+      const iCfg = {
+        passiva:    { label: "CENA · IA PASSIVA (MULETA)", sub: "Autonomia caindo (20%)", pct: 20, col: "var(--rose)", arrowTxt: "100% terceirizado →", note: "Cópia sem esforço reduz retenção" },
+        offloading: { label: "CENA · OFFLOADING SELETIVO", sub: "Autonomia preservada (65%)", pct: 65, col: "var(--sky)", arrowTxt: "Só logística (agenda) →", note: "Esforço mantido nas habilidades-alvo" },
+        ativa:      { label: "CENA · REGRA 70/30 ATIVA", sub: "Autonomia crescendo (92%)", pct: 92, col: "var(--emerald)", arrowTxt: "70% seu rascunho ⇄ 30% crítica", note: "Você escreve, IA critica, você corrige ✓" }
+      }[selected] || { label: "CENA · IA", sub: "", pct: 65, col: "var(--sky)", arrowTxt: "", note: "" };
+
+      const barW = Math.round((iCfg.pct / 100) * 190);
+      const body =
+        // Character left
+        '<g transform="translate(105, 68)">' +
+          '<circle cx="0" cy="14" r="13" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.4"/>' +
+          '<path d="M 0 27 L 0 64 M 0 40 L 22 46 M 0 40 L -14 54 M 0 64 L -10 86 M 0 64 L 12 86" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+          '<text x="0" y="98" text-anchor="middle" fill="var(--text-muted)" font-size="10">Você</text>' +
+        '</g>' +
+        // Flow arrow between user and AI box
+        '<line x1="150" y1="108" x2="345" y2="108" stroke="' + iCfg.col + '" stroke-width="2.8" stroke-dasharray="6 4"/>' +
+        '<text x="248" y="98" text-anchor="middle" fill="' + iCfg.col + '" font-size="10.5" font-family="var(--font-mono)" font-weight="700">' + iCfg.arrowTxt + '</text>' +
+        '<text x="248" y="128" text-anchor="middle" fill="var(--text-muted)" font-size="10">' + iCfg.note + '</text>' +
+        // AI Box
+        '<rect x="358" y="76" width="92" height="62" rx="10" fill="var(--bg-card)" stroke="' + iCfg.col + '" stroke-width="2.2"/>' +
+        '<text x="404" y="105" text-anchor="middle" fill="' + iCfg.col + '" font-size="13" font-family="var(--font-mono)" font-weight="800">IA</text>' +
+        '<text x="404" y="123" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">' + (selected === "ativa" ? "Revisora crítica" : selected === "offloading" ? "Logística" : "Faz tudo") + '</text>' +
+        // Autonomy Gauge on right
+        '<text x="480" y="84" fill="var(--text)" font-size="11" font-family="var(--font-mono)" font-weight="700">AUTONOMIA: ' + iCfg.pct + '%</text>' +
+        '<rect x="480" y="94" width="190" height="22" rx="11" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.6"/>' +
+        '<rect x="480" y="94" width="' + barW + '" height="22" rx="11" fill="' + iCfg.col + '" fill-opacity="0.78"/>' +
+        '<text x="480" y="134" fill="var(--text-muted)" font-size="9.5">Retenção + pensamento crítico</text>';
+      return frame(iCfg.label, iCfg.sub, body);
+    }
+
+    if (key === "exposicao") {
+      const idxMap = { degrau1: 0, degrau2: 1, degrau3: 2, degrau4: 3, degrau5: 4 };
+      const idx = idxMap[selected] != null ? idxMap[selected] : 0;
+      const anx = [78, 64, 50, 36, 22][idx];
+      const lbls = ["1. Voz alta", "2. Gravar 2m", "3. 1-a-1", "4. Grupo", "5. 10 min"];
+      const col = idx >= 3 ? "var(--emerald)" : (idx >= 1 ? "var(--sky)" : "var(--accent)");
+
+      let stairs = "";
+      for (let i = 0; i < 5; i++) {
+        const sx = 46 + i * 94;
+        const sy = 142 - i * 18;
+        const sh = 18 + i * 18;
+        const active = i === idx;
+        stairs += '<rect x="' + sx + '" y="' + sy + '" width="88" height="' + sh + '" rx="5" fill="' + (active ? col : "var(--bg-card)") + '" fill-opacity="' + (active ? "0.24" : "1") + '" stroke="' + (active ? col : "var(--border-strong)") + '" stroke-width="' + (active ? "2.2" : "1.4") + '"/>';
+        stairs += '<text x="' + (sx + 44) + '" y="' + (sy + 14) + '" text-anchor="middle" fill="' + (active ? "var(--text)" : "var(--text-muted)") + '" font-size="9.5" font-weight="700">' + lbls[i] + '</text>';
+      }
+      const cx = 46 + idx * 94 + 44;
+      const cy = 142 - idx * 18 - 34;
+      const thermH = Math.round((anx / 100) * 86);
+      const thermCol = anx > 60 ? "var(--rose)" : anx > 38 ? "var(--accent)" : "var(--emerald)";
+      const body =
+        stairs +
+        // Character on current step
+        '<g transform="translate(' + cx + ',' + cy + ')" class="char-float">' +
+          '<circle cx="0" cy="6" r="8" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.1"/>' +
+          '<path d="M 0 14 L 0 28 M -9 20 L 9 20 M 0 28 L -6 36 M 0 28 L 6 36" stroke="var(--text)" stroke-width="2.2" stroke-linecap="round" fill="none"/>' +
+        '</g>' +
+        // Anxiety Thermometer on right
+        '<text x="615" y="54" text-anchor="middle" fill="var(--text)" font-size="10" font-family="var(--font-mono)" font-weight="700">ANSIEDADE</text>' +
+        '<rect x="603" y="62" width="24" height="86" rx="12" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.6"/>' +
+        '<rect x="606" y="' + (145 - thermH) + '" width="18" height="' + thermH + '" rx="9" fill="' + thermCol + '" fill-opacity="0.82"/>' +
+        '<text x="615" y="162" text-anchor="middle" fill="' + thermCol + '" font-size="10.5" font-family="var(--font-mono)" font-weight="800">' + anx + '% · Habituação</text>';
+      return frame("CENA · ESCADA DE EXPOSIÇÃO (DEGRAU " + (idx + 1) + "/5)", "Ansiedade cai com exposição repetida", body);
+    }
+
+    // Scene 6: crise — Visão em Túnel & Plano de Segurança Stanley-Brown (100% clinical & safe)
+    const cCfg = {
+      tunel:      { label: "CENA · VISÃO EM TÚNEL (CONSTRIÇÃO COGNITIVA)", sub: "Campo estreito · estado temporário", rx: 58, ry: 44, col: "var(--accent)", note: "Sobrecarga estreita a visão — não é sentença", badges: ["Sono < 6h", "Sem remédio", "Culpa"] },
+      corpo:      { label: "CENA · QUEBRAR A ESCALADA NO CORPO", sub: "Campo reabrindo · sem telas", rx: 135, ry: 58, col: "var(--sky)", note: "Água fria · sair do quarto · 4s/6s", badges: ["Água fria", "Sem telas", "4s / 6s"] },
+      rede:       { label: "CENA · ACIONAR A REDE REAL", sub: "Apoio humano visível", rx: 235, ry: 66, col: "var(--emerald)", note: "Confiança · CVV 188 · CAPS · SAMU 192", badges: ["Confiança", "CVV 188 (24h)", "CAPS / 192"] },
+      psiquiatra: { label: "CENA · CUIDADO MÉDICO CONTÍNUO", sub: "Horizonte aberto · acompanhamento", rx: 325, ry: 72, col: "var(--emerald)", note: "Dossiê + ajuste dos 3 remédios + sono ✓", badges: ["Psiquiatra", "3 Remédios", "Sono"] }
+    }[selected] || { label: "CENA · PLANO DE SEGURANÇA", sub: "", rx: 58, ry: 44, col: "var(--accent)", note: "", badges: [] };
+
+    const body =
+      // Dark vignette background representing tunnel constriction, with expanding safe aperture ellipse
+      '<rect x="28" y="38" width="664" height="122" rx="10" fill="var(--bg)" fill-opacity="0.72"/>' +
+      '<ellipse cx="360" cy="99" rx="' + cCfg.rx + '" ry="' + cCfg.ry + '" fill="' + cCfg.col + '" fill-opacity="0.14" stroke="' + cCfg.col + '" stroke-width="2.4" class="char-tunnel"/>' +
+      // Character safely centered inside aperture
+      '<g transform="translate(360, 68)">' +
+        (selected === "corpo" ? '<circle cx="0" cy="24" r="24" fill="none" stroke="var(--sky)" stroke-width="2.2" stroke-dasharray="4 3" class="char-breathe-ring"/>' : '') +
+        '<circle cx="0" cy="10" r="11" fill="var(--bg-card)" stroke="var(--text)" stroke-width="2.3"/>' +
+        '<path d="M 0 21 L 0 46 M -14 31 L 14 31 M 0 46 L -10 62 M 0 46 L 10 62" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" fill="none"/>' +
+      '</g>' +
+      // Support / factor pills around the aperture
+      '<rect x="44" y="54" width="112" height="26" rx="13" fill="var(--bg-card)" stroke="' + cCfg.col + '" stroke-width="1.4"/>' +
+      '<text x="100" y="71" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">' + cCfg.badges[0] + '</text>' +
+      '<rect x="564" y="54" width="112" height="26" rx="13" fill="var(--bg-card)" stroke="' + cCfg.col + '" stroke-width="1.4"/>' +
+      '<text x="620" y="71" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">' + cCfg.badges[1] + '</text>' +
+      '<rect x="564" y="114" width="112" height="26" rx="13" fill="var(--bg-card)" stroke="' + cCfg.col + '" stroke-width="1.4"/>' +
+      '<text x="620" y="131" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">' + cCfg.badges[2] + '</text>' +
+      '<text x="360" y="152" text-anchor="middle" fill="' + cCfg.col + '" font-size="10.5" font-family="var(--font-mono)" font-weight="700">' + cCfg.note + '</text>';
+    return frame(cCfg.label, cCfg.sub, body);
+  }
 
   const TIMELINES = {
     ciclo: [
@@ -608,6 +924,12 @@ window.PDI_DIAGRAMS = (function () {
       { nodeId: "degrau3", durationMs: 4200, caption: "Degrau 3/5: Faça 1 micro-interação planejada 1-a-1 por semana para testar previsões catastróficas.", speech: "Degrau 3. Faça uma micro-interação planejada por semana para testar na prática se o medo se confirma." },
       { nodeId: "degrau4", durationMs: 4400, caption: "Degrau 4/5: Fale brevemente em reunião ou grupo usando 3 tópicos curtos, sem fugir nos primeiros 30s.", speech: "Degrau 4. Faça uma fala curta em reunião ou grupo usando três tópicos, permanecendo na situação até a ansiedade baixar." },
       { nodeId: "degrau5", durationMs: 4600, caption: "Degrau 5/5: Conduza uma apresentação ou simulação de entrevista de 10 min para consolidar a fluência.", speech: "Degrau 5. Conduza uma apresentação curta ou simulação de entrevista de dez minutos para consolidar sua fluência comunicativa." }
+    ],
+    crise: [
+      { nodeId: "tunel", durationMs: 5200, caption: "Passo 1/4: Exaustão, falta dos 3 remédios e culpa geram visão em túnel — dor temporária parece permanente, mas não é sentença.", speech: "Primeiro passo. Em momentos de exaustão, falta dos remédios ou culpa intensa, o cérebro entra em visão em túnel. Reconhecer isso como um estado temporário já é o primeiro corte." },
+      { nodeId: "corpo", durationMs: 5000, caption: "Passo 2/4: Quebre a escalada no corpo sem telas: água fria, sair do quarto, respiração 4s/6s e afastar meios de risco.", speech: "Segundo passo. Quebre a escalada no corpo sem telas: água fria, sair do quarto, respiração lenta e afastar meios de risco." },
+      { nodeId: "rede", durationMs: 5200, caption: "Passo 3/4: Acione a rede real antes que piore: pessoa de confiança, CVV 188 (24h gratuito), CAPS ou SAMU 192.", speech: "Terceiro passo. Acione a sua rede real: pessoa de confiança, CVV 188 gratuito 24 horas, CAPS ou SAMU 192 em risco imediato." },
+      { nodeId: "psiquiatra", durationMs: 5000, caption: "Passo 4/4: Leve o Exercício 7 e o Dossiê Consolidado ao psiquiatra para ajustar medicação, sono e acompanhamento.", speech: "Quarto passo. Leve o registro estruturado ao psiquiatra para ajustar medicação, sono e acompanhamento contínuo." }
     ]
   };
 
@@ -616,6 +938,16 @@ window.PDI_DIAGRAMS = (function () {
     const origRender = DIAGRAMS[key].renderSvg;
     DIAGRAMS[key].renderSvg = function (selected, isPlaying) {
       let svg = origRender(selected);
+      const vbMatch = svg.match(/viewBox="0 0 720 (\d+)"/);
+      if (vbMatch) {
+        const origH = Number(vbMatch[1]);
+        const newH = origH + 182;
+        const sceneSvg = renderCharacterScene(key, selected);
+        svg = svg
+          .replace(/viewBox="0 0 720 \d+"/, 'viewBox="0 0 720 ' + newH + '"')
+          .replace(/(<svg[^>]*>)/, '$1\n' + sceneSvg + '\n<g transform="translate(0, 180)">')
+          .replace(/<\/svg>\s*$/, '</g>\n</svg>');
+      }
       if (isPlaying) {
         svg = svg
           .replace(/class="svg-node selected"/g, 'class="svg-node selected playing"')

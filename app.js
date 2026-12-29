@@ -34,7 +34,7 @@
       theme: "dark",
       speechRate: 1,
       activeDiag: "ciclo",
-      selectedNode: { ciclo: "gatilho", urge: "pico", memoria: "gargalo", ia: "ativa", exposicao: "degrau1" },
+      selectedNode: { ciclo: "gatilho", urge: "pico", memoria: "gargalo", ia: "ativa", exposicao: "degrau1", crise: "tunel" },
       horizon: 1,
       consistency: 5,
       phase: 1,
@@ -296,7 +296,7 @@
   }
 
   function narrationSrc(diagId, idx) {
-    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=3";
+    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=4";
   }
 
   function getNarrationAudio() {

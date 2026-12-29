@@ -791,3 +791,36 @@ html, body { max-width: 100%; overflow-x: hidden; }
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+/* ==================== CENAS ANIMADAS COM PERSONAGENS (SVG) ==================== */
+@keyframes charBreatheRing {
+  0%, 100% { transform: scale(0.78); opacity: 0.35; }
+  40% { transform: scale(1.28); opacity: 0.9; }
+}
+@keyframes charWaveDrift {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(-14px); }
+}
+@keyframes charFloatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes charWeightPulse {
+  0%, 100% { transform: translateY(0px); opacity: 0.92; }
+  50% { transform: translateY(3px); opacity: 1; }
+}
+@keyframes charOverflowBounce {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+@keyframes charTunnelPulse {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 1; }
+}
+.char-breathe-ring { transform-box: fill-box; transform-origin: center; animation: charBreatheRing 10s ease-in-out infinite; }
+.char-wave-drift { animation: charWaveDrift 5s ease-in-out infinite; }
+.char-float { animation: charFloatSlow 3.6s ease-in-out infinite; }
+.char-weight { animation: charWeightPulse 2.8s ease-in-out infinite; }
+.char-overflow { transform-box: fill-box; transform-origin: center; animation: charOverflowBounce 1.8s ease-in-out infinite; }
+.char-tunnel { animation: charTunnelPulse 3.4s ease-in-out infinite; }
+.char-stage-bg { fill: var(--bg-subtle); stroke: var(--border-strong); stroke-width: 1.5; }

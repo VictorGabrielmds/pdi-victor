@@ -341,6 +341,24 @@ window.PDI_DATA = (function () {
         "Escolha uma ação de resposta que dure menos de 2 minutos para iniciar.",
         "Revise seus planos salvos no domingo e ajuste os que não dispararam."
       ]
+    },
+    {
+      id: "stanley-brown-2012",
+      type: "article",
+      topic: "base",
+      title: "Safety Planning Intervention: A Brief Intervention to Mitigate Suicide Risk",
+      authors: "Stanley, B., & Brown, G. K.",
+      year: 2012,
+      venue: "Cognitive and Behavioral Practice, 19(2), 256–264",
+      url: "https://doi.org/10.1016/j.cbpra.2011.01.001",
+      conceito: "Intervenção de Plano de Segurança (SPI): roteiro escrito e priorizado, construído antes da crise, para atravessar episódios de constrição cognitiva ('visão em túnel') em 6 degraus práticos.",
+      evidencia: "Protocolo padrão-ouro em psiquiatria e emergência clínica (validado em ensaios clínicos e adotado internacionalmente), associado à redução de comportamento suicida e maior engajamento no tratamento médico.",
+      oQueFazer: "Preencher o Plano de Segurança num dia estável e mantê-lo acessível em 1 toque no celular, sem depender de improvisar no pico de sobrecarga.",
+      comoFazer: [
+        "Liste seus sinais precoces de sobrecarga (insônia, falta dos 3 remédios, isolamento).",
+        "Defina ações físicas imediatas sem telas (água fria, sair do quarto, respiração 4s/6s).",
+        "Mantenha salvos os contatos reais: pessoa de confiança, CVV 188 (24h), CAPS e SAMU 192."
+      ]
     }
   ];
 

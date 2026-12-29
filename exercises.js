@@ -1,5 +1,5 @@
 /* ==========================================================================
-   exercises.js — 6 Exercícios Clínicos Preenchíveis + Dossiê Consolidado (.md)
+   exercises.js — 7 Exercícios Clínicos Preenchíveis + Dossiê Consolidado (.md)
    Salva tudo em localStorage (via state.exercises) e reúne tudo em 1 clique.
    Zero linguagem de coach.
    ========================================================================== */
@@ -100,6 +100,20 @@ window.PDI_EXERCISES = (function () {
         { key: "quebrou", label: "Onde o ciclo quebrou (horário e gatilho)?", type: "textarea", placeholder: "Ex.: quinta à noite após dormir menos de 6h" },
         { key: "ajusteUnico", label: "1 ajuste concreto de ambiente para a próxima semana:", type: "textarea", placeholder: "Ex.: deixar carregador fora do quarto a partir das 22h30" }
       ]
+    },
+    {
+      id: "psiquiatra",
+      shortLabel: "7. Roteiro Psiquiatra",
+      title: "7. Roteiro para Conversar com o Psiquiatra",
+      citation: "Stanley & Brown (2012) · Preparação objetiva para consulta médica",
+      intro: "Organize fatos objetivos para levar à consulta (ou enviar no Dossiê Consolidado): pensamentos de crise, adesão/custo dos 3 remédios, atenção/TDAH, sono e dúvidas diretas.",
+      fields: [
+        { key: "criseFreq", label: "Frequência e intensidade de pensamentos de crise ou desesperança nas últimas 2 semanas:", type: "textarea", placeholder: "Ex.: 2 noites após ficar sem remédio; intensidade 6/10, passou após ligar para amigo" },
+        { key: "adesaoCusto", label: "Adesão e custo dos 3 remédios (nomes, dias sem tomar, impacto financeiro / SUS):", type: "textarea", placeholder: "Ex.: fiquei 3 dias sem o remédio X por custo; preciso de receita para CAPS/FEME-MA" },
+        { key: "atencaoTdah", label: "Travamentos de atenção, leitura e memória de trabalho (possível investigação de TDAH):", type: "textarea", placeholder: "Ex.: travo no mesmo parágrafo após 3 min; ASRS-v1.1 acima do corte" },
+        { key: "sonoEnergia", label: "Padrão de sono, energia diurna e efeitos colaterais percebidos:", type: "textarea", placeholder: "Ex.: dormindo às 2h, acordando cansado; sonolência à tarde" },
+        { key: "duvidasMed", label: "2 a 3 perguntas objetivas para fazer ao psiquiatra na consulta:", type: "textarea", placeholder: "Ex.: 1) Há equivalente gratuito no SUS/REMUME? 2) Vale investigar TDAH formalmente?" }
+      ]
     }
   ];
 
@@ -179,7 +193,7 @@ window.PDI_EXERCISES = (function () {
     }
     lines.push("");
 
-    // 5. Todos os 6 Exercícios Preenchidos
+    // 5. Todos os 7 Exercícios Preenchidos
     lines.push("## 5. Exercícios Clínicos Preenchidos");
     const exMap = state.exercises || {};
     let anyEx = false;
