@@ -142,20 +142,25 @@
   function switchTab(tabId) {
     stopDiagramPlayer();
     closeMobileDrawer();
+    let step = tabId;
+    let sub = null;
+    if (typeof LEGACY_TABS !== "undefined" && LEGACY_TABS[tabId]) {
+      step = LEGACY_TABS[tabId][0];
+      sub = LEGACY_TABS[tabId][1];
+    }
+    if (typeof STEPS !== "undefined" && !STEPS[step]) step = "entender";
     document.querySelectorAll(".nav-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tab === tabId);
+      b.classList.toggle("active", b.dataset.tab === step);
     });
     document.querySelectorAll(".mob-nav-btn[data-mobtab]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.mobtab === tabId);
+      b.classList.toggle("active", b.dataset.mobtab === step);
     });
-    const moreBtn = document.getElementById("btnMobileMore");
-    if (moreBtn) {
-      const secondary = ["visao", "protocolos", "ciencia", "chao"].includes(tabId);
-      moreBtn.classList.toggle("active", secondary);
-    }
     document.querySelectorAll(".tab-panel").forEach((p) => {
-      p.classList.toggle("active", p.id === "tab-" + tabId);
+      p.classList.toggle("active", p.id === "tab-" + step);
     });
+    if (sub && typeof showSubview === "function") showSubview(step, sub);
+    const mt = document.getElementById("mobileStepTitle");
+    if (mt && typeof STEPS !== "undefined") mt.textContent = STEPS[step] || "";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -296,7 +301,7 @@
   }
 
   function narrationSrc(diagId, idx) {
-    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=7";
+    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=8";
   }
 
   function getNarrationAudio() {
@@ -753,6 +758,7 @@
         });
       });
     }
+    renderSceneStageBar();
   }
 
   /* ==================== ABA 2: VISÃO 1–5 ANOS & SIMULAÇÃO ==================== */
@@ -1095,6 +1101,7 @@
     }
 
     renderTestHistory();
+    appendTestNext();
   }
 
   function renderTestHistory() {
@@ -1452,10 +1459,26 @@
     const def = EXERCISES.getById(state.activeExercise);
     const pillsWrap = document.getElementById("exercisePills");
     if (pillsWrap) {
-      pillsWrap.innerHTML = EXERCISES.DEFINITIONS.map((d) => {
-        const cnt = Array.isArray(state.exercises[d.id]) ? state.exercises[d.id].length : 0;
-        return `<button class="test-pill ${d.id === def.id ? "active" : ""}" data-exid="${d.id}">${escapeHtml(d.shortLabel)} (${cnt})</button>`;
+      const cntOf = (id) => (Array.isArray(state.exercises[id]) ? state.exercises[id].length : 0);
+      const optOf = (id) => `<option value="${id}" ${id === def.id ? "selected" : ""}>${escapeHtml(exLabel(id))} (${cntOf(id)})</option>`;
+      const grouped = new Set();
+      let selHtml = STAGES.map((st) => {
+        const ids = st.exercises.filter((id) => !grouped.has(id));
+        ids.forEach((id) => grouped.add(id));
+        return `<optgroup label="Etapa ${st.n} · ${escapeHtml(st.title)}">${ids.map(optOf).join("")}</optgroup>`;
       }).join("");
+      const rest = EXERCISES.DEFINITIONS.filter((d) => !grouped.has(d.id));
+      if (rest.length) selHtml += `<optgroup label="Outros">${rest.map((d) => optOf(d.id)).join("")}</optgroup>`;
+      pillsWrap.innerHTML = `<label class="field-label" for="exerciseSelect" style="margin:0 0 0.3rem;">Escolha o exercício (agrupado pelas 4 etapas):</label><select id="exerciseSelect" class="scene-select">${selHtml}</select>`;
+      const exSel = document.getElementById("exerciseSelect");
+      if (exSel) {
+        exSel.addEventListener("change", () => {
+          state.activeExercise = exSel.value;
+          editingExerciseId = null;
+          saveState();
+          renderExercises();
+        });
+      }
       pillsWrap.querySelectorAll("[data-exid]").forEach((b) => {
         b.addEventListener("click", () => {
           state.activeExercise = b.dataset.exid;
@@ -1617,9 +1640,11 @@
         });
       }
     }
+    renderExerciseStageLinks();
   }
 
   /* ==================== EVENTOS GERAIS ==================== */
+
   function bindEvents() {
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1683,6 +1708,12 @@
       });
     }
 
+    const themeBtn2 = document.getElementById("btnThemeInCloud");
+    if (themeBtn2) themeBtn2.addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
     const themeBtn = document.getElementById("btnTheme");
     if (themeBtn) {
       themeBtn.addEventListener("click", () => {
@@ -1881,6 +1912,319 @@
   }
 
 
+
+  /* ==================== v8: SEQUÊNCIA ÚNICA EM 5 PASSOS ==================== */
+  const STEPS = {
+    entender: "1. Entender",
+    cenas: "2. Cenas",
+    medir: "3. Medir",
+    praticar: "4. Praticar",
+    rota: "5. Rota & Fontes"
+  };
+  const LEGACY_TABS = {
+    mapa: ["cenas", null],
+    visao: ["rota", "visao"],
+    protocolos: ["rota", "plano"],
+    exercicios: ["praticar", null],
+    testes: ["medir", "testes"],
+    rastreador: ["medir", "diario"],
+    ciencia: ["rota", "fontes"],
+    chao: ["rota", "chao"]
+  };
+  const SUBVIEWS = { medir: ["testes", "diario"], rota: ["plano", "fontes", "visao", "chao"] };
+  const currentSub = { medir: "testes", rota: "plano" };
+
+  const SCENE_ORDER = ["memoria", "ia", "ciclo", "urge", "psicanalise", "conformismo", "humanismo", "existencial", "fundamentos", "abismo", "bifurcacao", "exposicao", "crise"];
+  const STAGES = [
+    {
+      n: 1,
+      title: "O Parafuso e a Falta de Desabstração",
+      question: "Por que você trava em quase tudo e joga para a IA",
+      scenes: ["memoria", "ia"],
+      exercises: ["desabstracao_autossabotagem", "estudo_ia"],
+      source: { label: "Base científica: carga cognitiva, memória de trabalho e IA", sub: "fontes" }
+    },
+    {
+      n: 2,
+      title: "A Fuga e a Autossabotagem",
+      question: "Por que o alívio imediato vira culpa e vontade de largar tudo para se machucar",
+      scenes: ["ciclo", "urge", "psicanalise", "conformismo"],
+      exercises: ["abc", "desfusao", "desabstracao_autossabotagem", "psicanalise_padrao"],
+      source: { label: "Base: Ativação Comportamental, ACT, Freud/Winnicott, Fromm", sub: "fontes" }
+    },
+    {
+      n: 3,
+      title: "As Raízes Profundas",
+      question: "Identidade, vergonha, angústia e autoria",
+      scenes: ["humanismo", "existencial", "fundamentos", "abismo", "bifurcacao"],
+      exercises: ["termino", "humanismo_congruencia", "existencial_sentido", "filosofia_autonomia", "autoinvestigacao_profunda"],
+      source: { label: "Matriz de Convergências e Divergências (4 autores)", sub: "matriz" }
+    },
+    {
+      n: 4,
+      title: "Reconstrução Real e Proteção na Crise",
+      question: "Como agir mesmo no dia ruim sem desistir de tudo",
+      scenes: ["exposicao", "crise"],
+      exercises: ["exposicao", "domingo", "psiquiatra", "desabstracao_autossabotagem"],
+      source: { label: "Plano 90 Dias · SUS · Plano de Segurança", sub: "plano" }
+    }
+  ];
+  const SCENE_LINKS = {
+    memoria: { stage: 1, ex: "desabstracao_autossabotagem", src: "fontes", bridge: "Quando a memória de trabalho lota, o parágrafo vira 'parafuso'. A Etapa 1 explica isso; o Exercício 13 transforma a tarefa em um passo concreto." },
+    ia: { stage: 1, ex: "estudo_ia", src: "fontes", bridge: "Delegar tudo à IA costuma ser a saída rápida do travamento da Cena 3 — não preguiça. O exercício treina a Regra 70/30: um passo seu antes da IA." },
+    ciclo: { stage: 2, ex: "abc", src: "fontes", bridge: "Depois do travamento (Etapa 1), a fuga traz alívio curto e culpa depois. A Análise ABC acha o ponto de corte desse ciclo." },
+    urge: { stage: 2, ex: "desabstracao_autossabotagem", src: "fontes", bridge: "A fissura e a vontade de largar tudo sobem, chegam ao pico e descem. O Exercício 13 registra o sinal de autossabotagem e a reentrada mínima de 2 minutos." },
+    psicanalise: { stage: 2, ex: "psicanalise_padrao", src: "fontes", bridge: "Desistir para se machucar pode repetir um padrão antigo de punição. Esta cena liga a Etapa 2 às raízes da Etapa 3." },
+    conformismo: { stage: 2, ex: "desfusao", src: "matriz", bridge: "Fromm descreve a fuga da liberdade pelo conformismo e pela distração. A Desfusão separa o rótulo ('sou um peso') do fato." },
+    humanismo: { stage: 3, ex: "humanismo_congruencia", src: "fontes", bridge: "Rogers: quando o valor próprio depende de aprovação, o self real e o ideal se afastam. Aqui começa a Etapa 3." },
+    existencial: { stage: 3, ex: "existencial_sentido", src: "fontes", bridge: "Yalom e Frankl: a liberdade traz angústia, e a autoria pode ser retomada em escolhas pequenas e concretas." },
+    fundamentos: { stage: 3, ex: "filosofia_autonomia", src: "matriz", bridge: "Kierkegaard, Fromm, May e Maslow como fundamento filosófico/teórico — compare-os na Matriz." },
+    abismo: { stage: 3, ex: "autoinvestigacao_profunda", src: "matriz", bridge: "A vertigem diante das possibilidades (Kierkegaard, May) conversa com o travamento da Etapa 1. Use as perguntas do Exercício 12." },
+    bifurcacao: { stage: 3, ex: "autoinvestigacao_profunda", src: "matriz", bridge: "Maslow: a escolha entre segurança e crescimento. Daqui o fio segue para a reconstrução prática da Etapa 4." },
+    exposicao: { stage: 4, ex: "exposicao", src: "plano", bridge: "Dicção e timidez mudam por exposição gradual, um degrau por vez — parte do Plano de 90 Dias." },
+    crise: { stage: 4, ex: "psiquiatra", src: "chao", bridge: "Na crise, o foco é segurança: Plano Stanley-Brown, CVV 188, SAMU 192 e o roteiro para o psiquiatra." }
+  };
+  const TEST_NEXT = {
+    phq9: { stage: 2, links: [["praticar:abc", "Exercício 1 · Análise ABC"], ["medir:diario", "Diário diário"], ["rota:chao", "Plano de Segurança"]] },
+    gad7: { stage: 2, links: [["cenas:urge", "Cena 2 · Curva da Fissura"], ["praticar:desfusao", "Exercício 2 · Desfusão"], ["rota:chao", "Chão & SUS"]] },
+    asrs: { stage: 1, links: [["entender", "Etapa 1 · O Parafuso"], ["cenas:memoria", "Cena 3 · Memória & Travamento"], ["praticar:desabstracao_autossabotagem", "Exercício 13 · Desabstração"]] },
+    csbd: { stage: 2, links: [["cenas:ciclo", "Cena 1 · Ciclo de Esquiva"], ["praticar:abc", "Exercício 1 · Análise ABC"], ["praticar:termino", "Exercício 3 · Pós-Término"]] }
+  };
+
+  function stageOfScene(id) {
+    const l = SCENE_LINKS[id];
+    return STAGES[(l ? l.stage : 1) - 1];
+  }
+  function exLabel(id) {
+    const d = EXERCISES && EXERCISES.DEFINITIONS.find((x) => x.id === id);
+    return d ? d.shortLabel : id;
+  }
+  function sceneLabel(id) {
+    const sel = document.getElementById("sceneSelect");
+    if (sel) {
+      const o = Array.from(sel.options).find((x) => x.value === id);
+      if (o) return o.textContent;
+    }
+    return id;
+  }
+
+  function showSubview(group, sub) {
+    if (!SUBVIEWS[group] || !SUBVIEWS[group].includes(sub)) return;
+    currentSub[group] = sub;
+    document.querySelectorAll('.subview[data-group="' + group + '"]').forEach((v) => {
+      v.classList.toggle("active", v.dataset.subview === sub);
+    });
+    const panel = document.getElementById("tab-" + group);
+    if (panel) {
+      panel.querySelectorAll(".subview-switch [data-sub]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.sub === sub);
+      });
+    }
+  }
+
+  function goTo(target, opts) {
+    let [step, sub] = String(target || "entender").split(":");
+    if (LEGACY_TABS[step]) {
+      const m = LEGACY_TABS[step];
+      step = m[0];
+      if (!sub) sub = m[1];
+    }
+    if (!STEPS[step]) step = "entender";
+    switchTab(step);
+    if (step === "cenas" && sub && DIAGRAMS[sub]) {
+      stopDiagramPlayer();
+      state.activeDiag = sub;
+      saveState();
+      renderDiagram();
+    }
+    if (step === "praticar" && sub && EXERCISES && EXERCISES.DEFINITIONS.some((d) => d.id === sub)) {
+      state.activeExercise = sub;
+      editingExerciseId = null;
+      saveState();
+      renderExercises();
+    }
+    if (SUBVIEWS[step]) {
+      showSubview(step, sub && SUBVIEWS[step].includes(sub) ? sub : currentSub[step]);
+    }
+    if (sub === "matriz" || (opts && opts.anchor)) {
+      const el = document.getElementById(sub === "matriz" ? "authorMatrix" : opts.anchor);
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    }
+    if (step === "entender" && sub && /^etapa[1-4]$/.test(sub)) {
+      const el = document.getElementById(sub);
+      if (el) {
+        el.open = true;
+        setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      }
+    }
+  }
+
+  function bindGoButtons(root) {
+    (root || document).querySelectorAll("[data-go]").forEach((b) => {
+      if (b.dataset.goBound) return;
+      b.dataset.goBound = "1";
+      b.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        goTo(b.dataset.go);
+      });
+    });
+  }
+
+  function renderFlowChain() {
+    const wrap = document.getElementById("flowChain");
+    if (!wrap) return;
+    const intro = '<div class="flow-intro"><div class="eyebrow">Passo 1 · Entender · Sem linguagem de coach</div>' +
+      '<h1>Um fio só: do travamento até a reconstrução.</h1>' +
+      '<p>Quatro etapas em sequência. Cada uma liga o que acontece com você à cena, ao exercício e à fonte correspondentes. Toque numa etapa para abrir.</p>' +
+      '<div class="flow-legend"><span>1 Entender</span><span>→</span><span>2 Cenas</span><span>→</span><span>3 Medir</span><span>→</span><span>4 Praticar</span><span>→</span><span>5 Rota</span></div></div>';
+    const body = {
+      1: {
+        you: "Você contou que o 'parafuso' não acontece só na leitura: acontece com quase tudo o que tenta. E que manda a IA fazer porque não consegue fazer, aprender ou <strong>desabstrair</strong> as coisas.",
+        mech: [
+          ["Memória de trabalho limitada", "Quando a tarefa é densa, abstrata e vem com autocrítica, a memória de trabalho (~4 blocos) lota e a compreensão trava (Baddeley; Sweller)."],
+          ["Função executiva", "Planejar, começar e dividir tarefas depende de funções executivas, avaliadas em rastreio pelo ASRS — rastreio não é diagnóstico."],
+          ["'Desabstrair'", "Transformar um objetivo abstrato ('estudar', 'fazer arte') em passos concretos e pequenos é uma habilidade executiva. Sem esse passo, a tarefa parece um bloco impossível."],
+          ["Descarga na IA", "Passar o esforço cognitivo para uma ferramenta (cognitive offloading) alivia na hora, mas pode reduzir a prática de quem está aprendendo (Risko & Gilbert; Bastani 2025; Lee 2025)."]
+        ],
+        note: "Leitura de trabalho, não diagnóstico: o travamento pode ter várias causas e vale levar ao psiquiatra."
+      },
+      2: {
+        you: "Você contou que é autodestrutivo, que pode desistir de tudo só para se machucar e sentir mais, e que desiste fácil. Também falou de jogos, sexo e necessidade de aprovação como saídas.",
+        mech: [
+          ["Esquiva experiencial", "Fugir do desconforto alivia em minutos (reforço negativo) e aumenta a culpa e a sensação de incapacidade depois (Dimidjian; Hayes)."],
+          ["Fissura e validação", "Impulsos sexuais e busca de aprovação funcionam como alívio curto; a curva da fissura sobe e desce se não for alimentada (Kraus; Bőthe)."],
+          ["Desistir para se machucar", "Largar algo para sentir mais, ou para confirmar a ideia de ser 'um peso', pode ser lido como repetição de um padrão punitivo (Freud: compulsão à repetição; Winnicott) e como fuga do peso de escolher (Fromm). São hipóteses interpretativas, não causas comprovadas."],
+          ["Reentrada sem punição", "A resposta prática não é se punir: é uma versão mínima de 2 minutos que mantém o fio vivo, sem voltar ao zero."]
+        ],
+        note: "Se a vontade de se machucar ou de morrer aparecer, use o Plano de Segurança e ligue CVV 188 (SAMU 192 em risco imediato)."
+      },
+      3: {
+        you: "Você se descreveu como 'um peso vivo', 'medíocre', 'um coitado'. Essas frases têm história: o término, o IFMA, o ITA.",
+        mech: [
+          ["Psicanálise", "Falso self e vergonha: uma máscara construída para ser aceito pode esconder o que a pessoa sente de fato (Winnicott)."],
+          ["Humanismo", "Rogers: condições de valor — sentir que só se é aceito sob certas condições — geram incongruência entre self real e ideal."],
+          ["Existencialismo", "Yalom e Frankl: liberdade, responsabilidade e sentido; a autoria pode ser retomada mesmo depois de perdas."],
+          ["4 fundamentos filosóficos", "Kierkegaard (angústia), Fromm (liberdade), Rollo May (si mesmo) e Maslow (ser). Fundamento filosófico/teórico, não evidência clínica de eficácia por si só."]
+        ],
+        note: ""
+      },
+      4: {
+        you: "A psiquiatria é o que te deixa mais estável, mas os 3 remédios pesam no bolso e às vezes faltam. E há dias em que tudo parece inútil.",
+        mech: [
+          ["Medicação contínua", "Não interromper por conta própria. Em São Luís: UBS, FEME-MA e CAPS podem reduzir o custo — leve a pergunta ao psiquiatra."],
+          ["Exposição gradual e dicção", "Timidez e dicção mudam por treino gradual, degrau por degrau (Mayo-Wilson, 2014)."],
+          ["Movimento e sono", "Atividade física e sono regular têm efeito consistente sobre sintomas depressivos (Noetel, BMJ 2024; Watson, AASM)."],
+          ["Piso de 2 minutos", "No dia ruim, o mínimo conta. Se sumiu por dias, não recomeça do Dia 1."],
+          ["Segurança", "Plano de Segurança Stanley-Brown · CVV 188 · SAMU 192."]
+        ],
+        note: ""
+      }
+    };
+    wrap.innerHTML = intro + STAGES.map((st, i) => {
+      const b = body[st.n];
+      const srcTarget = st.source.sub === "chao" ? "rota:chao" : st.source.sub === "plano" ? "rota:plano" : st.source.sub === "matriz" ? "rota:matriz" : "rota:fontes";
+      return '<details class="flow-stage stage-' + st.n + '" id="etapa' + st.n + '"' + (i === 0 ? " open" : "") + '>' +
+        '<summary><span class="flow-num">' + st.n + '</span><span class="flow-titles"><strong>Etapa ' + st.n + ' — ' + escapeHtml(st.title) + '</strong><span>' + escapeHtml(st.question) + '</span></span></summary>' +
+        '<div class="flow-body">' +
+        '<div class="flow-you"><span class="flow-k">Nas suas palavras</span><p>' + b.you + '</p></div>' +
+        '<div class="flow-mech">' + b.mech.map((m) => '<div class="flow-mech-item"><strong>' + escapeHtml(m[0]) + '</strong><span>' + m[1] + '</span></div>').join("") + '</div>' +
+        (b.note ? '<p class="flow-note">' + escapeHtml(b.note) + '</p>' : "") +
+        '<div class="flow-links"><span class="flow-k">Continua em</span>' +
+        st.scenes.map((sc) => '<button class="chip-link" data-go="cenas:' + sc + '">▶ Cena ' + escapeHtml(sceneLabel(sc)) + '</button>').join("") +
+        st.exercises.map((ex) => '<button class="chip-link chip-ex" data-go="praticar:' + ex + '">✎ ' + escapeHtml(exLabel(ex)) + '</button>').join("") +
+        '<button class="chip-link chip-src" data-go="' + srcTarget + '">📚 ' + escapeHtml(st.source.label) + '</button>' +
+        (st.n === 1 ? '<button class="chip-link chip-src" data-go="medir:testes">☑ Medir: ASRS</button>' : "") +
+        (st.n === 4 ? '<button class="chip-link chip-src" data-go="rota:chao">🛟 CVV 188 · Plano de Segurança</button><button class="chip-link chip-ex" data-go="rota:plano">📅 Modo Dia Ruim</button>' : "") +
+        '</div></div></details>' +
+        (i < STAGES.length - 1 ? '<div class="flow-arrow" aria-hidden="true">↓</div>' : "");
+    }).join("");
+    bindGoButtons(wrap);
+  }
+
+  function renderSceneStageBar() {
+    const bar = document.getElementById("sceneStageBar");
+    const sel = document.getElementById("sceneSelect");
+    const id = DIAGRAMS[state.activeDiag] ? state.activeDiag : "ciclo";
+    if (sel && sel.value !== id) sel.value = id;
+    if (!bar) return;
+    const link = SCENE_LINKS[id] || SCENE_LINKS.ciclo;
+    const st = STAGES[link.stage - 1];
+    const srcTarget = link.src === "matriz" ? "rota:matriz" : link.src === "chao" ? "rota:chao" : link.src === "plano" ? "rota:plano" : "rota:fontes";
+    const srcLabel = link.src === "matriz" ? "Ver Matriz dos 4 autores →" : link.src === "chao" ? "Ver Plano de Segurança & SUS →" : link.src === "plano" ? "Ver Plano 90 Dias →" : "Ver base científica/filosófica →";
+    bar.innerHTML =
+      '<div class="scene-stage-top"><button class="badge badge-indigo stage-badge" data-go="entender:etapa' + st.n + '">Etapa ' + st.n + ' · ' + escapeHtml(st.title) + '</button></div>' +
+      '<p class="scene-bridge">' + escapeHtml(link.bridge) + '</p>' +
+      '<div class="scene-stage-actions">' +
+      '<button class="btn btn-primary" data-go="praticar:' + link.ex + '">Praticar o exercício ligado a esta cena →</button>' +
+      '<button class="btn" data-go="' + srcTarget + '">' + srcLabel + '</button>' +
+      '</div>';
+    bindGoButtons(bar);
+  }
+
+  function renderExerciseStageLinks() {
+    const wrap = document.getElementById("exerciseStageLinks");
+    if (!wrap || !EXERCISES) return;
+    const def = EXERCISES.getById(state.activeExercise);
+    const stages = STAGES.filter((s) => s.exercises.includes(def.id));
+    const scenes = SCENE_ORDER.filter((sc) => SCENE_LINKS[sc].ex === def.id);
+    wrap.innerHTML = '<span class="flow-k">Este exercício faz parte de</span>' +
+      stages.map((s) => '<button class="chip-link" data-go="entender:etapa' + s.n + '">Etapa ' + s.n + ' · ' + escapeHtml(s.title) + '</button>').join("") +
+      scenes.map((sc) => '<button class="chip-link chip-src" data-go="cenas:' + sc + '">▶ Cena ' + escapeHtml(sceneLabel(sc)) + '</button>').join("");
+    bindGoButtons(wrap);
+  }
+
+  function appendTestNext() {
+    const card = document.getElementById("testScoreCard");
+    const nx = TEST_NEXT[state.activeTest] || TEST_NEXT.phq9;
+    if (!card || !nx) return;
+    const st = STAGES[nx.stage - 1];
+    const div = document.createElement("div");
+    div.className = "test-next";
+    div.innerHTML = '<span class="flow-k">Próximo passo sugerido · Etapa ' + st.n + '</span><div class="flow-links">' +
+      '<button class="chip-link" data-go="entender:etapa' + st.n + '">Etapa ' + st.n + ' · ' + escapeHtml(st.title) + '</button>' +
+      nx.links.map((l) => '<button class="chip-link chip-ex" data-go="' + l[0] + '">' + escapeHtml(l[1]) + '</button>').join("") + '</div>';
+    card.appendChild(div);
+    bindGoButtons(div);
+  }
+
+  let v8Bound = false;
+  function bindV8() {
+    if (v8Bound) return;
+    v8Bound = true;
+    document.querySelectorAll(".subview-switch [data-sub]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const group = b.closest(".tab-panel").id.replace("tab-", "");
+        showSubview(group, b.dataset.sub);
+      });
+    });
+    const sel = document.getElementById("sceneSelect");
+    if (sel) {
+      sel.addEventListener("change", () => {
+        stopDiagramPlayer();
+        state.activeDiag = sel.value;
+        saveState();
+        renderDiagram();
+      });
+    }
+    const stepScene = (delta) => {
+      const i = SCENE_ORDER.indexOf(state.activeDiag);
+      const next = SCENE_ORDER[(Math.max(0, i) + delta + SCENE_ORDER.length) % SCENE_ORDER.length];
+      stopDiagramPlayer();
+      state.activeDiag = next;
+      saveState();
+      renderDiagram();
+    };
+    const prev = document.getElementById("btnPrevScene");
+    const next = document.getElementById("btnNextScene");
+    if (prev) prev.addEventListener("click", () => stepScene(-1));
+    if (next) next.addEventListener("click", () => stepScene(1));
+    const topD = document.getElementById("btnTopDossier");
+    if (topD) topD.addEventListener("click", downloadDossierFile);
+    bindGoButtons(document);
+    showSubview("medir", "testes");
+    showSubview("rota", "plano");
+  }
+
   /* ==================== v7: MATRIZ DE CONVERGÊNCIAS E DIVERGÊNCIAS ==================== */
   let matrixDim = "paralisia";
   function renderAuthorMatrix() {
@@ -1927,6 +2271,9 @@
 
   function initRender() {
     applyTheme();
+    renderFlowChain();
+    bindV8();
+    switchTab("entender");
     renderHeroKpis();
     renderDiagram();
     renderAuthorMatrix();

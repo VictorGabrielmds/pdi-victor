@@ -1,5 +1,5 @@
 /* ==========================================================================
-   exercises.js — 10 Exercícios Clínicos Preenchíveis + Dossiê Consolidado (.md)
+   exercises.js — 13 Exercícios Clínicos Preenchíveis + Dossiê Consolidado (.md)
    Salva tudo em localStorage (via state.exercises) e reúne tudo em 1 clique.
    Zero linguagem de coach.
    ========================================================================== */
@@ -183,6 +183,19 @@ window.PDI_EXERCISES = (function () {
         { key: "gptPotencialidade", label: "B4 · A potencialidade (Maslow — ChatGPT): O que me inquieta mais: descobrir que não possuo determinada capacidade ou descobrir que a possuo e ter de assumir as responsabilidades decorrentes dela?", type: "textarea", placeholder: "Qual das duas inquieta mais, e em que situação?" },
         { key: "gptFuncao", label: "B5 · A função do comportamento (integração — ChatGPT): Quando interrompo uma atividade para buscar prazer imediato, o que eu estava sentindo nos instantes anteriores: angústia, tédio, solidão, insegurança, cansaço ou medo de falhar? O que mudou depois?", type: "textarea", placeholder: "Antes: ... / Depois: ..." }
       ]
+    },
+    {
+      id: "desabstracao_autossabotagem",
+      shortLabel: "13. Desabstração & Anti-Autossabotagem",
+      title: "13. Desabstração em 3 Passos & Freio na Autossabotagem (Reentrada em 2 Minutos)",
+      citation: "Carga cognitiva (Sweller, 1988) · Função executiva / memória de trabalho (Baddeley, 2007) · Cognitive offloading (Risko & Gilbert, 2016) · Ativação Comportamental (Dimidjian et al., 2006) · Implementation intentions (Gollwitzer, 1999)",
+      intro: "Para quando uma tarefa dá 'parafuso' e a saída rápida é mandar a IA fazer, ou quando aparece a vontade de largar tudo para se machucar. O objetivo não é se cobrar: é transformar o abstrato em um passo concreto e manter o fio vivo com uma versão mínima de 2 minutos, sem punição e sem voltar ao zero.",
+      fields: [
+        { key: "tarefaAbstrata", label: "1 · Qual tarefa abstrata me deu 'parafuso' hoje (estudo, código, leitura, jogo, arte)?", type: "textarea", placeholder: "Ex.: ler o capítulo 2 / começar um código / entender um enunciado" },
+        { key: "passoConcreto", label: "2 · Desabstração: qual é o menor passo concreto de 5 minutos que eu faço SEM IA antes de pedir ajuda?", type: "textarea", placeholder: "Ex.: escrever em 1 linha o que o parágrafo diz, com minhas palavras" },
+        { key: "sinalAutossabotagem", label: "3 · Sinal de autossabotagem ('quero largar tudo para me machucar / confirmar que sou um peso'): o que disparou isso agora?", type: "textarea", placeholder: "Ex.: errei duas vezes seguidas e pensei que não adianta continuar" },
+        { key: "reentradaMinima", label: "4 · Reentrada sem punição: qual é a versão mínima de 2 minutos que mantém o fio vivo hoje?", type: "textarea", placeholder: "Ex.: abrir o material e ler só o título e a primeira frase; marcar no Diário" }
+      ]
     }
   ];
 
@@ -262,7 +275,7 @@ window.PDI_EXERCISES = (function () {
     }
     lines.push("");
 
-    // 5. Todos os 10 Exercícios Preenchidos
+    // 5. Todos os 13 Exercícios Preenchidos
     lines.push("## 5. Exercícios Clínicos Preenchidos");
     const exMap = state.exercises || {};
     let anyEx = false;
