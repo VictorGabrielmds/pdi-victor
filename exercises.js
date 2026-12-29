@@ -1,0 +1,214 @@
+/* ==========================================================================
+   exercises.js — 6 Exercícios Clínicos Preenchíveis + Dossiê Consolidado (.md)
+   Salva tudo em localStorage (via state.exercises) e reúne tudo em 1 clique.
+   Zero linguagem de coach.
+   ========================================================================== */
+
+window.PDI_EXERCISES = (function () {
+  "use strict";
+
+  const DEFINITIONS = [
+    {
+      id: "abc",
+      shortLabel: "1. Análise ABC",
+      title: "1. Análise Funcional ABC (Esquiva & Reforço Negativo)",
+      citation: "Jacobson, Martell & Dimidjian (2001) — Ativação Comportamental",
+      intro: "Mapeie o ciclo real de um episódio de fuga (jogos, travamento, impulso) para achar o ponto exato de corte.",
+      fields: [
+        { key: "gatilho", label: "A · Gatilho / Antecedente (hora, lugar, situação):", type: "text", placeholder: "Ex.: 21h30, travei no parágrafo 3 e fiquei irritado" },
+        { key: "comportamento", label: "B · Comportamento (o que fiz em seguida):", type: "text", placeholder: "Ex.: fechei o texto e abri jogo por 2 horas" },
+        { key: "consequenciaCurta", label: "C1 · Consequência imediata (5–20 min):", type: "text", placeholder: "Ex.: alívio momentâneo da frustração" },
+        { key: "consequenciaLonga", label: "C2 · Consequência horas depois:", type: "text", placeholder: "Ex.: dormi tarde, culpa e sensação de atraso" },
+        { key: "pontoCorte", label: "Ponto de corte para a próxima vez (ação de até 2 min):", type: "textarea", placeholder: "Ex.: ao travar 3 min, marco '?', bebo água e avanço 1 parágrafo antes de decidir qualquer coisa." }
+      ]
+    },
+    {
+      id: "desfusao",
+      shortLabel: "2. Desfusão (ACT)",
+      title: "2. Desfusão Cognitiva (ACT — Hayes)",
+      citation: "Hayes et al. (2006, 2012) — Terapia de Aceitação e Compromisso",
+      intro: "Separe o evento mental do fato objetivo. Você não precisa acreditar no rótulo para executar a próxima ação pequena.",
+      fields: [
+        { key: "pensamento", label: "Pensamento literal / rótulo automático:", type: "text", placeholder: "Ex.: 'Sou um peso vivo e não consigo estudar nada'" },
+        { key: "desfundido", label: "Frase desfundida (comece com 'Estou tendo o pensamento de que...'):", type: "textarea", placeholder: "Ex.: Estou tendo o pensamento de que sou um peso vivo — isso é um evento mental sob cansaço, não uma sentença." },
+        { key: "valor", label: "Valor prático importante neste momento:", type: "text", placeholder: "Ex.: autonomia técnica, estabilidade, respeito próprio" },
+        { key: "microAcao", label: "Próxima micro-ação concreta (≤ 2 min) mesmo com desconforto:", type: "text", placeholder: "Ex.: abrir o caderno e ler 1 parágrafo com o timer de 3 min" }
+      ]
+    },
+    {
+      id: "termino",
+      shortLabel: "3. Pós-Término",
+      title: "3. Inventário de Responsabilidade Pós-Término",
+      citation: "ACT + TCC — Responsabilidade objetiva sem autodepreciação paralisante",
+      intro: "Transforme culpa difusa em reparo de conduta verificável, respeitando integralmente o espaço da outra pessoa (sem contato/perseguição).",
+      fields: [
+        { key: "padrao", label: "Padrão ou erro específico que cometi:", type: "textarea", placeholder: "Ex.: busquei validação externa impulsiva / falhei em cumprir acordos" },
+        { key: "impacto", label: "Impacto real causado (factual, sem minimizar nem dramatizar):", type: "textarea", placeholder: "Ex.: quebrou confiança e gerou sofrimento desnecessário" },
+        { key: "controle", label: "O que depende exclusivamente de mim mudar:", type: "textarea", placeholder: "Ex.: tratar impulsividade, manter medicação e não usar aprovação como anestesia" },
+        { key: "conduta", label: "Conduta concreta daqui em diante (sem contato ou invasão):", type: "textarea", placeholder: "Ex.: manter zero contato não solicitado e cumprir meu protocolo de regulação semanal" }
+      ]
+    },
+    {
+      id: "estudo_ia",
+      shortLabel: "4. Estudo & IA 70/30",
+      title: "4. Estudo Anti-Travamento & Regra 70/30 com IA",
+      citation: "Sweller (1988); Roediger & Karpicke (2006); Bastani et al. (PNAS, 2025)",
+      intro: "Registre sua tentativa própria ANTES de consultar a IA e feche o bloco com evocação sem olhar o material.",
+      fields: [
+        { key: "tema", label: "Tema / trecho estudado:", type: "text", placeholder: "Ex.: Replicação de banco de dados — cap. 5" },
+        { key: "duvida", label: "Dúvida marcada com '?' após 3 min de travamento:", type: "text", placeholder: "Ex.: diferença prática entre replicação síncrona e assíncrona" },
+        { key: "hipotese", label: "Minha hipótese / rascunho ANTES de abrir a IA (70%):", type: "textarea", placeholder: "Escreva o que você acha ou seu código/esboço inicial sem ajuda..." },
+        { key: "ajuste", label: "Ajuste após revisão crítica da IA (30%):", type: "textarea", placeholder: "Qual lacuna ou contraexemplo a IA apontou?" },
+        { key: "evocacao", label: "Evocação sem consultar (2–3 frases com suas palavras):", type: "textarea", placeholder: "Feche a aba da IA/livro e explique o conceito de cabeça..." }
+      ]
+    },
+    {
+      id: "exposicao",
+      shortLabel: "5. Exposição & Dicção",
+      title: "5. Registro de Exposição Social & Dicção (TCC)",
+      citation: "Mayo-Wilson et al. (Lancet Psychiatry, 2014); Hope, Heimberg & Turk (2019)",
+      intro: "Compare o que você temia com o que realmente aconteceu e observe a queda da ansiedade por habituação.",
+      fields: [
+        {
+          key: "degrau",
+          label: "Degrau / tipo de treino:",
+          type: "select",
+          options: [
+            "Degrau 1 — Leitura articulada em voz alta (sozinho)",
+            "Degrau 2 — Gravação de áudio/vídeo de 2 min sem script",
+            "Degrau 3 — Micro-interação planejada 1-a-1",
+            "Degrau 4 — Fala curta em reunião ou grupo pequeno",
+            "Degrau 5 — Apresentação ou simulação de entrevista"
+          ]
+        },
+        { key: "ansAntes", label: "Ansiedade ANTES (0 a 10):", type: "number", min: 0, max: 10, placeholder: "0–10" },
+        { key: "previsao", label: "Previsão temida (o que achei que ia acontecer):", type: "text", placeholder: "Ex.: vou travar totalmente e vão perceber minha voz tremendo" },
+        { key: "realidade", label: "O que aconteceu de fato (observação objetiva):", type: "textarea", placeholder: "Ex.: falei um pouco rápido nos primeiros 20s, depois estabilizou e entenderam o ponto." },
+        { key: "ansDepois", label: "Ansiedade DEPOIS (0 a 10):", type: "number", min: 0, max: 10, placeholder: "0–10" }
+      ]
+    },
+    {
+      id: "domingo",
+      shortLabel: "6. Revisão Domingo",
+      title: "6. Revisão Semanal de Domingo (15–20 min)",
+      citation: "Safren et al. (JAMA, 2010) — Monitoramento executivo semanal",
+      intro: "Feche a semana com dados objetivos: estoque de remédios, padrão de gatilhos e 1 ajuste único de ambiente.",
+      fields: [
+        { key: "adesaoMeds", label: "Quantos dias (0 a 7) tomou os 3 medicamentos no horário?", type: "number", min: 0, max: 7, placeholder: "0–7" },
+        { key: "estoqueDias", label: "Dias de estoque de medicação restantes (meta ≥ 14):", type: "number", min: 0, max: 180, placeholder: "Ex.: 18" },
+        { key: "funcionou", label: "O que funcionou bem nesta semana?", type: "textarea", placeholder: "Ex.: timer de 3 min evitou desistir da leitura em 4 dias" },
+        { key: "quebrou", label: "Onde o ciclo quebrou (horário e gatilho)?", type: "textarea", placeholder: "Ex.: quinta à noite após dormir menos de 6h" },
+        { key: "ajusteUnico", label: "1 ajuste concreto de ambiente para a próxima semana:", type: "textarea", placeholder: "Ex.: deixar carregador fora do quarto a partir das 22h30" }
+      ]
+    }
+  ];
+
+  function getById(id) {
+    return DEFINITIONS.find((d) => d.id === id) || DEFINITIONS[0];
+  }
+
+  function countAllEntries(exercisesMap) {
+    if (!exercisesMap || typeof exercisesMap !== "object") return 0;
+    let total = 0;
+    for (const def of DEFINITIONS) {
+      const arr = exercisesMap[def.id];
+      if (Array.isArray(arr)) total += arr.length;
+    }
+    return total;
+  }
+
+  function buildFullDossier(state, DATA, todayIsoStr) {
+    const lines = [
+      "# DOSSIÊ CONSOLIDADO — PDI BASEADO EM EVIDÊNCIAS (90 DIAS)",
+      "- **Nome:** Victor",
+      "- **Data de exportação:** " + todayIsoStr,
+      "- **Aviso:** Registro estruturado de autorrastreio e exercícios comportamentais (não constitui diagnóstico clínico).",
+      ""
+    ];
+
+    // 1. Testes Psicométricos
+    lines.push("## 1. Bateria de 4 Testes (Histórico)");
+    if (!state.testHistory || !state.testHistory.length) {
+      lines.push("_Nenhum teste salvo no histórico até o momento._");
+    } else {
+      for (const h of state.testHistory) {
+        let extra = "";
+        if (h.extra && typeof h.extra.item9 === "number") extra = " | PHQ-9 Item 9: " + h.extra.item9;
+        if (h.extra && typeof h.extra.compulsao === "number") {
+          extra = " | Compulsão: " + h.extra.compulsao + "/32 · Aprovação: " + h.extra.aprovacao + "/8";
+        }
+        lines.push("- **" + h.date + " · " + h.testId.toUpperCase() + ":** " + h.total + " — " + h.band + extra);
+      }
+    }
+    lines.push("");
+
+    // 2. Plano de Segurança
+    lines.push("## 2. Plano de Segurança (Stanley-Brown)");
+    const sf = state.safety || {};
+    lines.push("- **Sinais iniciais:** " + (sf.signals || "_não preenchido_"));
+    lines.push("- **Ações de desaceleração (sem telas):** " + (sf.coping || "_não preenchido_"));
+    lines.push("- **Contatos de confiança / CAPS / Psiquiatra:** " + (sf.contacts || "_não preenchido_"));
+    lines.push("");
+
+    // 3. Planos Se -> Então
+    lines.push("## 3. Planos Se → Então (Implementation Intentions)");
+    if (!state.ifThen || !state.ifThen.length) {
+      lines.push("_Nenhum plano salvo._");
+    } else {
+      for (const p of state.ifThen) {
+        lines.push("- **SE** " + p.trigger + " → **ENTÃO** " + p.action);
+      }
+    }
+    lines.push("");
+
+    // 4. Rastreador Diário
+    lines.push("## 4. Resumo do Rastreador Diário");
+    const trackerKeys = Object.keys(state.tracker || {}).sort().slice(-14);
+    if (!trackerKeys.length) {
+      lines.push("_Nenhum dia registrado ainda._");
+    } else {
+      for (const iso of trackerKeys) {
+        const rec = state.tracker[iso];
+        const done = DATA.TRACKER_HABITS.filter((h) => {
+          const v = rec && rec.habits && rec.habits[h.id];
+          return v === "min" || v === "target" || v === "pausa";
+        }).length;
+        const notePart = rec && rec.note ? " — Nota: " + rec.note.replace(/\n+/g, " ") : "";
+        lines.push("- **" + iso + ":** " + done + "/6 protocolos" + notePart);
+      }
+    }
+    lines.push("");
+
+    // 5. Todos os 6 Exercícios Preenchidos
+    lines.push("## 5. Exercícios Clínicos Preenchidos");
+    const exMap = state.exercises || {};
+    let anyEx = false;
+    for (const def of DEFINITIONS) {
+      const entries = Array.isArray(exMap[def.id]) ? exMap[def.id] : [];
+      if (!entries.length) continue;
+      anyEx = true;
+      lines.push("", "### " + def.title + " (" + entries.length + " registro(s))");
+      for (const ent of entries) {
+        lines.push("- **Data:** " + (ent.date || "—"));
+        for (const f of def.fields) {
+          const val = ent.values && ent.values[f.key] != null ? String(ent.values[f.key]).trim() : "";
+          if (val) {
+            lines.push("  - **" + f.label.replace(/:$/, "") + ":** " + val.replace(/\n+/g, " "));
+          }
+        }
+      }
+    }
+    if (!anyEx) {
+      lines.push("_Nenhum exercício preenchido ainda._");
+    }
+
+    return lines.join("\n");
+  }
+
+  return {
+    DEFINITIONS,
+    getById,
+    countAllEntries,
+    buildFullDossier
+  };
+})();

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>PDI Baseado em Evidências (90 Dias) — Victor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PDI</div>
+        <div>
+          <div class="brand-title">PDI Baseado em Evidências</div>
+          <span class="brand-sub">Victor · 90 Dias · Ciência Clínica &amp; Diagramas</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Seções principais">
+        <button class="nav-btn active" data-tab="mapa">Mapa Visual</button>
+        <button class="nav-btn" data-tab="visao">Visão 1–5 Anos</button>
+        <button class="nav-btn" data-tab="protocolos">Protocolos &amp; Se→Então</button>
+        <button class="nav-btn" data-tab="exercicios">Exercícios</button>
+        <button class="nav-btn" data-tab="testes">4 Testes</button>
+        <button class="nav-btn" data-tab="rastreador">Rastreador</button>
+        <button class="nav-btn" data-tab="ciencia">Ciência &amp; Livros</button>
+        <button class="nav-btn" data-tab="chao">Chão &amp; SUS</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="cloud-pill cloud-offline" id="btnCloudSync" title="Sincronização em nuvem (PC + Celular)"><span class="cloud-dot" aria-hidden="true"></span><span id="cloudPillLabel">Nuvem: Offline</span></button>
+        <button class="pill-crisis" id="btnJumpCrisis" title="Apoio imediato e CVV 188">Apoio · CVV 188</button>
+        <button class="icon-btn" id="btnTheme" title="Alternar tema escuro/claro" aria-label="Alternar tema">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== ABA 1: MAPA VISUAL (5 DIAGRAMAS INTERATIVOS) ==================== -->
+    <section id="tab-mapa" class="tab-panel active">
+      <div class="hero">
+        <div class="eyebrow">Sem linguagem de coach · Mecanismos clínicos &amp; cognitivos</div>
+        <h1>Entenda o mecanismo antes de tentar mudar o comportamento.</h1>
+        <p class="hero-lead">
+          Clique nos nós dos 5 diagramas abaixo para ver o <strong>mecanismo científico</strong>, a <strong>referência</strong> e o <strong>passo a passo curto</strong>. Zero muros de texto.
+        </p>
+        <div class="kpi-strip" id="heroKpis"></div>
+      </div>
+
+      <div class="section-head" style="margin-top:0.5rem;">
+        <div>
+          <h2>5 Diagramas Científicos Interativos</h2>
+          <p>Selecione um mecanismo e clique em qualquer bloco do desenho para inspecionar e usar o timer integrado.</p>
+        </div>
+      </div>
+
+      <div class="diagram-selector" role="tablist" aria-label="Diagramas interativos">
+        <button class="diag-tab active" data-diag="ciclo">1. Ciclo de Esquiva (Reforço Negativo)</button>
+        <button class="diag-tab" data-diag="urge">2. Curva da Fissura (Urge Surfing)</button>
+        <button class="diag-tab" data-diag="memoria">3. Memória de Trabalho &amp; Travamento</button>
+        <button class="diag-tab" data-diag="ia">4. IA Passiva vs. Recuperação Ativa</button>
+        <button class="diag-tab" data-diag="exposicao">5. Escada de Exposição &amp; Dicção</button>
+      </div>
+
+      <div class="diagram-layout">
+        <div class="diagram-left">
+          <div class="svg-stage" id="diagramStage"></div>
+          <div class="player-bar" id="diagramPlayer"></div>
+        </div>
+        <div class="inspector-box" id="diagramInspector"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: VISÃO 1–5 ANOS ==================== -->
+    <section id="tab-visao" class="tab-panel">
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h2>Projeção Objetiva (1, 3 e 5 Anos)</h2>
+          <p>Efeito composto de variáveis fisiológicas, cognitivas e comportamentais sem intervenção vs. com protocolo consistente.</p>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Horizonte">
+          <button class="seg-btn active" data-horizon="1">1 Ano</button>
+          <button class="seg-btn" data-horizon="3">3 Anos</button>
+          <button class="seg-btn" data-horizon="5">5 Anos</button>
+        </div>
+      </div>
+
+      <div class="grid-2" id="domainsGrid"></div>
+
+      <div class="section-head">
+        <div>
+          <h2>Simulação: Protocolo Mínimo Consistente vs. Ciclo Tudo-ou-Nada</h2>
+          <p>Ajuste quantos dias por semana você cumpre o Protocolo Mínimo para comparar o acúmulo em 90 dias.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-wrap" id="compoundChartWrap"></div>
+        <div class="slider-row">
+          <label for="consistencySlider"><strong>Frequência semanal no Protocolo Mínimo:</strong> <span id="consistencyVal">5</span> dias/semana</label>
+          <input type="range" id="consistencySlider" min="2" max="7" value="5" />
+          <span class="badge badge-emerald" id="compoundSummary">+0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: PROTOCOLOS 90 DIAS & SE->ENTÃO ==================== -->
+    <section id="tab-protocolos" class="tab-panel">
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h2>Plano de 90 Dias (3 Fases)</h2>
+          <p>Cada hábito tem um <strong>Protocolo Mínimo</strong> (dia de baixa energia) e um <strong>Protocolo Alvo</strong> (dia estável).</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+          <div class="segmented" role="tablist" aria-label="Fases">
+            <button class="seg-btn active" data-phase="1">Fase 1 (1–30)</button>
+            <button class="seg-btn" data-phase="2">Fase 2 (31–60)</button>
+            <button class="seg-btn" data-phase="3">Fase 3 (61–90)</button>
+          </div>
+          <button class="btn" id="btnToggleFocus">Modo Foco: 1 passo por vez</button>
+          <button class="btn btn-primary" id="btnQuickExercises">Preencher Exercícios →</button>
+        </div>
+      </div>
+
+      <div class="card" id="phaseContent"></div>
+
+      <div class="section-head">
+        <div>
+          <h2>Construtor "Se → Então" (Implementation Intentions)</h2>
+          <p>Baseado em Gollwitzer (1999) e Gollwitzer &amp; Sheeran (2006): automatiza a resposta diante de um gatilho exato, reduzindo a carga da memória de trabalho.</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <h3>Criar plano objetivo</h3>
+          <label class="field-label" for="ifPreset">Modelos rápidos (opcional):</label>
+          <select id="ifPreset">
+            <option value="">Escolher gatilho comum...</option>
+            <option value="travar">Travar em um parágrafo por mais de 3 min</option>
+            <option value="fissura">Fissura sexual ou tédio à noite</option>
+            <option value="ia">Vontade de delegar toda uma tarefa à IA</option>
+            <option value="jogo">Vontade de abrir jogo para fugir de desconforto</option>
+            <option value="sono">Passar do horário de desligar telas</option>
+          </select>
+
+          <label class="field-label" for="ifTrigger">SE (situação observável, hora ou lugar):</label>
+          <input type="text" id="ifTrigger" placeholder="Ex.: eu travar no mesmo parágrafo por 3 minutos..." />
+
+          <label class="field-label" for="ifAction">ENTÃO (ação concreta de até 2 minutos):</label>
+          <input type="text" id="ifAction" placeholder="Ex.: marco '?' na margem, escrevo a dúvida em 1 linha e avanço." />
+
+          <div style="margin-top:0.85rem;">
+            <button class="btn btn-primary" id="btnAddIfThen">Salvar plano Se → Então</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Meus planos salvos (localStorage)</h3>
+          <div id="ifThenList"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== ABA EXERCÍCIOS PREENCHÍVEIS & DOSSIÊ ==================== -->
+    <section id="tab-exercicios" class="tab-panel">
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h2>Exercícios Clínicos Preenchíveis &amp; Dossiê Unificado</h2>
+          <p>Preencha diretamente aqui (salvo no navegador). Quando precisar revisar ou levar ao psiquiatra, clique em <strong>Reunir Tudo</strong> para exportar testes, rastreador, planos e exercícios em um único arquivo.</p>
+        </div>
+        <div class="dossier-actions">
+          <button class="btn btn-primary" id="btnDownloadDossier">Reunir Tudo (Baixar .md)</button>
+          <button class="btn" id="btnCopyDossier">Copiar Dossiê</button>
+          <button class="btn btn-ghost" id="btnPrintDossier">Imprimir</button>
+        </div>
+      </div>
+
+      <div class="test-subnav" id="exercisePills" role="tablist" aria-label="Escolha o exercício"></div>
+
+      <div class="grid-2" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start;">
+        <div class="card" id="exerciseFormCard"></div>
+        <div class="card" id="exerciseHistoryCard"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 4: 4 TESTES CIENTÍFICOS ==================== -->
+    <section id="tab-testes" class="tab-panel">
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h2>Bateria de 4 Testes (Autorrastreio)</h2>
+          <p>Medição objetiva de linha de base e evolução quinzenal para levar ao psiquiatra. <strong>Não constitui diagnóstico clínico.</strong></p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn" id="btnCopyClinical">Copiar Resumo p/ Psiquiatra</button>
+          <button class="btn btn-ghost" id="btnPrintClinical">Imprimir</button>
+        </div>
+      </div>
+
+      <div class="test-subnav" role="tablist" aria-label="Escolha o teste">
+        <button class="test-pill active" data-test="phq9">1. PHQ-9 (Depressão)</button>
+        <button class="test-pill" data-test="gad7">2. GAD-7 (Ansiedade)</button>
+        <button class="test-pill" data-test="asrs">3. ASRS-v1.1 (TDAH)</button>
+        <button class="test-pill" data-test="csbd">4. Controle Sexual &amp; Aprovação</button>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr); align-items: start;">
+        <div class="card" id="testFormContainer"></div>
+        <div class="score-panel">
+          <div class="card" id="testScoreCard"></div>
+          <div class="card" style="margin-top:1rem;">
+            <h3>Histórico de Linhas de Base</h3>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 0.65rem;">PHQ-9 e GAD-7: a cada 14 dias. ASRS: avaliação inicial. Controle Sexual: Dia 1 e Dia 90.</p>
+            <div id="testHistoryChart"></div>
+            <div id="testHistoryList" style="margin-top:0.65rem;font-size:0.84rem;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 5: RASTREADOR DIÁRIO ==================== -->
+    <section id="tab-rastreador" class="tab-panel">
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h2>Rastreador Diário &amp; Métricas</h2>
+          <p>Regra operacional: <strong>evitar dois dias seguidos sem cumprir o Protocolo Mínimo</strong>. Pausa clínica não conta como falha.</p>
+        </div>
+        <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+          <input type="date" id="trackerDate" style="width:auto;" aria-label="Data do registro" />
+          <button class="btn btn-primary" id="btnTrackerDossier">Reunir Tudo (.md)</button>
+          <button class="btn" id="btnExportJson">Exportar JSON</button>
+          <label class="btn btn-ghost" style="cursor:pointer;">
+            Importar JSON
+            <input type="file" id="inputImportJson" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div id="neverMissBanner"></div>
+      <div class="kpi-strip" id="trackerKpis" style="margin-bottom:1.1rem;"></div>
+
+      <div class="grid-2" style="grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start;">
+        <div class="card">
+          <h3>Registro do Dia (<span id="trackerDateLabel"></span>)</h3>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 0.85rem;">Marque o estado real de cada item. O Protocolo Mínimo já mantém a continuidade comportamental.</p>
+          <div id="habitsList"></div>
+
+          <label class="field-label" for="dailyNote">Observação curta (gatilho, travamento ou ajuste):</label>
+          <textarea id="dailyNote" placeholder="Ex.: travei no parágrafo 2, usei timer de 3 min e marquei a dúvida sem abrir jogo."></textarea>
+          <div style="margin-top:0.65rem;">
+            <button class="btn btn-primary" id="btnSaveNote">Salvar Observação</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>Últimos 14 Dias (0 a 6 protocolos/dia)</h3>
+            <div class="chart-wrap" id="weeklyChartWrap"></div>
+          </div>
+
+          <div class="card" style="margin-top:1rem;">
+            <h3>Revisão de Domingo (15–20 min)</h3>
+            <ol class="inspector-step-list">
+              <li><strong>Medicação:</strong> quantos dias sem falha? Estoque &ge; 14 dias?</li>
+              <li><strong>Gatilhos:</strong> em qual horário a esquiva ou a fissura ocorreu?</li>
+              <li><strong>Regra 70/30 de IA:</strong> em qual tarefa você formulou hipótese antes do prompt?</li>
+              <li><strong>Dicção &amp; Exercício:</strong> comparou a gravação de 2 min com a semana anterior?</li>
+              <li><strong>Ajuste único:</strong> qual 1 barreira de ambiente remover na próxima semana?</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 6: BIBLIOTECA CIENTÍFICA (ARTIGOS & LIVROS) ==================== -->
+    <section id="tab-ciencia" class="tab-panel">
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h2>Biblioteca Científica Verificada (Artigos &amp; Livros)</h2>
+          <p>Apenas artigos revisados por pares (PubMed, PMC, BMJ, DOI) e livros de pesquisadores/clínicos. Clique em qualquer item para expandir <strong>Conceito · Evidência · O que fazer · Como fazer</strong>.</p>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Tipo de fonte">
+          <button class="seg-btn active" data-scitype="all">Todos (<span id="countAll">0</span>)</button>
+          <button class="seg-btn" data-scitype="article">Artigos (<span id="countArt">0</span>)</button>
+          <button class="seg-btn" data-scitype="book">Livros (<span id="countBook">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="sciTopicBar"></div>
+      <div id="sciList"></div>
+    </section>
+
+    <!-- ==================== ABA 7: CHÃO FISIOLÓGICO & SUS SÃO LUÍS ==================== -->
+    <section id="tab-chao" class="tab-panel">
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h2>Chão Fisiológico, SUS (São Luís–MA) &amp; Segurança</h2>
+          <p>Sem estabilidade neuroquímica e sono mínimo, qualquer intervenção cognitiva perde eficácia. Trate a medicação como infraestrutura fixa.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-rose">
+        <h3>Apoio em Crise (24 horas, gratuito)</h3>
+        <p><strong>CVV — Centro de Valorização da Vida:</strong> ligue <strong>188</strong> ou acesse <a href="https://www.cvv.org.br/" target="_blank" rel="noopener">cvv.org.br</a>.</p>
+        <p><strong>Emergência / risco imediato:</strong> se houver intenção de agir, plano ou dificuldade de ficar seguro agora, ligue <strong>SAMU 192</strong> ou procure uma <strong>UPA / pronto-socorro</strong> acompanhado.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Acesso aos 3 Medicamentos pelo SUS — São Luís (MA)</h3>
+          <ol class="inspector-step-list" style="font-size:0.89rem;">
+            <li><strong>Pergunta ao psiquiatra:</strong> leve nome e dose dos 3 remédios e pergunte quais constam na <strong>RENAME/REMUME</strong> ou têm equivalente eficaz disponível no SUS. Não interrompa por conta própria.</li>
+            <li><strong>UBS / Farmácia Municipal (Componente Básico):</strong> cobre vários antidepressivos, estabilizadores e ansiolíticos da REMUME. Leve Cartão SUS, RG, comprovante de residência e receita (controlados: 2 vias, validade usual 30 dias).</li>
+            <li><strong>FEME-MA (Componente Especializado):</strong> fornece medicamentos do CEAF (ex.: certos antipsicóticos atípicos/estabilizadores) dentro dos PCDTs. O médico preenche o <strong>LME</strong> com CID compatível (renovar a cada ~3 meses). Confirme endereço e documentos no portal da SES-MA.</li>
+            <li><strong>CAPS (porta aberta):</strong> acolhimento sem encaminhamento, psiquiatra, psicologia e acesso à medicação pelo SUS. Consulte na UBS o CAPS de referência.</li>
+            <li><strong>Farmácia Popular:</strong> cobre majoritariamente hipertensão, diabetes e asma — <strong>psicofármacos em geral não entram</strong>. Não dependa dela como plano principal.</li>
+            <li><strong>Compra (se necessário):</strong> peça prescrição pelo <strong>princípio ativo (genérico)</strong>, compare preços e verifique programa de desconto de laboratório por CPF.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Plano de Segurança (Stanley-Brown) &amp; Reserva de 14 Dias</h3>
+          <div class="callout callout-amber" style="margin:0.6rem 0;">
+            <p style="margin:0;font-size:0.84rem;"><strong>Regra logística:</strong> manter reserva de 14 dias, alarme fixo diário e renovar receita quando faltarem 10 dias.</p>
+          </div>
+          <label class="field-label" for="sbSignals">1. Sinais iniciais de descompensação:</label>
+          <textarea id="sbSignals" placeholder="Ex.: insônia por 2 noites, travamento seguido de isolamento, falta de medicação..."></textarea>
+
+          <label class="field-label" for="sbCoping">2. Ações concretas de desaceleração (sem telas):</label>
+          <textarea id="sbCoping" placeholder="Ex.: água fria no rosto, sair do quarto, caminhar 5 min, respiração 4-6..."></textarea>
+
+          <label class="field-label" for="sbContacts">3. Contatos de confiança + clínica/CAPS:</label>
+          <input type="text" id="sbContacts" placeholder="Nome e telefone de 1–2 pessoas + contato do psiquiatra/CAPS" />
+
+          <div style="margin-top:0.8rem;">
+            <button class="btn btn-primary" id="btnSaveSafety">Salvar Plano de Segurança</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>PDI Baseado em Evidências (90 Dias) · Dados salvos localmente (<code>localStorage</code>) com sincronização opcional em Gist privado.</div>
+    <div>Apoio 24h: <strong>CVV 188</strong> · Emergência: <strong>SAMU 192</strong></div>
+  </footer>
+
+  
+  <!-- Navegação inferior fixa para celular -->
+  <nav class="mobile-bottom-nav no-print" aria-label="Navegação rápida no celular">
+    <button class="mob-nav-btn active" data-mobtab="mapa">
+      <span class="mob-ico" aria-hidden="true">◉</span>
+      <span>Mapa</span>
+    </button>
+    <button class="mob-nav-btn" data-mobtab="exercicios">
+      <span class="mob-ico" aria-hidden="true">✎</span>
+      <span>Exercícios</span>
+    </button>
+    <button class="mob-nav-btn" data-mobtab="testes">
+      <span class="mob-ico" aria-hidden="true">☑</span>
+      <span>Testes</span>
+    </button>
+    <button class="mob-nav-btn" data-mobtab="rastreador">
+      <span class="mob-ico" aria-hidden="true">▦</span>
+      <span>Diário</span>
+    </button>
+    <button class="mob-nav-btn" id="btnMobileMore" aria-expanded="false" aria-controls="mobileDrawer">
+      <span class="mob-ico" aria-hidden="true">☰</span>
+      <span>Mais</span>
+    </button>
+  </nav>
+
+  <div class="mobile-drawer-backdrop no-print" id="mobileDrawerBackdrop"></div>
+  <div class="mobile-drawer no-print" id="mobileDrawer" role="dialog" aria-label="Mais seções">
+    <div class="mobile-drawer-head">
+      <strong>Mais seções</strong>
+      <button class="icon-btn" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
+    </div>
+    <div class="mobile-drawer-grid">
+      <button class="btn" data-drawertab="visao">Visão 1–5 Anos</button>
+      <button class="btn" data-drawertab="protocolos">Protocolos &amp; Se→Então</button>
+      <button class="btn" data-drawertab="ciencia">Ciência &amp; Livros</button>
+      <button class="btn" data-drawertab="chao">Chão &amp; SUS (CVV 188)</button>
+      <button class="btn" id="btnDrawerCloud" style="grid-column: 1 / -1; justify-content: center;">☁️ <span id="cloudDrawerLabel">Nuvem: Offline</span></button>
+      <button class="btn btn-primary" id="btnDrawerDossier" style="grid-column: 1 / -1; justify-content: center;">Reunir Tudo (Baixar Dossiê .md)</button>
+    </div>
+  </div>
+
+  <!-- Modal de Sincronização em Nuvem (PC + Celular) -->
+  <div class="cloud-modal-backdrop no-print" id="cloudModalBackdrop"></div>
+  <div class="cloud-modal no-print" id="cloudModal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+    <div class="cloud-modal-head">
+      <div>
+        <strong id="cloudModalTitle">Nuvem · PC + Celular</strong>
+        <div class="cloud-modal-sub">Banco único privado via GitHub Gist (só você acessa)</div>
+      </div>
+      <button class="icon-btn" id="btnCloseCloudModal" aria-label="Fechar janela de nuvem">✕</button>
+    </div>
+    <div id="cloudStatusText" class="cloud-status-box cloud-status-offline">Offline — conecte seu token GitHub (escopo gist) para sincronizar PC e celular.</div>
+    <div class="cloud-steps">
+      <strong>Como conectar em 15 segundos:</strong>
+      <ol>
+        <li>Clique no botão abaixo para gerar um token com permissão mínima (<code>gist</code>).</li>
+        <li>Role até o final, clique em <em>Generate token</em>, copie e cole aqui.</li>
+        <li>Repita no celular com o mesmo token — os dois passam a usar o mesmo banco privado.</li>
+      </ol>
+      <a class="btn btn-primary" href="https://github.com/settings/tokens/new?scopes=gist&description=PDI-Victor-Sync" target="_blank" rel="noopener noreferrer" style="width:100%;justify-content:center;text-decoration:none;margin-top:0.4rem;">Gerar Token GitHub (escopo gist) ↗</a>
+    </div>
+    <label class="field-label" for="cloudTokenInput">Token GitHub (salvo só neste navegador):</label>
+    <div class="cloud-input-row">
+      <input type="password" id="cloudTokenInput" autocomplete="off" placeholder="ghp_..." />
+      <button type="button" class="btn" id="btnToggleTokenVis">Mostrar</button>
+    </div>
+    <label class="field-label" for="cloudGistIdInput">ID do Gist privado (banco único):</label>
+    <input type="text" id="cloudGistIdInput" autocomplete="off" value="b95ec854b2500df76d6a3ab2a2a5087a" />
+    <div class="cloud-modal-actions">
+      <button type="button" class="btn btn-primary" id="btnCloudSave">Salvar e Conectar</button>
+      <button type="button" class="btn" id="btnCloudPull">Baixar da Nuvem</button>
+      <button type="button" class="btn" id="btnCloudPush">Forçar Envio</button>
+      <button type="button" class="btn" id="btnCloudDisconnect">Desconectar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="diagrams.js"></script>
+  <script src="exercises.js"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

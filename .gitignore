@@ -1,0 +1,11 @@
+# Arquivos privados locais (pesquisa, prompts e utilitarios de validacao)
+briefing.txt
+prompt-claude.txt
+prompt-codex.txt
+research-claude.md
+research-codex.md
+run-research.mjs
+validate.mjs
+pdi-victor-db.json
+.DS_Store
+Thumbs.db

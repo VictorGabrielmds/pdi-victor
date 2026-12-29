@@ -1,0 +1,1121 @@
+/* ==========================================================================
+   data.js — Dados científicos verificados, testes psicométricos e protocolos
+   Zero linguagem de coach. Referências revisadas por pares e livros clínicos.
+   ========================================================================== */
+
+window.PDI_DATA = (function () {
+  "use strict";
+
+  const SCI_TOPICS = [
+    { id: "all", label: "Todos os temas" },
+    { id: "humor", label: "Humor & Ativação" },
+    { id: "tdah", label: "TDAH & Funções Executivas" },
+    { id: "estudo", label: "Estudo & Memória" },
+    { id: "ia", label: "IA & Cognição" },
+    { id: "impulso", label: "Compulsão & Impulso" },
+    { id: "social", label: "Ansiedade Social & Dicção" },
+    { id: "base", label: "Sono, Exercício & Hábitos" }
+  ];
+
+  const ARTICLES = [
+    {
+      id: "dimidjian-2006",
+      type: "article",
+      topic: "humor",
+      title: "Randomized trial of behavioral activation, cognitive therapy, and antidepressant medication in the acute treatment of adults with major depression",
+      authors: "Dimidjian, S., Hollon, S. D., Dobson, K. S., et al.",
+      year: 2006,
+      venue: "Journal of Consulting and Clinical Psychology, 74(4), 658–670",
+      url: "https://doi.org/10.1037/0022-006X.74.4.658",
+      conceito: "Ativação Comportamental (BA): a ação antecede o estado de ânimo; esperar motivação para agir mantém o ciclo depressivo.",
+      evidencia: "Ensaio clínico randomizado (n=241): em depressão moderada a grave, a Ativação Comportamental teve eficácia equivalente à paroxetina e superior à terapia cognitiva tradicional.",
+      oQueFazer: "Agendar micro-ações mensuráveis por horário (Protocolo Mínimo), independentemente do humor do dia.",
+      comoFazer: [
+        "Defina uma versão mínima de 5–10 min para dias de baixa energia.",
+        "Execute a tarefa no horário marcado antes de avaliar se há disposição.",
+        "Registre o humor antes e depois para testar a hipótese com dados."
+      ]
+    },
+    {
+      id: "jacobson-2001",
+      type: "article",
+      topic: "humor",
+      title: "Behavioral activation treatment for depression: Returning to contextual roots",
+      authors: "Jacobson, N. S., Martell, C. R., & Dimidjian, S.",
+      year: 2001,
+      venue: "Clinical Psychology: Science and Practice, 8(3), 255–270",
+      url: "https://onlinelibrary.wiley.com/doi/abs/10.1093/clipsy.8.3.255",
+      conceito: "Análise funcional da esquiva: isolamento, ruminação e jogos funcionam como reforço negativo (alívio imediato que piora a depressão a médio prazo).",
+      evidencia: "Estudo de desmantelamento clínico demonstrou que alterar contingências ambientais e reduzir esquiva explica a maior parte da melhora na TCC para depressão.",
+      oQueFazer: "Mapear o padrão Gatilho → Resposta de Esquiva → Alívio Curto → Custo Longo (TRAP → TRAC).",
+      comoFazer: [
+        "Identifique o horário exato em que a esquiva começa (ex.: após travar num texto).",
+        "Troque a resposta de fuga por uma ação alternativa concreta de 2 minutos.",
+        "Meça frequência semanal de fuga, não perfeição."
+      ]
+    },
+    {
+      id: "kessler-2005",
+      type: "article",
+      topic: "tdah",
+      title: "The World Health Organization Adult ADHD Self-Report Scale (ASRS): a short screening scale for use in the general population",
+      authors: "Kessler, R. C., Adler, L., Ames, M., et al.",
+      year: 2005,
+      venue: "Psychological Medicine, 35(2), 245–256",
+      url: "https://pubmed.ncbi.nlm.nih.gov/15841682/",
+      conceito: "Triagem padronizada de TDAH adulto pela OMS (ASRS-v1.1 Parte A, 6 itens) com pontos de corte específicos por item.",
+      evidencia: "Validação populacional com alta sensibilidade e especificidade para identificar adultos que precisam de avaliação psiquiátrica formal de TDAH.",
+      oQueFazer: "Preencher a Parte A com honestidade e levar o escore item a item ao psiquiatra para investigação diferencial.",
+      comoFazer: [
+        "Responda pensando nos últimos 6 meses, sem minimizar nem exagerar.",
+        "Considere corte oficial: itens 1–3 ≥ 2 ('Às vezes') e itens 4–6 ≥ 3 ('Frequentemente').",
+        "Use o resultado como triagem para consulta médica, nunca como autodiagnóstico."
+      ]
+    },
+    {
+      id: "safren-2010",
+      type: "article",
+      topic: "tdah",
+      title: "Cognitive behavioral therapy vs relaxation with educational support for medication-treated adults with ADHD and persistent symptoms",
+      authors: "Safren, S. A., Sprich, S., Mimiaga, M. J., et al.",
+      year: 2010,
+      venue: "JAMA, 304(8), 875–880",
+      url: "https://pubmed.ncbi.nlm.nih.gov/20736471/",
+      conceito: "Treino de habilidades externas (calendário único, lista priorizada, divisão de tarefas e controle de distração) para compensar déficits executivos.",
+      evidencia: "Ensaio clínico randomizado no JAMA (n=86): TCC estruturada para TDAH reduziu significativamente sintomas residuais em adultos já medicados, com manutenção em 12 meses.",
+      oQueFazer: "Externalizar a memória de trabalho: tirar tarefas da cabeça para um único sistema visível com blocos curtos.",
+      comoFazer: [
+        "Use um único lugar para tarefas do dia (máximo 3 itens prioritários).",
+        "Quebre qualquer tarefa travada em subetapas de no máximo 15 minutos.",
+        "Bloqueie estímulos concorrentes (celular fora do alcance) durante o bloco."
+      ]
+    },
+    {
+      id: "roediger-2006",
+      type: "article",
+      topic: "estudo",
+      title: "Test-enhanced learning: Taking memory tests improves long-term retention",
+      authors: "Roediger, H. L., & Karpicke, J. D.",
+      year: 2006,
+      venue: "Psychological Science, 17(3), 249–255",
+      url: "https://pubmed.ncbi.nlm.nih.gov/16507066/",
+      conceito: "Efeito de Testagem (Testing Effect): tentar lembrar ativamente sem olhar o texto consolida muito mais memória do que reler passivamente.",
+      evidencia: "Experimentos controlados mostraram que grupos que praticaram recuperação ativa retiveram cerca de 50% mais conteúdo após 1 semana do que grupos que apenas releram.",
+      oQueFazer: "Substituir releitura passiva por fechamento do livro e evocação escrita ou falada em 1–3 frases.",
+      comoFazer: [
+        "Leia apenas 1 parágrafo ou seção curta (máximo 3–5 minutos).",
+        "Feche o texto e explique com suas palavras o que entendeu.",
+        "Volte ao texto somente para checar lacunas e corrigir erros."
+      ]
+    },
+    {
+      id: "dunlosky-2013",
+      type: "article",
+      topic: "estudo",
+      title: "Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology",
+      authors: "Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T.",
+      year: 2013,
+      venue: "Psychological Science in the Public Interest, 14(1), 4–58",
+      url: "https://www.psychologicalscience.org/publications/journals/pspi/learning-techniques.html",
+      conceito: "Ranking de 10 técnicas de estudo por eficácia empírica: Prática de Recuperação e Prática Espaçada lideram; grifar e reler têm baixa utilidade.",
+      evidencia: "Revisão abrangente de centenas de estudos cognitivos classificou prática distribuída e testes práticos como 'alta utilidade' em diversas idades e matérias.",
+      oQueFazer: "Estudar 15–25 min por dia de forma espaçada com auto-perguntas, em vez de maratonas raras de releitura.",
+      comoFazer: [
+        "Elimine grifar passivamente como técnica principal.",
+        "Transforme cada seção lida em 2 perguntas curtas de revisão.",
+        "Revise as perguntas após 1 dia, 3 dias e 7 dias."
+      ]
+    },
+    {
+      id: "sweller-1988",
+      type: "article",
+      topic: "estudo",
+      title: "Cognitive load during problem solving: Effects on learning",
+      authors: "Sweller, J.",
+      year: 1988,
+      venue: "Cognitive Science, 12(2), 257–285",
+      url: "https://doi.org/10.1207/s15516709cog1202_4",
+      conceito: "Teoria da Carga Cognitiva: a memória de trabalho tem capacidade limitada; excesso de carga intrínseca + distração + autocrítica gera travamento real, não 'preguiça'.",
+      evidencia: "Modelo experimental fundamental da psicologia cognitiva que explica por que problemas densos sem exemplos resolvidos saturam a memória de trabalho e bloqueiam a aprendizagem.",
+      oQueFazer: "Reduzir a unidade de estudo ao menor bloco processável e usar exemplos resolvidos antes de tentar sozinho.",
+      comoFazer: [
+        "Se travar num parágrafo por 3 minutos, marque '?' e anote a dúvida em 1 linha.",
+        "Descarregue variáveis no papel em vez de segurar tudo na cabeça.",
+        "Volte ao trecho difícil depois de ver um exemplo concreto."
+      ]
+    },
+    {
+      id: "bastani-2025",
+      type: "article",
+      topic: "ia",
+      title: "Generative AI without guardrails can harm learning: Evidence from high school mathematics",
+      authors: "Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakci, O., & Mariman, R.",
+      year: 2025,
+      venue: "Proceedings of the National Academy of Sciences (PNAS)",
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/",
+      conceito: "Efeito muleta da IA: pedir respostas prontas melhora o desempenho imediato, mas reduz a retenção quando a ferramenta é retirada.",
+      evidencia: "Experimento de campo randomizado (n≈1.000): estudantes com acesso irrestrito a IA acertaram mais no treino, porém pontuaram 17% pior na prova sem IA do que o grupo controle.",
+      oQueFazer: "Usar a Regra 70/30: produzir seu próprio rascunho/hipótese antes de pedir revisão ou pistas graduais à IA.",
+      comoFazer: [
+        "Escreva sua tentativa inicial (mesmo imperfeita) por 10 minutos sem IA.",
+        "Peça à IA críticas, contraexemplos ou explicação socrática — não a solução pronta.",
+        "Reescreva ou implemente a correção com suas próprias mãos."
+      ]
+    },
+    {
+      id: "lee-2025",
+      type: "article",
+      topic: "ia",
+      title: "The impact of generative AI on critical thinking: Self-reported reductions in cognitive effort and confidence effects",
+      authors: "Lee, H.-P., Sarkar, A., Tankelevitch, L., et al. (Microsoft Research & CMU)",
+      year: 2025,
+      venue: "CHI 2025 (ACM Conference on Human Factors in Computing Systems)",
+      url: "https://www.microsoft.com/en-us/research/blog/the-future-of-ai-in-knowledge-work-tools-for-thought-at-chi-2025/",
+      conceito: "Atrofia do pensamento crítico sob alta confiança na IA: quanto maior a delegação automática, menor o engajamento em verificação e julgamento próprio.",
+      evidencia: "Estudo com 319 profissionais do conhecimento (936 tarefas reais): alta confiança na IA associou-se a menor esforço de pensamento crítico; maior autoconfiança no domínio preservou verificação ativa.",
+      oQueFazer: "Inverter o papel: você define o critério de qualidade e audita a saída da IA, nunca o contrário.",
+      comoFazer: [
+        "Antes do prompt, anote 2 critérios que a resposta precisa atender.",
+        "Exija fontes ou justificativa passo a passo e teste 1 ponto por conta própria.",
+        "Feche a aba da IA ao final e resuma o aprendizado em 3 linhas."
+      ]
+    },
+    {
+      id: "risko-2016",
+      type: "article",
+      topic: "ia",
+      title: "Cognitive offloading",
+      authors: "Risko, E. F., & Gilbert, S. J.",
+      year: 2016,
+      venue: "Trends in Cognitive Sciences, 20(9), 676–688",
+      url: "https://pubmed.ncbi.nlm.nih.gov/27542527/",
+      conceito: "Cognitive Offloading: delegar memória ou raciocínio para dispositivos externos reduz carga momentânea, mas altera a formação de traços de memória interna.",
+      evidencia: "Revisão teórica e empírica mostra que delegação útil libera capacidade para tarefas complexas, enquanto delegação indiscriminada prejudica evocação e senso de competência.",
+      oQueFazer: "Delegar logística (agenda, alarmes, checklists) e preservar o esforço nas habilidades que você quer construir (leitura, código, escrita).",
+      comoFazer: [
+        "Externalize prazos, remédios e compromissos sem culpa.",
+        "Mantenha esforço ativo nas tarefas-alvo de carreira e estudo.",
+        "Registre 1 tarefa semanal resolvida 100% sem assistência de IA."
+      ]
+    },
+    {
+      id: "kraus-2018",
+      type: "article",
+      topic: "impulso",
+      title: "Compulsive sexual behaviour disorder in the ICD-11",
+      authors: "Kraus, S. W., Krueger, R. B., Briken, P., et al.",
+      year: 2018,
+      venue: "World Psychiatry, 17(1), 109–110",
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5775124/",
+      conceito: "Transtorno do Comportamento Sexual Compulsivo (CID-11): classificado como transtorno de controle de impulsos, definido por perda de controle persistente (≥ 6 meses) e prejuízo funcional, não por culpa moral.",
+      evidencia: "Consenso do grupo de trabalho da OMS para a CID-11 diferenciando compulsão real de conflito moral ou busca por regulação emocional.",
+      oQueFazer: "Tratar o padrão como regulação de impulso e gatilhos ambientais — sem vergonha paralisante e sem rótulo moral.",
+      comoFazer: [
+        "Separe fissura fisiológica/tédio de necessidade de aprovação externa.",
+        "Remova gatilhos de acesso fácil no horário crítico (celular fora da cama).",
+        "Aplique Urge Surfing (observar a onda por 3–10 min sem agir)."
+      ]
+    },
+    {
+      id: "bothe-2022",
+      type: "article",
+      topic: "impulso",
+      title: "The Compulsive Sexual Behavior Disorder Scale (CSBD-19): An international validation study",
+      authors: "Bőthe, B., Potenza, M. N., Griffiths, M. D., et al.",
+      year: 2022,
+      venue: "Journal of Behavioral Addictions / PMC",
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8939427/",
+      conceito: "Cinco dimensões clínicas da compulsão sexual: controle, saliência, recaída, insatisfação e consequências negativas.",
+      evidencia: "Validação psicométrica transcultural robusta da escala CSBD-19 baseada diretamente nos critérios da CID-11.",
+      oQueFazer: "Monitorar em qual dimensão está o maior prejuízo (ex.: usar sexo/pornografia como anestesia emocional após frustração).",
+      comoFazer: [
+        "Registre o antecedente emocional de cada episódio (tédio, solidão, culpa, estresse).",
+        "Crie 2 rotas alternativas de descarga rápida (banho frio, caminhada de 5 min, sair do quarto).",
+        "Reavalie o escore no Dia 1 e no Dia 90 para medir redução objetiva."
+      ]
+    },
+    {
+      id: "hayes-2006",
+      type: "article",
+      topic: "humor",
+      title: "Acceptance and Commitment Therapy: Model, processes and outcomes",
+      authors: "Hayes, S. C., Luoma, J. B., Bond, F. W., Masuda, A., & Lillis, J.",
+      year: 2006,
+      venue: "Behaviour Research and Therapy, 44(1), 1–25",
+      url: "https://pubmed.ncbi.nlm.nih.gov/16300724/",
+      conceito: "Flexibilidade Psicológica (ACT): desfusão cognitiva (ver um pensamento como evento mental, não como fato) + ação comprometida com valores mesmo com desconforto.",
+      evidencia: "Meta-análise de processos e resultados clínicos mostrou tamanhos de efeito consistentes da ACT em depressão, ansiedade, impulsividade e dor psicológica.",
+      oQueFazer: "Trocar 'sou um peso vivo' por 'estou tendo o pensamento de que sou um peso vivo' e executar a próxima ação pequena.",
+      comoFazer: [
+        "Nomeie o pensamento autocrítico em terceira pessoa ('minha mente está gerando o rótulo X').",
+        "Não tente discutir ou provar o contrário no pico emocional.",
+        "Direcione atenção para a menor ação concreta do Protocolo Mínimo."
+      ]
+    },
+    {
+      id: "mayo-wilson-2014",
+      type: "article",
+      topic: "social",
+      title: "Psychological and pharmacological interventions for social anxiety disorder in adults: a systematic review and network meta-analysis",
+      authors: "Mayo-Wilson, E., Dias, S., Mavranezouli, I., et al.",
+      year: 2014,
+      venue: "The Lancet Psychiatry, 1(5), 368–376",
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4287862/",
+      conceito: "Exposição graduada e redução de comportamentos de segurança na TCC individual são a intervenção psicológica de primeira linha para ansiedade social.",
+      evidencia: "Meta-análise em rede (101 ensaios clínicos, n=13.164): TCC individual apresentou o maior tamanho de efeito sustentado para ansiedade social em adultos.",
+      oQueFazer: "Subir uma escada de exposição em 5 degraus calibrados (do mais leve ao mais desafiador), mantendo contato até a ansiedade cair pela metade.",
+      comoFazer: [
+        "Comece pelo Degrau 1 (leitura em voz alta e gravação de 2 min sozinho).",
+        "Repita o mesmo degrau 3–5 vezes até o desconforto diminuir antes de subir.",
+        "Retire gradualmente muletas (evitar olhar, falar rápido demais para acabar logo)."
+      ]
+    },
+    {
+      id: "noetel-2024",
+      type: "article",
+      topic: "base",
+      title: "Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials",
+      authors: "Noetel, M., Sanders, T., Gallardo-Gómez, D., et al.",
+      year: 2024,
+      venue: "BMJ, 384, e075847",
+      url: "https://doi.org/10.1136/bmj-2023-075847",
+      conceito: "Exercício estruturado (caminhada, corrida, treino de força) atua como intervenção antidepressiva direta com efeito dose-dependente.",
+      evidencia: "Revisão sistemática e meta-análise no BMJ (218 ensaios clínicos, n=14.170): caminhada/corrida e musculação produziram reduções moderadas a grandes em sintomas depressivos.",
+      oQueFazer: "Manter um treino mínimo viável (caminhada de 15 min ou 2 séries básicas em casa) em dias difíceis e progressão gradual de força nos dias estáveis.",
+      comoFazer: [
+        "Separe a roupa de treino na noite anterior para zerar atrito.",
+        "Em dias de baixa energia, cumpra apenas 10–15 min de caminhada.",
+        "Nos dias estáveis, faça 3x/semana de treino de força simples (empurrar, puxar, agachar)."
+      ]
+    },
+    {
+      id: "watson-2015",
+      type: "article",
+      topic: "base",
+      title: "Recommended amount of sleep for a healthy adult: A joint consensus statement of the American Academy of Sleep Medicine and Sleep Research Society",
+      authors: "Watson, N. F., Badr, M. S., Belenky, G., et al.",
+      year: 2015,
+      venue: "Journal of Clinical Sleep Medicine, 11(6), 591–592",
+      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/",
+      conceito: "Privação de sono (< 7h) compromete diretamente córtex pré-frontal, memória de trabalho, controle inibitório e regulação de humor.",
+      evidencia: "Consenso clínico da AASM/SRS baseado em extensa literatura epidemiológica e experimental: adultos necessitam regularmente de 7 ou mais horas por noite.",
+      oQueFazer: "Ancorar horário fixo de acordar e criar um limite de desligamento de telas 45 min antes de dormir.",
+      comoFazer: [
+        "Defina um horário fixo para acordar (variação máxima de 1h no fim de semana).",
+        "Carregue o celular fora do alcance da cama.",
+        "Use luz natural nos primeiros 15 min após acordar."
+      ]
+    },
+    {
+      id: "lally-2010",
+      type: "article",
+      topic: "base",
+      title: "How are habits formed: Modelling habit formation in the real world",
+      authors: "Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., & Wardle, J.",
+      year: 2010,
+      venue: "European Journal of Social Psychology, 40(6), 998–1009",
+      url: "https://doi.org/10.1002/ejsp.674",
+      conceito: "Formação de hábitos segue uma curva assintótica com mediana de 66 dias (variação de 18 a 254 dias); falhar 1 dia isolado não zera a automaticidade.",
+      evidencia: "Estudo longitudinal diário (n=96) desmentiu o mito dos '21 dias' e mostrou que deslizes pontuais não destroem o aprendizado desde que a retomada seja imediata.",
+      oQueFazer: "Abandonar o perfeccionismo tudo-ou-nada e aplicar a regra operacional de não falhar dois dias seguidos.",
+      comoFazer: [
+        "Vincule cada novo hábito a uma pista fixa existente (ex.: após café da manhã).",
+        "Se perder um dia, retome no dia seguinte pelo Protocolo Mínimo.",
+        "Avalie consistência em janelas de 90 dias, não em dias isolados."
+      ]
+    },
+    {
+      id: "gollwitzer-2006",
+      type: "article",
+      topic: "tdah",
+      title: "Implementation intentions and goal achievement: A meta-analysis of effects and processes",
+      authors: "Gollwitzer, P. M., & Sheeran, P.",
+      year: 2006,
+      venue: "Advances in Experimental Social Psychology, 38, 69–119",
+      url: "https://www.sciencedirect.com/science/chapter/bookseries/pii/S0065260106380021",
+      conceito: "Intenções de Implementação ('Se X acontecer, então farei Y'): transferem o controle da ação de 'força de vontade' para uma pista situacional específica.",
+      evidencia: "Meta-análise de 94 estudos independentes (n > 8.000): tamanho de efeito médio a grande (d = 0,65) no cumprimento de metas, inclusive em populações com déficit executivo.",
+      oQueFazer: "Escrever 3 a 5 planos 'Se → Então' para os momentos exatos de travamento, fissura ou fuga.",
+      comoFazer: [
+        "Especifique um gatilho observável (hora, local ou evento exato).",
+        "Escolha uma ação de resposta que dure menos de 2 minutos para iniciar.",
+        "Revise seus planos salvos no domingo e ajuste os que não dispararam."
+      ]
+    }
+  ];
+
+  const BOOKS = [
+    {
+      id: "book-barkley",
+      type: "book",
+      topic: "tdah",
+      title: "Taking Charge of Adult ADHD (2ª ed.)",
+      authors: "Russell A. Barkley, PhD",
+      year: 2022,
+      venue: "Guilford Press (Psicologia Clínica / Neuropsicologia)",
+      url: "https://www.guilford.com/books/Taking-Charge-of-Adult-ADHD/Russell-Barkley/9781462546855",
+      conceito: "TDAH como transtorno de autorregulação e funções executivas (não falta de inteligência): o foco é engenheirar o ambiente no ponto de desempenho.",
+      evidencia: "Síntese de mais de 40 anos de pesquisa neuropsicológica sobre TDAH, inibição comportamental e manejo de tempo.",
+      oQueFazer: "Tornar o tempo visível (timers físicos/na tela) e colocar recompensas e pistas imediatas no local da tarefa.",
+      comoFazer: [
+        "Use timers visuais de 3 min e 15 min para reduzir cegueira temporal.",
+        "Externalize regras e listas perto da mesa de trabalho.",
+        "Divida projetos grandes em entregas curtas com feedback rápido."
+      ]
+    },
+    {
+      id: "book-martell",
+      type: "book",
+      topic: "humor",
+      title: "Behavioral Activation for Depression: A Clinician's Guide",
+      authors: "Christopher R. Martell, Sona Dimidjian & Ruth Herman-Dunn",
+      year: 2010,
+      venue: "Guilford Press (Manual Clínico)",
+      url: "https://www.guilford.com/books/Behavioral-Activation-for-Depression/Martell-Dimidjian-Herman-Dunn/9781462510177",
+      conceito: "Manual original da Ativação Comportamental moderna: agir de fora para dentro seguindo um plano, não o estado interno momentâneo.",
+      evidencia: "Protocolo diretamente testado nos ensaios clínicos de Dimidjian et al. (2006) e adotado em diretrizes clínicas internacionais.",
+      oQueFazer: "Usar monitoramento de atividades e humor para identificar quais rotinas geram estabilidade real.",
+      comoFazer: [
+        "Acompanhe 6 comportamentos-chave no rastreador diário.",
+        "Observe quais atividades reduzem ruminação após 15 minutos.",
+        "Priorize continuidade sobre intensidade."
+      ]
+    },
+    {
+      id: "book-hayes",
+      type: "book",
+      topic: "humor",
+      title: "Acceptance and Commitment Therapy: The Process and Practice of Mindful Change (2ª ed.)",
+      authors: "Steven C. Hayes, Kirk D. Strosahl & Kelly G. Wilson",
+      year: 2012,
+      venue: "Guilford Press (Ciência Comportamental Contextual)",
+      url: "https://www.guilford.com/books/Acceptance-and-Commitment-Therapy/Hayes-Strosahl-Wilson/9781462528943",
+      conceito: "Hexaflex da ACT: aceitação de desconforto inevitável, desfusão cognitiva, contato com o presente e ações guiadas por valores.",
+      evidencia: "Base teórica e clínica respaldada por mais de 1.000 ensaios clínicos randomizados em saúde mental.",
+      oQueFazer: "Parar de lutar para 'eliminar' tristeza ou culpa antes de agir; carregar o desconforto enquanto executa o passo útil.",
+      comoFazer: [
+        "Diferencie dor limpa (término, frustração) de sofrimento sujo (autodepreciação constante).",
+        "Defina 2 valores práticos (ex.: responsabilidade, autonomia) e 1 ação diária ligada a eles.",
+        "Pratique desfusão quando surgirem rótulos globais sobre si mesmo."
+      ]
+    },
+    {
+      id: "book-make-it-stick",
+      type: "book",
+      topic: "estudo",
+      title: "Make It Stick: The Science of Successful Learning",
+      authors: "Peter C. Brown, Henry L. Roediger III & Mark A. McDaniel",
+      year: 2014,
+      venue: "Harvard University Press (Psicologia Cognitiva)",
+      url: "https://www.hup.harvard.edu/books/9780674729018",
+      conceito: "Dificuldade desejável: aprender de verdade parece mais difícil na hora do que reler, porque exige recuperação ativa, espaçamento e intercalação.",
+      evidencia: "Escrito pelos próprios psicólogos cognitivos autores dos estudos clássicos sobre Testing Effect.",
+      oQueFazer: "Trocar sensação de fluência (ler e achar que entendeu) por testes curtos de explicação sem consulta.",
+      comoFazer: [
+        "Ao fim de cada bloco de 15 min, escreva 3 tópicos de cabeça.",
+        "Intercale revisão de conceitos antigos com material novo.",
+        "Trate o erro na tentativa inicial como sinal de aprendizado, não de incapacidade."
+      ]
+    },
+    {
+      id: "book-beck",
+      type: "book",
+      topic: "humor",
+      title: "Cognitive Behavior Therapy: Basics and Beyond (3ª ed.)",
+      authors: "Judith S. Beck, PhD",
+      year: 2021,
+      venue: "Guilford Press (Manual de Referência em TCC)",
+      url: "https://www.guilford.com/books/Cognitive-Behavior-Therapy/Judith-Beck/9781462544196",
+      conceito: "Modelo cognitivo: situações ativam pensamentos automáticos distorcidos (ex.: tudo-ou-nada, rotulação global) que amplificam emoções e esquiva.",
+      evidencia: "Manual padrão internacional de formação em Terapia Cognitivo-Comportamental baseada em evidências.",
+      oQueFazer: "Testar pensamentos absolutos ('sou medíocre em tudo') como hipóteses verificáveis, não sentenças definitivas.",
+      comoFazer: [
+        "Escreva o pensamento automático exato no momento da crise.",
+        "Liste 2 evidências contrárias concretas (ex.: concluiu o ENCCEJA, atua em TI).",
+        "Formule uma avaliação realista e neutra (sem positividade artificial)."
+      ]
+    },
+    {
+      id: "book-safren",
+      type: "book",
+      topic: "tdah",
+      title: "Mastering Your Adult ADHD: A Cognitive-Behavioral Treatment Program (2ª ed.)",
+      authors: "Steven A. Safren, Susan E. Sprich, Carol A. Perlman & Michael W. Otto",
+      year: 2017,
+      venue: "Oxford University Press (Treatments That Work)",
+      url: "https://academic.oup.com/book/1231",
+      conceito: "Programa passo a passo de TCC para TDAH adulto: organização, redução de distratibilidade, pensamento adaptativo e manejo de procrastinação.",
+      evidencia: "Protocolo validado no ensaio clínico randomizado publicado no JAMA (Safren et al., 2010).",
+      oQueFazer: "Aplicar o bloco de 'adiamento de distração': anotar o impulso num papel e voltar à tarefa até o timer tocar.",
+      comoFazer: [
+        "Mantenha um bloco de papel ao lado para despejar pensamentos intrusivos.",
+        "Use a técnica de dividir tarefas em passos de 5 a 15 minutos.",
+        "Faça a revisão semanal todo domingo para calibrar a semana seguinte."
+      ]
+    },
+    {
+      id: "book-marlatt",
+      type: "book",
+      topic: "impulso",
+      title: "Relapse Prevention: Maintenance Strategies in the Treatment of Addictive Behaviors (2ª ed.)",
+      authors: "G. Alan Marlatt & Dennis M. Donovan",
+      year: 2005,
+      venue: "Guilford Press (Psicologia Clínica / Dependências)",
+      url: "https://www.guilford.com/books/Relapse-Prevention/Marlatt-Donovan/9781593856298",
+      conceito: "Urge Surfing e Efeito da Violação da Abstinência (AVE): um deslize só vira recaída crônica quando seguido de culpa extrema e pensamento 'já perdi tudo'.",
+      evidencia: "Modelo de prevenção de recaídas mais estudado na psicologia clínica de comportamentos aditivos e impulsivos.",
+      oQueFazer: "Tratar qualquer fissura como uma onda temporária (pico e queda em minutos) e qualquer deslize como dado de ajuste ambiental.",
+      comoFazer: [
+        "Use o timer de Urge Surfing (3–10 min) para observar a curva da fissura sem agir.",
+        "Se ocorrer um deslize, analise o gatilho em 2 linhas em vez de se punir.",
+        "Retome o protocolo na refeição ou manhã seguinte sem esperar 'segunda-feira'."
+      ]
+    },
+    {
+      id: "book-baddeley",
+      type: "book",
+      topic: "estudo",
+      title: "Working Memory, Thought, and Action",
+      authors: "Alan Baddeley, PhD",
+      year: 2007,
+      venue: "Oxford University Press (Psicologia Cognitiva)",
+      url: "https://academic.oup.com/book/12299",
+      conceito: "Modelo multicomponente da memória de trabalho (executivo central, alça fonológica e esboço visuoespacial): explica como estresse e ruído sequestram a compreensão leitora.",
+      evidencia: "Obra central de um dos pesquisadores mais citados mundialmente em memória humana.",
+      oQueFazer: "Usar leitura em voz alta ou marcação visual para engajar a alça fonológica e reduzir o devaneio durante a leitura.",
+      comoFazer: [
+        "Leia trechos difíceis em voz baixa ou média para manter a alça fonológica ocupada.",
+        "Desenhe setas ou diagramas simples (esboço visuoespacial) para relações complexas.",
+        "Estude em blocos curtos antes que a fadiga esgote o executivo central."
+      ]
+    },
+    {
+      id: "book-hope-social",
+      type: "book",
+      topic: "social",
+      title: "Managing Social Anxiety: A Cognitive-Behavioral Therapy Approach (3ª ed.)",
+      authors: "Debra A. Hope, Richard G. Heimberg & Cynthia L. Turk",
+      year: 2019,
+      venue: "Oxford University Press (Treatments That Work)",
+      url: "https://academic.oup.com/book/28516",
+      conceito: "Protocolo de exposição social graduada e experimentos comportamentais para reduzir ansiedade de desempenho e evitação comunicativa.",
+      evidencia: "Um dos protocolos de TCC para ansiedade social mais validados em ensaios clínicos controlados.",
+      oQueFazer: "Montar uma hierarquia de situações sociais e de fala em ordem crescente de dificuldade, praticando sem ensaio obsessivo.",
+      comoFazer: [
+        "Pratique dicção em voz alta 10 min/dia para ganhar fluência motora.",
+        "Grave 2 minutos por semana explicando um conceito técnico e ouça de forma objetiva.",
+        "Faça 1 micro-interação social planejada por semana (ex.: pergunta breve ou opinião curta)."
+      ]
+    }
+  ];
+
+  const DOMAINS = [
+    {
+      id: "estabilidade",
+      title: "1. Estabilidade Psiquiátrica & Sono",
+      badge: "Infraestrutura",
+      horizons: {
+        1: {
+          inertia: [
+            "Interrupções recorrentes dos 3 medicamentos por custo geram rebote de humor e irritabilidade.",
+            "Sono irregular (< 6h) agrava fadiga, travamento mental e ideação em dias críticos."
+          ],
+          build: [
+            "Fluxo regular no SUS/FEME-MA + reserva de 14 dias elimina falhas de medicação.",
+            "Horário de acordar estável e ≥ 7h de sono reduzem oscilações bruscas."
+          ]
+        },
+        3: {
+          inertia: [
+            "Ciclos repetidos de descompensação tornam qualquer plano profissional ou afetivo instável.",
+            "Desgaste acumulado eleva risco de afastamento e isolamento prolongado."
+          ],
+          build: [
+            "Estabilidade clínica previsível permite ajuste fino psiquiátrico baseado em métricas quinzenais.",
+            "Base fisiológica sustentada dá chão para decisões de longo prazo."
+          ]
+        },
+        5: {
+          inertia: [
+            "Cronificação de episódios depressivos e dependência crescente de suporte emergencial.",
+            "Sensação cristalizada de incapacidade por tentar construir sem base neuroquímica."
+          ],
+          build: [
+            "Autogestão madura da saúde mental com prevenção precoce de recaídas (Plano Stanley-Brown).",
+            "Energia cognitiva preservada para carreira, estudos e relacionamentos estáveis."
+          ]
+        }
+      }
+    },
+    {
+      id: "cognicao",
+      title: "2. Cognição, Leitura & Uso de IA",
+      badge: "Habilidade",
+      horizons: {
+        1: {
+          inertia: [
+            "Delegação total à IA atrofia raciocínio próprio e aprofunda insegurança técnica.",
+            "Travamento em parágrafos continua levando à desistência imediata e fuga para jogos."
+          ],
+          build: [
+            "Regra 70/30 + Recuperação Ativa restauram confiança em resolver problemas sem muleta.",
+            "Timer anti-travamento (3 min / 15 min) transforma leitura em hábito diário curto e sustentável."
+          ]
+        },
+        3: {
+          inertia: [
+            "Dependência passiva de ferramentas torna o perfil facilmente substituível no mercado.",
+            "Dificuldade persistente de sustentar entrevistas técnicas ou explicações ao vivo."
+          ],
+          build: [
+            "Domínio sólido de fundamentos técnicos (sistemas, código, IA) explicado com clareza própria.",
+            "Acúmulo de ~15–20 livros técnicos/científicos lidos com notas de evocação ativa."
+          ]
+        },
+        5: {
+          inertia: [
+            "Defasagem real de competência técnica acompanhada de ansiedade de avaliação constante.",
+            "Estagnação em funções operacionais com baixa autonomia."
+          ],
+          build: [
+            "Autonomia intelectual comprovada: IA como acelerador auditado por julgamento técnico forte.",
+            "Capacidade de aprender domínios novos de forma metódica e previsível."
+          ]
+        }
+      }
+    },
+    {
+      id: "impulso",
+      title: "3. Controle Sexual, Jogos & Relacionamentos",
+      badge: "Regulação",
+      horizons: {
+        1: {
+          inertia: [
+            "Uso de sexo/pornografia e aprovação feminina como anestesia repete culpa e machuca parceiras.",
+            "Jogos como fuga consomem noites e alimentam autodepreciação na manhã seguinte."
+          ],
+          build: [
+            "Urge Surfing e barreiras ambientais reduzem episódios impulsivos e devolvem agência.",
+            "Responsabilidade objetiva pós-término: foco em reparo de conduta sem buscar validação imediata."
+          ]
+        },
+        3: {
+          inertia: [
+            "Padrão relacional repetitivo (busca de validação → negligência/erro → culpa → término).",
+            "Isolamento afetivo ou vínculos marcados por desconfiança e instabilidade."
+          ],
+          build: [
+            "Relacionamento consigo mesmo menos reativo; lazer (jogos) volta a ser escolha limitada, não fuga.",
+            "Capacidade real de construir vínculo afetivo baseado em respeito e previsibilidade."
+          ]
+        },
+        5: {
+          inertia: [
+            "Histórico acumulado de rupturas e arrependimento reforçando crença de inadequação.",
+            "Perda de anos produtivos em ciclos curtos de dopamina barata."
+          ],
+          build: [
+            "Controle de impulsos automatizado e postura ética consistente nos vínculos pessoais.",
+            "Respeito próprio construído por coerência entre valores e ações diárias."
+          ]
+        }
+      }
+    },
+    {
+      id: "comunicacao",
+      title: "4. Dicção, Fala & Vida Social",
+      badge: "Exposição",
+      horizons: {
+        1: {
+          inertia: [
+            "Evitação de fala em público mantém ansiedade social alta e dicção travada.",
+            "Timidez vira desculpa fixa para não apresentar projetos nem fazer entrevistas."
+          ],
+          build: [
+            "10 min/dia de leitura em voz alta + gravação semanal de 2 min melhoram clareza e ritmo.",
+            "Subida nos 5 degraus de exposição reduz ansiedade por habituação real."
+          ]
+        },
+        3: {
+          inertia: [
+            "Oportunidades de trabalho remoto e liderança técnica perdidas na etapa de entrevista.",
+            "Círculo social cada vez mais estreito e dependência emocional de poucas pessoas."
+          ],
+          build: [
+            "Comunicação técnica clara em reuniões, apresentações e entrevistas em português/inglês.",
+            "Rede social mais saudável construída por interações consistentes e sem máscara."
+          ]
+        },
+        5: {
+          inertia: [
+            "Isolamento consolidado e subaproveitamento profissional crônico.",
+            "Desconforto social intenso mesmo em interações cotidianas simples."
+          ],
+          build: [
+            "Fluência comunicativa confiável para negociar, ensinar e colaborar globalmente.",
+            "Presença social tranquila, sem necessidade de provar valor o tempo todo."
+          ]
+        }
+      }
+    },
+    {
+      id: "carreira",
+      title: "5. Carreira, Inglês & Renda",
+      badge: "Autonomia",
+      horizons: {
+        1: {
+          inertia: [
+            "Renda apertada continua comprometendo até a compra dos 3 medicamentos.",
+            "Projetos iniciados e abandonados na primeira semana sem portfólio verificável."
+          ],
+          build: [
+            "Rotina de 15–30 min/dia gera entregas reais de portfólio e evolução mensurável em inglês.",
+            "Menor estresse financeiro ao resolver medicação pelo SUS e focar em skills vendáveis."
+          ]
+        },
+        3: {
+          inertia: [
+            "Manutenção da mesma faixa salarial e frustração crescente ao comparar-se com colegas.",
+            "Falta de histórico consistente para disputar vagas remotas internacionais."
+          ],
+          build: [
+            "Portfólio técnico demonstrável + preparo sistemático para entrevistas remotas.",
+            "Acesso concreto a oportunidades melhor remuneradas e projetos internacionais."
+          ]
+        },
+        5: {
+          inertia: [
+            "Vulnerabilidade financeira persistente e sensação de tempo perdido aos 30 anos.",
+            "Dependência de soluções improvisadas sem reserva."
+          ],
+          build: [
+            "Autonomia financeira, reserva estável e carreira construída sobre competência verificável.",
+            "Liberdade de escolha profissional baseada em histórico real de execução."
+          ]
+        }
+      }
+    },
+    {
+      id: "corpo",
+      title: "6. Corpo, Força & Energia Física",
+      badge: "Fisiologia",
+      horizons: {
+        1: {
+          inertia: [
+            "Sedentarismo piora sono, disposição cognitiva e sintomas depressivos.",
+            "Insatisfação corporal alimenta vergonha social e baixa autoeficácia."
+          ],
+          build: [
+            "Caminhada mínima + 3x/semana de treino de força produzem ganho visível de energia e postura.",
+            "Efeito antidepressivo direto do exercício (Noetel et al., BMJ 2024)."
+          ]
+        },
+        3: {
+          inertia: [
+            "Ganho de peso/perda muscular, dores posturais e cansaço crônico no fim do dia.",
+            "Menor resiliência ao estresse psicológico."
+          ],
+          build: [
+            "Composição corporal significativamente mais forte e condicionamento cardiovascular estável.",
+            "Treino consolidado como regulador natural de estresse e sono."
+          ]
+        },
+        5: {
+          inertia: [
+            "Risco metabólico precoce e fadiga basal que dificulta qualquer retomada.",
+            "Desconexão persistente do próprio corpo."
+          ],
+          build: [
+            "Saúde física sólida entrando nos 30 anos, sustentando foco, humor e autonomia.",
+            "Hábito físico automatizado sem depender de empolgação."
+          ]
+        }
+      }
+    }
+  ];
+
+  const PHASES = {
+    1: {
+      title: "Fase 1 (Dias 1–30): Estabilização Fisiológica & Quebra do Ciclo Tudo-ou-Nada",
+      goal: "Objetivo único desta fase: zerar falhas de medicação, estabilizar sono, medir linha de base (4 testes) e instalar o Protocolo Mínimo sem tentar resolver tudo de uma vez.",
+      criteria: "Critério de passagem para Fase 2: ≥ 85% de adesão à medicação, 4 testes preenchidos e média ≥ 4 dias/semana no Protocolo Mínimo.",
+      steps: [
+        {
+          area: "Medicação & SUS",
+          minimo: "Tomar os 3 remédios no horário com alarme fixo.",
+          alvo: "Levar lista ao psiquiatra + consultar REMUME na UBS e critérios da FEME-MA para reserva de 14 dias.",
+          mecanismo: "Sem estabilidade neuroquímica, intervenções cognitivas perdem tração."
+        },
+        {
+          area: "Sono & Telas",
+          minimo: "Acordar no horário-âncora (± 45 min) e deixar celular carregando fora da cama.",
+          alvo: "Desligar telas 45 min antes de deitar e dormir ≥ 7h (Watson et al., 2015).",
+          mecanismo: "Restaura função pré-frontal, memória de trabalho e controle inibitório."
+        },
+        {
+          area: "Leitura & Anti-Travamento",
+          minimo: "Ler 1 página ou 5 min com timer; se travar 3 min, marcar '?' e avançar.",
+          alvo: "1 bloco de 15 min de leitura + escrever 2 frases de evocação sem olhar (Roediger & Karpicke, 2006).",
+          mecanismo: "Reduz sobrecarga na memória de trabalho (Sweller, 1988) e quebra o abandono."
+        },
+        {
+          area: "Regulação de Impulso",
+          minimo: "Ao surgir fissura ou vontade de fugir para jogos, acionar timer de 3 min (Urge Surfing).",
+          alvo: "Completar 10 min de Urge Surfing + sair do quarto ou trocar de atividade sem telas.",
+          mecanismo: "Desacopla gatilho da resposta automática de reforço negativo (Marlatt, 2005)."
+        },
+        {
+          area: "Dicção (Degrau 1)",
+          minimo: "Ler 1 parágrafo em voz alta articulando bem consoantes (2 min).",
+          alvo: "10 min de leitura em voz alta + 1 gravação de 2 min na semana para checar ritmo.",
+          mecanismo: "Treino motor fonatório e exposição inicial de baixíssimo risco."
+        },
+        {
+          area: "Exercício Base",
+          minimo: "10 min de caminhada ao ar livre ou 2 séries leves em casa.",
+          alvo: "25–30 min de caminhada rápida ou treino de força básico (3x/semana).",
+          mecanismo: "Efeito antidepressivo direto e melhora da arquitetura do sono (BMJ, 2024)."
+        }
+      ]
+    },
+    2: {
+      title: "Fase 2 (Dias 31–60): Recuperação Ativa, Regra 70/30 de IA & Exposição Social",
+      goal: "Com o chão estável, reconstruir autonomia cognitiva (parar de delegar tudo à IA), subir na escada de exposição social e consolidar treino de força.",
+      criteria: "Critério de passagem para Fase 3: reteste quinzenal PHQ-9/GAD-7 registrado, ≥ 3 tarefas/semana na Regra 70/30 e Degrau 3 de exposição concluído.",
+      steps: [
+        {
+          area: "Uso Ativo de IA (70/30)",
+          minimo: "Antes de abrir a IA, escrever 3 linhas de hipótese ou esboço próprio.",
+          alvo: "Produzir 70% da solução sozinho e usar a IA apenas para revisão crítica e contraexemplos (Bastani et al., 2025).",
+          mecanismo: "Evita cognitive offloading passivo e reconstrói senso real de competência."
+        },
+        {
+          area: "Estudo Espaçado",
+          minimo: "1 bloco de 15 min + responder 2 perguntas criadas no dia anterior.",
+          alvo: "2 blocos de 15–20 min com prática espaçada (revisão em D+1, D+3, D+7; Dunlosky et al., 2013).",
+          mecanismo: "Consolidação de longo prazo superior à releitura passiva."
+        },
+        {
+          area: "Dicção & Fala (Degraus 2–3)",
+          minimo: "Gravar áudio de 2 min explicando um conceito técnico sem ler script.",
+          alvo: "Participar ativamente com 1 fala curta estruturada em reunião ou conversa semanal.",
+          mecanismo: "Exposição graduada com redução de comportamentos de segurança (Lancet Psychiatry, 2014)."
+        },
+        {
+          area: "Lazer Estruturado (Jogos)",
+          minimo: "Só abrir jogos após cumprir o Protocolo Mínimo do dia, com timer de encerramento.",
+          alvo: "Limite fixo de tempo de jogo em dias definidos, nunca como anestesia após frustração.",
+          mecanismo: "Retira o jogo da função de esquiva experiencial (Jacobson et al., 2001)."
+        },
+        {
+          area: "Treino de Força",
+          minimo: "15 min de mobilidade + 2 exercícios compostos em casa.",
+          alvo: "3 sessões/semana de 35–45 min com progressão registrada de repetições/carga.",
+          mecanismo: "Autoeficácia mensurável e regulação neuroquímica sustentada."
+        },
+        {
+          area: "Responsabilidade Afetiva",
+          minimo: "Não buscar validação feminina impulsiva em apps/mensagens para aliviar carência.",
+          alvo: "Revisão semanal objetiva de conduta: agir com transparência e respeito aos limites alheios.",
+          mecanismo: "Ação comprometida com valores (ACT, Hayes et al., 2006) no lugar de busca de aprovação."
+        }
+      ]
+    },
+    3: {
+      title: "Fase 3 (Dias 61–90): Autonomia Técnica, Comunicação Clara & Manutenção",
+      goal: "Consolidar a automaticidade dos hábitos (curva de ~66 dias, Lally et al., 2010), concluir 1 entrega técnica autoral e reavaliar os 4 testes no Dia 90.",
+      criteria: "Fechamento do ciclo de 90 dias: comparação Dia 1 vs. Dia 90 nos 4 testes, 1 entrega técnica 100% explicável em voz alta e plano de manutenção.",
+      steps: [
+        {
+          area: "Entrega Técnica Autoral",
+          minimo: "20 min/dia avançando em 1 projeto próprio (código, sistema ou estudo de caso).",
+          alvo: "Finalizar e documentar 1 projeto resolvido com autonomia, explicável linha a linha sem IA.",
+          mecanismo: "Evidência concreta contra a crença distorcida de 'não sirvo para nada'."
+        },
+        {
+          area: "Exposição (Degraus 4–5)",
+          minimo: "Fazer 1 explicação técnica em voz alta de 3 min (vídeo ou colega).",
+          alvo: "Conduzir 1 apresentação curta ou simulação de entrevista técnica de 10 min.",
+          mecanismo: "Habituação e desconfirmação prática de previsões catastróficas."
+        },
+        {
+          area: "Leitura Contínua",
+          minimo: "15 min/dia de livro técnico ou não-ficção com notas curtas.",
+          alvo: "Concluir 1 livro inteiro no trimestre usando síntese ativa por capítulo.",
+          mecanismo: "Prova comportamental de que a leitura é treinável quando a carga cognitiva é calibrada."
+        },
+        {
+          area: "Prevenção de Recaídas",
+          minimo: "Revisar os planos 'Se → Então' todo domingo (5 min).",
+          alvo: "Atualizar Plano de Segurança e mapa de gatilhos para os próximos 90 dias.",
+          mecanismo: "Evita o Efeito de Violação da Abstinência (Marlatt, 2005)."
+        },
+        {
+          area: "Saúde & Medicação",
+          minimo: "Manter estoque ≥ 14 dias e horário fixo.",
+          alvo: "Levar relatório impresso de 90 dias (PHQ-9, GAD-7, ASRS, CSBD) à consulta psiquiátrica.",
+          mecanismo: "Decisão médica informada por dados longitudinais reais."
+        },
+        {
+          area: "Exercício Consolidado",
+          minimo: "Manter regra de nunca falhar 2 dias seguidos no movimento.",
+          alvo: "3–4 treinos/semana com registro de evolução de carga e condicionamento.",
+          mecanismo: "Estabilidade física e psicológica de longo prazo."
+        }
+      ]
+    }
+  };
+
+  const IF_THEN_PRESETS = {
+    travar: {
+      trigger: "eu travar no mesmo parágrafo por mais de 3 minutos",
+      action: "marco '?' na margem, anoto a dúvida em 1 linha, levanto por 60s e avanço para o próximo trecho."
+    },
+    fissura: {
+      trigger: "surgir fissura sexual ou busca impulsiva de aprovação à noite",
+      action: "aciono o timer de Urge Surfing (3 min), deixo o celular na mesa e saio do quarto para beber água fria."
+    },
+    ia: {
+      trigger: "eu tiver vontade de colar uma tarefa inteira na IA sem tentar",
+      action: "escrevo minha hipótese ou rascunho em 3 linhas primeiro e peço à IA apenas crítica (Regra 70/30)."
+    },
+    jogo: {
+      trigger: "eu sentir vontade de abrir um jogo logo após frustração ou tédio",
+      action: "faço primeiro 5 minutos do Protocolo Mínimo do dia antes de decidir se vou jogar."
+    },
+    sono: {
+      trigger: "o alarme das 22h30 tocar",
+      action: "coloco o celular para carregar fora do alcance da cama e abro um livro em papel por 10 minutos."
+    }
+  };
+
+  const TESTS = {
+    phq9: {
+      id: "phq9",
+      name: "PHQ-9 — Sintomas Depressivos",
+      citation: "Kroenke, Spitzer & Williams (2001). Referência: últimas 2 semanas.",
+      disclaimer: "Instrumento validado de rastreio e acompanhamento. Não substitui diagnóstico médico.",
+      maxScore: 27,
+      options: [
+        { value: 0, label: "0 · Nenhuma vez" },
+        { value: 1, label: "1 · Vários dias" },
+        { value: 2, label: "2 · Mais da metade dos dias" },
+        { value: 3, label: "3 · Quase todos os dias" }
+      ],
+      questions: [
+        "Pouco interesse ou pouco prazer em fazer as coisas",
+        "Se sentir 'para baixo', deprimido(a) ou sem perspectiva",
+        "Dificuldade para pegar no sono ou permanecer dormindo, ou dormir mais do que de costume",
+        "Se sentir cansado(a) ou com pouca energia",
+        "Falta de apetite ou comendo demais",
+        "Se sentir mal consigo mesmo(a) — ou achar que você é um fracasso ou que decepcionou sua família ou você mesmo(a)",
+        "Dificuldade para se concentrar nas coisas, como ler o jornal ou ver televisão",
+        "Lentidão para se movimentar ou falar, a ponto de outras pessoas perceberem — ou o oposto: estar tão agitado(a) ou irrequieto(a) que você fica andando de um lado para o outro muito mais do que de costume",
+        "Pensar em se ferir de alguma maneira ou que seria melhor estar morto(a)"
+      ],
+      interpret: function (answers) {
+        const total = answers.reduce((a, b) => a + (b || 0), 0);
+        const item9 = answers[8] || 0;
+        let band = "Mínimo (0–4)";
+        let color = "emerald";
+        let advice = "Sintomas depressivos em faixa mínima no momento. Manter rotina de proteção (medicação, sono e exercício).";
+        if (total >= 20) {
+          band = "Grave (20–27)";
+          color = "rose";
+          advice = "Faixa grave. Prioridade máxima: contato próximo com psiquiatra/CAPS, revisão da medicação e ativação do Plano de Segurança.";
+        } else if (total >= 15) {
+          band = "Moderadamente grave (15–19)";
+          color = "rose";
+          advice = "Faixa moderadamente grave. Recomenda-se avaliação psiquiátrica prioritária e foco exclusivo no Protocolo Mínimo.";
+        } else if (total >= 10) {
+          band = "Moderado (10–14)";
+          color = "amber";
+          advice = "Faixa moderada. Levar ao psiquiatra para acompanhar resposta medicamentosa e manter Ativação Comportamental diária.";
+        } else if (total >= 5) {
+          band = "Leve (5–9)";
+          color = "sky";
+          advice = "Faixa leve. Acompanhar a cada 14 dias e sustentar sono, exercício e Protocolo Mínimo.";
+        }
+        return { total, band, color, advice, item9Alert: item9 >= 1, item9Value: item9 };
+      }
+    },
+    gad7: {
+      id: "gad7",
+      name: "GAD-7 — Sintomas de Ansiedade",
+      citation: "Spitzer, Kroenke, Williams & Löwe (2006). Referência: últimas 2 semanas.",
+      disclaimer: "Instrumento validado de rastreio. Não substitui avaliação clínica.",
+      maxScore: 21,
+      options: [
+        { value: 0, label: "0 · Nenhuma vez" },
+        { value: 1, label: "1 · Vários dias" },
+        { value: 2, label: "2 · Mais da metade dos dias" },
+        { value: 3, label: "3 · Quase todos os dias" }
+      ],
+      questions: [
+        "Sentir-se nervoso(a), ansioso(a) ou muito tenso(a)",
+        "Não ser capaz de impedir ou de controlar as preocupações",
+        "Preocupar-se muito com diversas coisas",
+        "Dificuldade para relaxar",
+        "Ficar tão agitado(a) que se torna difícil permanecer sentado(a)",
+        "Ficar facilmente aborrecido(a) ou irritado(a)",
+        "Sentir medo como se algo horrível fosse acontecer"
+      ],
+      interpret: function (answers) {
+        const total = answers.reduce((a, b) => a + (b || 0), 0);
+        let band = "Mínimo (0–4)";
+        let color = "emerald";
+        let advice = "Ansiedade em faixa mínima nas últimas 2 semanas.";
+        if (total >= 15) {
+          band = "Grave (15–21)";
+          color = "rose";
+          advice = "Ansiedade intensa. Levar pontuação ao psiquiatra e priorizar respiração 4-6, sono e blocos curtos.";
+        } else if (total >= 10) {
+          band = "Moderado (10–14)";
+          color = "amber";
+          advice = "Ponto de corte clínico (≥ 10) para investigação de ansiedade. Discutir na consulta e aplicar exposição graduada.";
+        } else if (total >= 5) {
+          band = "Leve (5–9)";
+          color = "sky";
+          advice = "Ansiedade leve. Monitorar a cada 14 dias e usar planos Se → Então para reduzir ruminação.";
+        }
+        return { total, band, color, advice };
+      }
+    },
+    asrs: {
+      id: "asrs",
+      name: "ASRS-v1.1 (Parte A) — Triagem de TDAH Adulto (OMS)",
+      citation: "Kessler et al. (2005), Organização Mundial da Saúde. Referência: últimos 6 meses.",
+      disclaimer: "Corte oficial OMS: Itens 1–3 positivos se ≥ 2; Itens 4–6 positivos se ≥ 3. ≥ 4 itens positivos = triagem positiva (requer avaliação psiquiátrica diferencial, pois depressão e sono ruim também afetam atenção).",
+      maxScore: 6,
+      options: [
+        { value: 0, label: "0 · Nunca" },
+        { value: 1, label: "1 · Raramente" },
+        { value: 2, label: "2 · Às vezes" },
+        { value: 3, label: "3 · Frequentemente" },
+        { value: 4, label: "4 · Muito frequentemente" }
+      ],
+      questions: [
+        "Com que frequência você tem dificuldade para terminar os últimos detalhes de um projeto, depois que as partes desafiadoras já foram feitas?",
+        "Com que frequência você tem dificuldade para colocar as coisas em ordem quando precisa fazer uma tarefa que exige organização?",
+        "Com que frequência você tem problemas para se lembrar de compromissos ou obrigações?",
+        "Quando você tem uma tarefa que exige muito raciocínio, com que frequência você evita ou adia começar?",
+        "Com que frequência você fica se mexendo ou remexendo com as mãos ou os pés quando precisa ficar sentado(a) por muito tempo?",
+        "Com que frequência você se sente excessivamente ativo(a) e compelido(a) a fazer coisas, como se estivesse 'ligado(a) num motor'?"
+      ],
+      interpret: function (answers) {
+        const cutoffs = [2, 2, 2, 3, 3, 3];
+        let positives = 0;
+        for (let i = 0; i < 6; i++) {
+          if ((answers[i] || 0) >= cutoffs[i]) positives++;
+        }
+        const sumRaw = answers.reduce((a, b) => a + (b || 0), 0);
+        const positive = positives >= 4;
+        return {
+          total: positives,
+          rawSum: sumRaw,
+          positive,
+          band: positive ? "Triagem Positiva (" + positives + "/6 itens no corte)" : "Triagem Negativa (" + positives + "/6 itens no corte)",
+          color: positive ? "amber" : "emerald",
+          advice: positive
+            ? "Sinais altamente consistentes com sintomas de TDAH adulto na triagem da OMS. Levar ao psiquiatra para avaliação clínica diferencial (descartando efeitos de depressão, ansiedade e sono) e aplicar protocolos de memória de trabalho."
+            : "Abaixo do corte oficial (4/6) da OMS. Ainda assim, dificuldades pontuais de atenção podem estar ligadas a humor, sono ou carga cognitiva — vale discutir com o médico."
+        };
+      }
+    },
+    csbd: {
+      id: "csbd",
+      name: "Controle Sexual & Busca de Aprovação (Rastreio Exploratório)",
+      citation: "Inspirado nas dimensões da CID-11 / CSBD-19 (Kraus et al., 2018; Bőthe et al., 2022) + subescala separada de aprovação externa.",
+      disclaimer: "Rastreio exploratório de acompanhamento pessoal (Dia 1 vs. Dia 90). Não substitui a escala completa CSBD-19 nem diagnóstico clínico.",
+      maxScore: 40,
+      options: [
+        { value: 0, label: "0 · Nunca" },
+        { value: 1, label: "1 · Raramente" },
+        { value: 2, label: "2 · Às vezes" },
+        { value: 3, label: "3 · Frequentemente" },
+        { value: 4, label: "4 · Quase sempre" }
+      ],
+      questions: [
+        "[Controle] Tive dificuldade para interromper ou limitar comportamentos sexuais/pornografia mesmo decidindo parar",
+        "[Saliência] Pensamentos ou buscas sexuais ocuparam tempo e foco que eu precisava para trabalho, estudo ou sono",
+        "[Regulação] Recorri a sexo, pornografia ou flerte compulsivo para aliviar tristeza, tédio, ansiedade ou frustração",
+        "[Recaída] Tentei reduzir ou controlar esse comportamento e voltei ao mesmo padrão pouco depois",
+        "[Prejuízo] O comportamento sexual causou prejuízo real a relacionamentos, rotina ou respeito próprio",
+        "[Persistência] Continuei repetindo o comportamento mesmo quando já não gerava satisfação genuína",
+        "[Impulso] Agi por impulso sexual antes de avaliar as consequências para mim ou para outra pessoa",
+        "[Ocultação] Escondi, menti ou quebrei acordos relacionados a esse comportamento",
+        "[Aprovação 1] Busquei atenção ou validação feminina para me sentir momentaneamente menos inadequado",
+        "[Aprovação 2] Meu humor ou senso de valor oscilou fortemente conforme recebia ou não aprovação afetiva/sexual"
+      ],
+      interpret: function (answers) {
+        let compulsao = 0;
+        for (let i = 0; i < 8; i++) compulsao += (answers[i] || 0);
+        const aprovacao = (answers[8] || 0) + (answers[9] || 0);
+        const total = compulsao + aprovacao;
+        let band = "Baixo impacto (" + total + "/40)";
+        let color = "emerald";
+        let advice = "Baixa interferência atual. Manter higiene ambiental e clareza de valores nos relacionamentos.";
+        if (compulsao >= 18) {
+          band = "Sinal alto de perda de controle (Compulsão " + compulsao + "/32 · Aprovação " + aprovacao + "/8)";
+          color = "rose";
+          advice = "Alto sinal de compulsão/regulação emocional disfuncional. Levar ao psiquiatra, aplicar barreiras de ambiente e Urge Surfing diário.";
+        } else if (compulsao >= 10 || aprovacao >= 5) {
+          band = "Sinal moderado (Compulsão " + compulsao + "/32 · Aprovação " + aprovacao + "/8)";
+          color = "amber";
+          advice = "Padrão moderado de fuga ou busca de aprovação. Mapear gatilhos noturnos, usar planos Se → Então e reavaliar no Dia 90.";
+        }
+        return { total, compulsao, aprovacao, band, color, advice };
+      }
+    }
+  };
+
+  const TRACKER_HABITS = [
+    {
+      id: "meds_sono",
+      name: "1. Medicação + Sono-Âncora",
+      minDesc: "Mínimo: 3 remédios no horário",
+      targetDesc: "Alvo: 3 remédios + ≥ 7h de sono sem celular na cama"
+    },
+    {
+      id: "estudo",
+      name: "2. Leitura / Estudo Ativo",
+      minDesc: "Mínimo: 5 min ou 1 página (regra 3 min anti-travamento)",
+      targetDesc: "Alvo: ≥ 15 min + resumo de evocação sem consultar"
+    },
+    {
+      id: "ia_70_30",
+      name: "3. Uso Ativo de IA (Regra 70/30)",
+      minDesc: "Mínimo: escrever hipótese própria antes de 1 prompt",
+      targetDesc: "Alvo: produzir rascunho próprio e usar IA só para revisão"
+    },
+    {
+      id: "impulso",
+      name: "4. Controle de Impulso & Jogos",
+      minDesc: "Mínimo: aplicar timer 3 min (Urge Surfing) diante do gatilho",
+      targetDesc: "Alvo: zero fuga compulsiva + jogos só após Protocolo Mínimo"
+    },
+    {
+      id: "diccao",
+      name: "5. Dicção & Exposição Graduada",
+      minDesc: "Mínimo: 2 min de leitura articulada em voz alta",
+      targetDesc: "Alvo: 10 min em voz alta ou 1 passo da escada social"
+    },
+    {
+      id: "exercicio",
+      name: "6. Exercício Físico",
+      minDesc: "Mínimo: 10 min de caminhada ou 2 séries em casa",
+      targetDesc: "Alvo: ≥ 25 min caminhada rápida ou treino de força"
+    }
+  ];
+
+  return {
+    SCI_TOPICS,
+    ARTICLES,
+    BOOKS,
+    DOMAINS,
+    PHASES,
+    IF_THEN_PRESETS,
+    TESTS,
+    TRACKER_HABITS
+  };
+})();
