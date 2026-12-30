@@ -301,7 +301,7 @@
   }
 
   function narrationSrc(diagId, idx) {
-    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=9";
+    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=10";
   }
 
   function getNarrationAudio() {
@@ -1920,11 +1920,11 @@
     {
       id: "etapa1",
       stage: 1,
-      title: "Etapa 1 · Você tenta começar, dá parafuso e joga pra IA",
-      shortTitle: "Parafuso e IA",
-      duration: "0:49",
-      src: "videos/etapa1-parafuso-ia.mp4?v=9",
-      poster: "videos/etapa1-poster.jpg?v=9",
+      title: "Etapa 1 · Parafuso cognitivo: força bruta, 100% IA ou regra 70/30",
+      shortTitle: "Parafuso & Regra 70/30",
+      duration: "1:20",
+      src: "videos/etapa1-parafuso-ia.mp4?v=10",
+      poster: "videos/etapa1-poster.jpg?v=10",
       exerciseId: "desabstracao_autossabotagem",
       exerciseLabel: "Praticar: Desabstração em 3 Passos (Ex. 13) →",
       epistemicTag: ""
@@ -1932,11 +1932,11 @@
     {
       id: "etapa2",
       stage: 2,
-      title: "Etapa 2 · A fuga rápida, a culpa e a vontade de largar tudo",
-      shortTitle: "Fuga e Autossabotagem",
-      duration: "0:53",
-      src: "videos/etapa2-fuga-autossabotagem.mp4?v=9",
-      poster: "videos/etapa2-poster.jpg?v=9",
+      title: "Etapa 2 · Fuga rápida, repressão na marra ou regra dos 10 minutos",
+      shortTitle: "Fuga vs. Ação Mínima",
+      duration: "1:13",
+      src: "videos/etapa2-fuga-autossabotagem.mp4?v=10",
+      poster: "videos/etapa2-poster.jpg?v=10",
       exerciseId: "abc",
       exerciseLabel: "Praticar: Análise Funcional ABC (Ex. 1) →",
       epistemicTag: ""
@@ -1944,11 +1944,11 @@
     {
       id: "etapa3",
       stage: 3,
-      title: "Etapa 3 · Por que parece que você é um peso — e o que está por baixo",
-      shortTitle: "Raízes e Autoria",
-      duration: "0:53",
-      src: "videos/etapa3-raizes-autoria.mp4?v=9",
-      poster: "videos/etapa3-poster.jpg?v=9",
+      title: "Etapa 3 · Aprovação externa, paralisia ou autoria própria",
+      shortTitle: "Raízes & Autoria",
+      duration: "1:14",
+      src: "videos/etapa3-raizes-autoria.mp4?v=10",
+      poster: "videos/etapa3-poster.jpg?v=10",
       exerciseId: "autoinvestigacao_profunda",
       exerciseLabel: "Praticar: Auto-Investigação Profunda (Ex. 12) →",
       epistemicTag: "Fundamento Filosófico / Teórico (não evidência clínica por si só)"
@@ -1956,11 +1956,11 @@
     {
       id: "etapa4",
       stage: 4,
-      title: "Etapa 4 · No dia ruim, quando tudo parece perdido — o piso de 2 minutos",
+      title: "Etapa 4 · Dia ruim: forçar ou sumir vs. Piso de 2 minutos",
       shortTitle: "Dia Ruim · Piso 2 min",
-      duration: "0:55",
-      src: "videos/etapa4-dia-ruim-reconstrucao.mp4?v=9",
-      poster: "videos/etapa4-poster.jpg?v=9",
+      duration: "1:13",
+      src: "videos/etapa4-dia-ruim-reconstrucao.mp4?v=10",
+      poster: "videos/etapa4-poster.jpg?v=10",
       exerciseId: "psiquiatra",
       exerciseLabel: "Praticar: Preparação para Consulta & Piso Mínimo →",
       epistemicTag: ""
