@@ -1464,44 +1464,44 @@ window.PDI_DATA = (function () {
       stage: 1,
       title: "Etapa 1 · Parafuso cognitivo: força bruta, 100% IA ou regra 70/30",
       shortTitle: "Parafuso & Regra 70/30",
-      src: "videos/etapa1-parafuso-ia.mp4?v=12",
-      poster: "videos/etapa1-poster.jpg?v=12",
+      src: "videos/etapa1-parafuso-ia.mp4?v=13",
+      poster: "videos/etapa1-poster.jpg?v=13",
       exerciseId: "desabstracao_autossabotagem",
       epistemicTag: "",
-      chapters: []
+      chapters: [{"t":0,"label":"Cena & Desculpa"},{"t":54,"label":"A conta depois"},{"t":76,"label":"Só A vs. Só B"},{"t":122,"label":"Mas eu já tentei"},{"t":143,"label":"Mecanismo (Sweller/Arnsten)"},{"t":193,"label":"Ao vivo: Desabstrair + 70/30"},{"t":248,"label":"Ação agora"}]
     },
     {
       id: "etapa2",
       stage: 2,
       title: "Etapa 2 · Fuga rápida, repressão na marra ou regra dos 10 minutos",
       shortTitle: "Fuga vs. Ação Mínima",
-      src: "videos/etapa2-fuga-autossabotagem.mp4?v=12",
-      poster: "videos/etapa2-poster.jpg?v=12",
+      src: "videos/etapa2-fuga-autossabotagem.mp4?v=13",
+      poster: "videos/etapa2-poster.jpg?v=13",
       exerciseId: "abc",
       epistemicTag: "",
-      chapters: []
+      chapters: [{"t":0,"label":"22h30 & Fuga rápida"},{"t":59,"label":"Quem paga a conta"},{"t":83,"label":"Só A vs. Só B"},{"t":121,"label":"Autopunição ≠ Reparação"},{"t":143,"label":"Vergonha vs. Culpa & Onda"},{"t":189,"label":"Passo a passo & Reparação"},{"t":246,"label":"Ação hoje à noite"}]
     },
     {
       id: "etapa3",
       stage: 3,
       title: "Etapa 3 · Aprovação externa, paralisia ou autoria própria",
       shortTitle: "Raízes & Autoria",
-      src: "videos/etapa3-raizes-autoria.mp4?v=12",
-      poster: "videos/etapa3-poster.jpg?v=12",
+      src: "videos/etapa3-raizes-autoria.mp4?v=13",
+      poster: "videos/etapa3-poster.jpg?v=13",
       exerciseId: "filosofia_autonomia",
       epistemicTag: "Fundamento Filosófico / Teórico (não evidência clínica por si só)",
-      chapters: []
+      chapters: [{"t":0,"label":"Domingo: Zero escolha"},{"t":56,"label":"Modo espectador"},{"t":75,"label":"Camaleão vs. Isolamento"},{"t":113,"label":"Medo de ser medíocre"},{"t":136,"label":"4 Lentes Filosóficas"},{"t":201,"label":"4 passos para autoria"},{"t":253,"label":"1 combinado seu"}]
     },
     {
       id: "etapa4",
       stage: 4,
       title: "Etapa 4 · Dia ruim: forçar ou sumir vs. Piso de 2 minutos",
       shortTitle: "Dia Ruim · Piso 2 min",
-      src: "videos/etapa4-dia-ruim-reconstrucao.mp4?v=12",
-      poster: "videos/etapa4-poster.jpg?v=12",
+      src: "videos/etapa4-dia-ruim-reconstrucao.mp4?v=13",
+      poster: "videos/etapa4-poster.jpg?v=13",
       exerciseId: "psiquiatra",
       epistemicTag: "",
-      chapters: []
+      chapters: [{"t":0,"label":"Dia ruim & Remédio"},{"t":59,"label":"Quando o fio arrebenta"},{"t":83,"label":"100% na marra vs. Sumir"},{"t":122,"label":"Para que servem 2 min?"},{"t":143,"label":"Ativação & Segurança"},{"t":188,"label":"Protocolo + CVV 188 / SUS"},{"t":262,"label":"Prepare o chão hoje"}]
     }
   ];
 
