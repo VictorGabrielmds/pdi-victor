@@ -1,6 +1,7 @@
 /* ==========================================================================
-   app.js — Engine interativa do PDI Baseado em Evidências (90 Dias)
-   Depende de window.PDI_DATA (data.js) e window.PDI_DIAGRAMS (diagrams.js).
+   app.js — Engine v12 do PDI Baseado em Evidências (90 Dias)
+   Trilha guiada em 4 etapas na mesma tela + Meus registros + Consulta.
+   Preserva STORAGE_KEY ("pdi_victor_v2_state") e schema Gist do sync.js.
    ========================================================================== */
 
 (function () {
@@ -11,6 +12,9 @@
   const EXERCISES = window.PDI_EXERCISES;
   const SYNC = window.PDI_SYNC;
   const STORAGE_KEY = "pdi_victor_v2_state";
+  const ASSET_V = "12";
+
+  const STEP_LABELS = ["1. Vídeo", "2. A verdade", "3. Por quê", "4. Praticar", "5. Fechar"];
 
   function todayIso() {
     const d = new Date();
@@ -29,12 +33,25 @@
       .replace(/'/g, "&#39;");
   }
 
+  function formatDuration(sec) {
+    if (!Number.isFinite(sec) || sec <= 0) return "";
+    const total = Math.round(sec);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return m + ":" + String(s).padStart(2, "0");
+  }
+
   function defaultState() {
     return {
       theme: "dark",
       speechRate: 1,
-      activeDiag: "ciclo",
-      selectedNode: { ciclo: "gatilho", urge: "pico", memoria: "gargalo", ia: "ativa", exposicao: "degrau1", crise: "tunel", psicanalise: "repeticao", humanismo: "condicoes", existencial: "liberdade" },
+      activeDiag: "memoria",
+      selectedNode: {
+        ciclo: "gatilho", urge: "pico", memoria: "gargalo", ia: "ativa",
+        exposicao: "degrau1", crise: "tunel", psicanalise: "repeticao",
+        humanismo: "condicoes", existencial: "liberdade", fundamentos: "angustia",
+        abismo: "corredor", conformismo: "angustia", bifurcacao: "seguranca"
+      },
       horizon: 1,
       consistency: 5,
       phase: 1,
@@ -48,8 +65,8 @@
         },
         {
           id: "seed-2",
-          trigger: "surgir fissura sexual ou tédio intenso à noite",
-          action: "aciono o timer de Urge Surfing (3 min) e deixo o celular fora do quarto."
+          trigger: "surgir fissura ou tédio intenso à noite",
+          action: "aciono 10 minutos de pausa e deixo o celular fora do quarto."
         }
       ],
       activeTest: "phq9",
@@ -64,36 +81,77 @@
       safety: { signals: "", coping: "", contacts: "" },
       sciType: "all",
       sciTopic: "all",
-      activeExercise: "abc",
-      exercises: {}
+      activeExercise: "desabstracao_autossabotagem",
+      exercises: {},
+      truthAnswers: {},
+      trail: {
+        stage: 1,
+        step: 1,
+        inPlayer: false,
+        completedSteps: {},
+        completedStages: {},
+        todayActionDone: {}
+      }
     };
   }
 
-  function loadState() {
+  function mergeState(parsed) {
     const base = defaultState();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return base;
+    const trailIn = parsed.trail && typeof parsed.trail === "object" ? parsed.trail : {};
+    return Object.assign(base, parsed, {
+      selectedNode: Object.assign(base.selectedNode, parsed.selectedNode || {}),
+      draftAnswers: Object.assign(base.draftAnswers, parsed.draftAnswers || {}),
+      safety: Object.assign(base.safety, parsed.safety || {}),
+      exercises: Object.assign({}, base.exercises, parsed.exercises || {}),
+      truthAnswers: Object.assign({}, base.truthAnswers, parsed.truthAnswers || {}),
+      trail: Object.assign(base.trail, trailIn, {
+        completedSteps: Object.assign({}, trailIn.completedSteps || {}),
+        completedStages: Object.assign({}, trailIn.completedStages || {}),
+        todayActionDone: Object.assign({}, trailIn.todayActionDone || {})
+      })
+    });
+  }
+
+  function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return base;
-      const parsed = JSON.parse(raw);
-      return Object.assign(base, parsed, {
-        selectedNode: Object.assign(base.selectedNode, parsed.selectedNode || {}),
-        draftAnswers: Object.assign(base.draftAnswers, parsed.draftAnswers || {}),
-        safety: Object.assign(base.safety, parsed.safety || {}),
-        exercises: Object.assign({}, base.exercises, parsed.exercises || {})
-      });
+      if (!raw) return defaultState();
+      return mergeState(JSON.parse(raw));
     } catch (e) {
-      return base;
+      return defaultState();
     }
   }
 
   let state = loadState();
   let selectedDate = todayIso();
+  let activeTab = "trilha";
+  let activeConsultaSub = "cenas";
+  let activePovId = "etapa1";
+  let matrixDim = "paralisia";
+  let truthRevealMap = {}; // { stageN: countShown }
+
+  // Shared audio player for narrated diagrams
+  let activeAudio = null;
+  let activeAudioStopCb = null;
+
+  function stopDiagramAudio() {
+    if (activeAudio) {
+      try { activeAudio.pause(); } catch (e) {}
+      activeAudio = null;
+    }
+    if (activeAudioStopCb) {
+      const cb = activeAudioStopCb;
+      activeAudioStopCb = null;
+      cb();
+    }
+  }
 
   function saveState(opts) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
-      /* ignore quota errors */
+      /* ignore quota */
     }
     if (SYNC && !(opts && opts.skipSync)) {
       SYNC.schedulePush(state);
@@ -101,14 +159,7 @@
   }
 
   function applySyncedState(remoteState) {
-    if (!remoteState || typeof remoteState !== "object" || Array.isArray(remoteState)) return;
-    const base = defaultState();
-    state = Object.assign(base, remoteState, {
-      selectedNode: Object.assign(base.selectedNode, remoteState.selectedNode || {}),
-      draftAnswers: Object.assign(base.draftAnswers, remoteState.draftAnswers || {}),
-      safety: Object.assign(base.safety, remoteState.safety || {}),
-      exercises: Object.assign({}, base.exercises, remoteState.exercises || {})
-    });
+    state = mergeState(remoteState);
     saveState({ skipSync: true });
     initRender();
   }
@@ -123,1225 +174,1171 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  /* ==================== TEMA & NAVEGAÇÃO ==================== */
   function applyTheme() {
-    document.documentElement.setAttribute("data-theme", state.theme);
-    const btn = document.getElementById("btnTheme");
-    if (btn) btn.textContent = state.theme === "dark" ? "☀️" : "🌙";
+    const theme = state.theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "light" ? "#f7f8fa" : "#0d1117");
   }
 
-  function closeMobileDrawer() {
-    const d = document.getElementById("mobileDrawer");
-    const b = document.getElementById("mobileDrawerBackdrop");
-    const btn = document.getElementById("btnMobileMore");
-    if (d) d.classList.remove("open");
-    if (b) b.classList.remove("open");
-    if (btn) btn.setAttribute("aria-expanded", "false");
-  }
-
-  function switchTab(tabId) {
-    stopDiagramPlayer();
-    closeMobileDrawer();
-    let step = tabId;
-    let sub = null;
-    if (typeof LEGACY_TABS !== "undefined" && LEGACY_TABS[tabId]) {
-      step = LEGACY_TABS[tabId][0];
-      sub = LEGACY_TABS[tabId][1];
-    }
-    if (typeof STEPS !== "undefined" && !STEPS[step]) step = "entender";
-    document.querySelectorAll(".nav-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tab === step);
-    });
-    document.querySelectorAll(".mob-nav-btn[data-mobtab]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.mobtab === step);
-    });
+  /* ==================== GLOBAL NAVIGATION (3 ITEMS) ==================== */
+  function switchTab(tab) {
+    if (!["trilha", "registros", "consulta"].includes(tab)) tab = "trilha";
+    stopDiagramAudio();
+    activeTab = tab;
     document.querySelectorAll(".tab-panel").forEach((p) => {
-      p.classList.toggle("active", p.id === "tab-" + step);
+      p.classList.toggle("active", p.id === "tab-" + tab);
     });
-    if (sub && typeof showSubview === "function") showSubview(step, sub);
-    const mt = document.getElementById("mobileStepTitle");
-    if (mt && typeof STEPS !== "undefined") mt.textContent = STEPS[step] || "";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    document.querySelectorAll(".mob-btn[data-mobtab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mobtab === tab);
+    });
+    if (tab === "trilha") renderTrailView();
+    if (tab === "registros") renderRegistros();
+    if (tab === "consulta") renderConsultaSub(activeConsultaSub);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  /* ==================== HERO KPIs ==================== */
-  function countCompletedForDay(dayObj) {
-    if (!dayObj || !dayObj.habits) return 0;
+  function renderConsultaSub(sub) {
+    if (!["cenas", "exercicios", "testes", "plano", "biblioteca", "saude"].includes(sub)) sub = "cenas";
+    stopDiagramAudio();
+    activeConsultaSub = sub;
+    document.querySelectorAll("#consultaSubnav [data-csub]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.csub === sub);
+    });
+    document.querySelectorAll(".csub-panel").forEach((p) => {
+      p.classList.toggle("active", p.dataset.cpanel === sub);
+    });
+    if (sub === "cenas") {
+      renderPovStudio();
+      const mount = document.getElementById("consultaDiagramMount");
+      if (mount) mountDiagramWidget(mount, state.activeDiag || "memoria");
+    } else if (sub === "exercicios") {
+      renderConsultaExercises();
+    } else if (sub === "testes") {
+      renderConsultaTests();
+    } else if (sub === "plano") {
+      renderPhase();
+      renderIfThenList();
+      renderDomains();
+      renderCompoundChart();
+    } else if (sub === "biblioteca") {
+      renderScienceLibrary();
+      renderAuthorMatrix();
+    } else if (sub === "saude") {
+      loadSafetyFields();
+    }
+  }
+
+  /* ==================== DIA RUIM IN-PLACE SHEET ==================== */
+  function openBadDaySheet() {
+    const bd = document.getElementById("badDayBackdrop");
+    const sh = document.getElementById("badDaySheet");
+    const prev = document.getElementById("badDaySafetyPreview");
+    if (prev) {
+      const s = state.safety || {};
+      if (s.signals || s.coping || s.contacts) {
+        prev.innerHTML =
+          "<strong>Seu Plano de Segurança salvo:</strong>" +
+          (s.signals ? "<div>Sinais: " + escapeHtml(s.signals) + "</div>" : "") +
+          (s.coping ? "<div>Contenção: " + escapeHtml(s.coping) + "</div>" : "") +
+          (s.contacts ? "<div>Contatos: " + escapeHtml(s.contacts) + "</div>" : "");
+      } else {
+        prev.innerHTML = "Você ainda não preencheu seus contatos e sinais no Plano de Segurança.";
+      }
+    }
+    if (bd) bd.hidden = false;
+    if (sh) sh.hidden = false;
+  }
+
+  function closeBadDaySheet() {
+    const bd = document.getElementById("badDayBackdrop");
+    const sh = document.getElementById("badDaySheet");
+    if (bd) bd.hidden = true;
+    if (sh) sh.hidden = true;
+  }
+
+  /* ==================== VIDEO CHAPTERS & METADATA HELPER ==================== */
+  function attachVideoMetadata(videoEl, durEl, chaptersEl, videoObj) {
+    if (!videoEl) return;
+    const updateDur = () => {
+      if (durEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+        durEl.textContent = "Duração: " + formatDuration(videoEl.duration);
+      }
+    };
+    videoEl.addEventListener("loadedmetadata", updateDur);
+    if (videoEl.readyState >= 1) updateDur();
+
+    if (chaptersEl) {
+      const chs = Array.isArray(videoObj && videoObj.chapters) ? videoObj.chapters : [];
+      if (chs.length > 0) {
+        chaptersEl.hidden = false;
+        chaptersEl.innerHTML = chs.map((c) =>
+          '<button type="button" class="chapter-btn" data-seek="' + Number(c.t || 0) + '">' +
+          '<span class="chapter-time">' + escapeHtml(formatDuration(Number(c.t || 0)) || "0:00") + '</span>' +
+          '<span>' + escapeHtml(c.label || "") + '</span></button>'
+        ).join("");
+        chaptersEl.querySelectorAll("[data-seek]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            videoEl.currentTime = Number(btn.dataset.seek) || 0;
+            videoEl.play().catch(() => {});
+          });
+        });
+      } else {
+        chaptersEl.hidden = true;
+        chaptersEl.innerHTML = "";
+      }
+    }
+  }
+
+  /* ==================== TRILHA HOME & STAGE PLAYER ==================== */
+  function countStageDoneSteps(stageN) {
     let c = 0;
-    for (const h of DATA.TRACKER_HABITS) {
-      const v = dayObj.habits[h.id];
-      if (v === "min" || v === "target" || v === "pausa") c++;
+    for (let s = 1; s <= 5; s++) {
+      if (state.trail.completedSteps[stageN + "-" + s]) c++;
     }
     return c;
   }
 
-  function renderHeroKpis() {
-    const wrap = document.getElementById("heroKpis");
-    if (!wrap) return;
-    const todayRec = state.tracker[todayIso()];
-    const todayDone = countCompletedForDay(todayRec);
-    const lastPhq = [...state.testHistory].reverse().find((x) => x.testId === "phq9");
-    const lastGad = [...state.testHistory].reverse().find((x) => x.testId === "gad7");
-    const totalSources = DATA.ARTICLES.length + DATA.BOOKS.length;
+  function renderTrailView() {
+    const homeEl = document.getElementById("trailHome");
+    const playerEl = document.getElementById("stagePlayer");
+    if (!homeEl || !playerEl) return;
 
-    wrap.innerHTML = `
-      <div class="kpi-card">
-        <div class="kpi-label">Hoje (Protocolo)</div>
-        <div class="kpi-value">${todayDone}/6</div>
-        <div class="kpi-hint">Mínimo ou Alvo cumprido</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Último PHQ-9 / GAD-7</div>
-        <div class="kpi-value">${lastPhq ? lastPhq.total : "—"} / ${lastGad ? lastGad.total : "—"}</div>
-        <div class="kpi-hint">Medição quinzenal</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Planos Se → Então</div>
-        <div class="kpi-value">${state.ifThen.length}</div>
-        <div class="kpi-hint">Gatilhos automatizados</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Base Científica</div>
-        <div class="kpi-value">${totalSources}</div>
-        <div class="kpi-hint">${DATA.ARTICLES.length} artigos · ${DATA.BOOKS.length} livros</div>
-      </div>
-    `;
+    if (state.trail.inPlayer) {
+      homeEl.hidden = true;
+      playerEl.hidden = false;
+      renderStagePlayer();
+    } else {
+      playerEl.hidden = true;
+      homeEl.hidden = false;
+      renderTrailHome();
+    }
   }
 
-  /* ==================== ABA 1: 5 DIAGRAMAS + TIMERS ==================== */
-  let activeTimer = {
-    interval: null,
-    breathInterval: null,
-    remaining: 180,
-    total: 180,
-    running: false,
-    diagId: null,
-    breathPhase: "inhale"
-  };
+  function renderTrailHome() {
+    const stages = DATA.TRAIL_STAGES || [];
+    const curStageNum = Math.min(4, Math.max(1, Number(state.trail.stage) || 1));
+    const curStepNum = Math.min(5, Math.max(1, Number(state.trail.step) || 1));
+    const curStage = stages.find((s) => s.n === curStageNum) || stages[0];
 
-  function stopEmbeddedTimer() {
-    if (activeTimer.interval) clearInterval(activeTimer.interval);
-    if (activeTimer.breathInterval) clearInterval(activeTimer.breathInterval);
-    activeTimer.interval = null;
-    activeTimer.breathInterval = null;
-    activeTimer.running = false;
-  }
+    const doneStagesCount = stages.filter((s) => state.trail.completedStages[s.n]).length;
+    const totalStepsDone = Object.keys(state.trail.completedSteps || {}).filter((k) => state.trail.completedSteps[k]).length;
+    const pct = Math.min(100, Math.round((totalStepsDone / (stages.length * 5)) * 100));
 
-  function formatMMSS(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    const m = String(Math.floor(s / 60)).padStart(2, "0");
-    const r = String(s % 60).padStart(2, "0");
-    return m + ":" + r;
-  }
+    const resumeEl = document.getElementById("trailResumeCard");
+    if (resumeEl && curStage) {
+      const hasStarted = totalStepsDone > 0 || curStageNum > 1 || curStepNum > 1;
+      const allDone = doneStagesCount === stages.length;
+      const ctaText = allDone
+        ? "Revisar trilha · Etapa 1 →"
+        : hasStarted
+          ? "Continuar · Etapa " + curStage.n + " →"
+          : "Começar Etapa 1 →";
+      const subText = allDone
+        ? "Todas as 4 etapas concluídas. Você pode revisar qualquer etapa ou abrir seus registros."
+        : "Passo " + curStepNum + " de 5 · " + STEP_LABELS[curStepNum - 1].replace(/^[0-9]+\.\s*/, "");
 
-  function updateTimerDom() {
-    const disp = document.getElementById("embTimerDisplay");
-    if (disp) disp.textContent = formatMMSS(activeTimer.remaining);
-    const btn = document.getElementById("embTimerToggle");
-    if (btn) btn.textContent = activeTimer.running ? "Pausar" : "Iniciar";
-  }
+      resumeEl.innerHTML =
+        '<div class="resume-meta">' +
+          '<div>' +
+            '<div class="eyebrow">' + (allDone ? "Trilha concluída" : (hasStarted ? "De onde você parou" : "Próximo passo")) + '</div>' +
+            '<div class="resume-title">Etapa ' + curStage.n + ' — ' + escapeHtml(curStage.title) + '</div>' +
+            '<div class="resume-sub">' + escapeHtml(subText) + '</div>' +
+          '</div>' +
+          '<span class="player-progress-label">' + doneStagesCount + '/4 etapas</span>' +
+        '</div>' +
+        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="resume-actions">' +
+          '<button type="button" class="btn btn-primary" id="btnTrailResume">' + escapeHtml(ctaText) + '</button>' +
+          '<span class="muted">' + pct + '% da trilha</span>' +
+        '</div>';
 
-  function startBreathCycle() {
-    const circle = document.getElementById("breathCircle");
-    const label = document.getElementById("breathLabel");
-    if (!circle || !label) return;
-    let secInCycle = 0;
-    const tickBreath = () => {
-      const mod = secInCycle % 10;
-      if (mod < 4) {
-        circle.classList.add("inhale");
-        circle.classList.remove("exhale");
-        label.textContent = "Inspire lentamente pelo nariz (" + (4 - mod) + "s)";
-      } else {
-        circle.classList.remove("inhale");
-        circle.classList.add("exhale");
-        label.textContent = "Expire devagar pela boca (" + (10 - mod) + "s)";
+      const btn = document.getElementById("btnTrailResume");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          if (allDone) {
+            openStage(1, 1);
+          } else {
+            openStage(curStageNum, curStepNum);
+          }
+        });
       }
-      secInCycle++;
-    };
-    tickBreath();
-    activeTimer.breathInterval = setInterval(tickBreath, 1000);
-  }
-
-
-  /* ==================== MINI-PLAYER ANIMADO DOS 5 DIAGRAMAS ==================== */
-  let diagPlayer = {
-    playing: false,
-    paused: false,
-    stepIdx: 0,
-    timeout: null,
-    audioOn: false,
-    diagId: null,
-    visualRemaining: 0,
-    visualStartedAt: 0,
-    gapPending: false
-  };
-
-  /* ---- Narração com voz masculina calma pré-gerada (Kokoro-82M pm_alex, pt-BR, arquivos audio/<diag>-<passo>.mp3) ---- */
-  const TTS_RATE_KEY = "pdi_tts_rate";
-  const AUDIO_GAP_MS = 500;
-  let narrationAudio = null;     // um único elemento <audio> reutilizado (compatível com iPhone)
-  let preloadAudio = null;
-  let audioSessionId = 0;        // invalida callbacks de áudios antigos
-  let fallbackUtterance = null;  // referência viva do fallback speechSynthesis
-  let fallbackSessionId = 0;
-
-  function synth() {
-    return (typeof window !== "undefined" && window.speechSynthesis) ? window.speechSynthesis : null;
-  }
-
-  function getSpeechRate() {
-    const r = Number(state.speechRate);
-    if (r === 0.9 || r === 1 || r === 1.15) return r;
-    try {
-      const saved = parseFloat(localStorage.getItem(TTS_RATE_KEY) || "");
-      if (saved === 0.9 || saved === 1.15) return saved;
-    } catch (e) { /* ignore */ }
-    return 1;
-  }
-
-  function narrationSrc(diagId, idx) {
-    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=11";
-  }
-
-  function getNarrationAudio() {
-    if (!narrationAudio && typeof Audio !== "undefined") {
-      narrationAudio = new Audio();
-      narrationAudio.preload = "auto";
     }
-    return narrationAudio;
-  }
 
-  function stopFallbackSpeech() {
-    fallbackSessionId++;
-    fallbackUtterance = null;
-    try { const sy = synth(); if (sy) sy.cancel(); } catch (e) { /* ignore */ }
-  }
+    const pathEl = document.getElementById("trailPath");
+    if (pathEl) {
+      pathEl.innerHTML = stages.map((st) => {
+        const isDone = Boolean(state.trail.completedStages[st.n]);
+        const isCur = !isDone && st.n === curStageNum;
+        const doneSteps = countStageDoneSteps(st.n);
+        const statusText = isDone ? "Concluída" : (doneSteps > 0 ? doneSteps + "/5 passos" : "5 passos");
+        const cls = "trail-item" + (isDone ? " is-done" : (isCur ? " is-current" : ""));
+        return (
+          '<li class="' + cls + '">' +
+            '<button type="button" class="trail-item-btn" data-open-stage="' + st.n + '">' +
+              '<span class="trail-num" aria-hidden="true">' + (isDone ? "✓" : st.n) + '</span>' +
+              '<div>' +
+                '<div class="trail-item-title">' + escapeHtml(st.title) + '</div>' +
+                '<div class="trail-item-sub">' + escapeHtml(st.subtitle) + '</div>' +
+              '</div>' +
+              '<span class="trail-item-status">' + escapeHtml(statusText) + '</span>' +
+            '</button>' +
+          '</li>'
+        );
+      }).join("");
 
-  function releaseNarrationAudio() {
-    audioSessionId++;
-    const au = narrationAudio;
-    if (au) {
-      au.onended = null;
-      au.onerror = null;
-      try { au.pause(); } catch (e) { /* ignore */ }
-    }
-    stopFallbackSpeech();
-  }
-
-  function cancelSpeech() { releaseNarrationAudio(); }
-
-  function preloadNextStep(diag, tl, idx) {
-    if (idx + 1 >= tl.length || typeof Audio === "undefined") return;
-    try {
-      preloadAudio = new Audio();
-      preloadAudio.preload = "auto";
-      preloadAudio.src = narrationSrc(diag.id, idx + 1);
-      preloadAudio.load();
-    } catch (e) { /* ignore */ }
-  }
-
-  function clearPlayerTimeout() {
-    if (diagPlayer.timeout) { clearTimeout(diagPlayer.timeout); diagPlayer.timeout = null; }
-  }
-
-  /* Chamado quando a narração da etapa termina de verdade (evento ended) */
-  function onNarrationFinished(session) {
-    if (session !== audioSessionId) return;
-    if (!diagPlayer.playing || !diagPlayer.audioOn) return;
-    diagPlayer.gapPending = true;
-    clearPlayerTimeout();
-    diagPlayer.timeout = setTimeout(() => {
-      diagPlayer.timeout = null;
-      diagPlayer.gapPending = false;
-      advancePlayerStep();
-    }, AUDIO_GAP_MS);
-  }
-
-  /* Fallback: só usado se o .mp3 falhar (ex.: erro de rede) */
-  function fallbackSpeak(text, session) {
-    const sy = synth();
-    if (!sy || !text || typeof SpeechSynthesisUtterance === "undefined") {
-      onNarrationFinished(session);
-      return;
-    }
-    const fs = ++fallbackSessionId;
-    try {
-      sy.cancel();
-      const u = new SpeechSynthesisUtterance(String(text).replace(/\bIA\b/g, "inteligência artificial"));
-      u.lang = "pt-BR";
-      u.rate = getSpeechRate();
-      u.pitch = 0.95;
-      const voices = sy.getVoices ? sy.getVoices() : [];
-      const male = voices.find((v) => /pt/i.test(v.lang || "") && /antonio|daniel|felipe|humberto|male/i.test(v.name || ""));
-      const pt = male || voices.find((v) => /pt-br/i.test((v.lang || "").replace("_", "-")));
-      if (pt) u.voice = pt;
-      const done = () => { if (fs === fallbackSessionId) onNarrationFinished(session); };
-      u.onend = done;
-      u.onerror = (ev) => {
-        const err = ev && ev.error;
-        if (err === "interrupted" || err === "canceled") return;
-        done();
-      };
-      fallbackUtterance = u;
-      sy.speak(u);
-    } catch (e) {
-      onNarrationFinished(session);
-    }
-  }
-
-  function playStepNarration(diag, tl, idx, step, resume) {
-    const au = getNarrationAudio();
-    if (!au) { fallbackSpeak(step.speech || step.caption, audioSessionId); return; }
-    if (resume && narrationAudio && au.src && !au.ended && au.currentTime > 0) {
-      au.playbackRate = getSpeechRate();
-      const p = au.play();
-      if (p && p.catch) p.catch(() => { /* gesto necessário ou erro; usuário pode tocar de novo */ });
-      return;
-    }
-    releaseNarrationAudio();
-    const session = audioSessionId;
-    let failed = false;
-    const fail = () => {
-      if (failed || session !== audioSessionId) return;
-      failed = true;
-      fallbackSpeak(step.speech || step.caption, session);
-    };
-    au.onended = () => onNarrationFinished(session);
-    au.onerror = fail;
-    au.src = narrationSrc(diag.id, idx);
-    au.playbackRate = getSpeechRate();
-    try { au.currentTime = 0; } catch (e) { /* ignore */ }
-    const p = au.play();
-    if (p && p.catch) {
-      p.catch((err) => {
-        if (session !== audioSessionId) return;
-        if (err && err.name === "AbortError") return;
-        if (err && err.name === "NotAllowedError") {
-          showToast("Toque em Reproduzir para ouvir a narração.");
-          return;
-        }
-        fail();
+      pathEl.querySelectorAll("[data-open-stage]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const n = Number(btn.dataset.openStage) || 1;
+          const targetStep = (n === state.trail.stage && !state.trail.completedStages[n]) ? (state.trail.step || 1) : 1;
+          openStage(n, targetStep);
+        });
       });
     }
-    preloadNextStep(diag, tl, idx);
   }
 
-  function stopDiagramPlayer() {
-    clearPlayerTimeout();
-    diagPlayer.playing = false;
-    diagPlayer.paused = false;
-    diagPlayer.gapPending = false;
-    releaseNarrationAudio();
+  function openStage(stageN, stepN) {
+    stopDiagramAudio();
+    state.trail.stage = Math.min(4, Math.max(1, Number(stageN) || 1));
+    state.trail.step = Math.min(5, Math.max(1, Number(stepN) || 1));
+    state.trail.inPlayer = true;
+    saveState();
+    renderTrailView();
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function pauseDiagramPlayer() {
-    if (!diagPlayer.playing) return;
-    clearPlayerTimeout();
-    if (!diagPlayer.audioOn) {
-      const elapsed = Date.now() - diagPlayer.visualStartedAt;
-      diagPlayer.visualRemaining = Math.max(300, diagPlayer.visualRemaining - elapsed);
+  function exitStageToHome() {
+    stopDiagramAudio();
+    state.trail.inPlayer = false;
+    saveState();
+    renderTrailView();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function renderStagePlayer() {
+    const stages = DATA.TRAIL_STAGES || [];
+    const stageN = Math.min(4, Math.max(1, Number(state.trail.stage) || 1));
+    const stepN = Math.min(5, Math.max(1, Number(state.trail.step) || 1));
+    const stage = stages.find((s) => s.n === stageN) || stages[0];
+    if (!stage) return;
+
+    const progText = document.getElementById("stageProgressText");
+    const progFill = document.getElementById("stageProgressFill");
+    const dotsEl = document.getElementById("stageStepDots");
+    const contentEl = document.getElementById("stageStepContent");
+    const prevBtn = document.getElementById("btnStagePrev");
+    const nextBtn = document.getElementById("btnStageNext");
+
+    if (progText) progText.textContent = "Etapa " + stage.n + " · passo " + stepN + " de 5";
+    if (progFill) progFill.style.width = String(stepN * 20) + "%";
+
+    if (dotsEl) {
+      dotsEl.innerHTML = STEP_LABELS.map((lbl, idx) => {
+        const sNum = idx + 1;
+        const isActive = sNum === stepN;
+        const isDone = Boolean(state.trail.completedSteps[stage.n + "-" + sNum]);
+        return '<button type="button" class="step-dot' + (isActive ? " active" : "") + (isDone ? " done" : "") + '" role="tab" aria-selected="' + isActive + '" data-jump-step="' + sNum + '">' + escapeHtml(lbl) + '</button>';
+      }).join("");
+      dotsEl.querySelectorAll("[data-jump-step]").forEach((b) => {
+        b.addEventListener("click", () => {
+          openStage(stage.n, Number(b.dataset.jumpStep));
+        });
+      });
     }
-    if (narrationAudio) { try { narrationAudio.pause(); } catch (e) { /* ignore */ } }
-    try { const sy = synth(); if (sy && sy.speaking) sy.pause(); } catch (e) { /* ignore */ }
-    diagPlayer.playing = false;
-    diagPlayer.paused = true;
+
+    if (prevBtn) {
+      prevBtn.textContent = stepN === 1 ? "← Trilha" : "← Voltar";
+    }
+    if (nextBtn) {
+      nextBtn.textContent = stepN < 5 ? "Continuar →" : (stage.close.nextLabel + " →");
+    }
+
+    if (!contentEl) return;
+    if (stepN === 1) renderStepVideo(contentEl, stage);
+    else if (stepN === 2) renderStepTruth(contentEl, stage);
+    else if (stepN === 3) renderStepWhy(contentEl, stage);
+    else if (stepN === 4) renderStepPractice(contentEl, stage);
+    else if (stepN === 5) renderStepClose(contentEl, stage);
   }
 
-  function resumeDiagramPlayer() {
-    if (!diagPlayer.paused) return;
-    diagPlayer.paused = false;
-    diagPlayer.playing = true;
-    if (diagPlayer.audioOn) {
-      if (diagPlayer.gapPending) {
-        diagPlayer.gapPending = false;
-        advancePlayerStep();
+  function renderStepVideo(container, stage) {
+    const vid = (DATA.POV_VIDEOS || []).find((v) => v.id === stage.videoId) || (DATA.POV_VIDEOS || [])[0];
+    container.innerHTML =
+      '<div class="step-head">' +
+        '<p class="eyebrow">Etapa ' + stage.n + ' · O que acontece</p>' +
+        '<h2>' + escapeHtml(stage.title) + '</h2>' +
+        '<p class="muted">' + escapeHtml(stage.subtitle) + '</p>' +
+      '</div>' +
+      '<div class="video-frame">' +
+        '<video id="stageVideoPlayer" controls playsinline preload="metadata" poster="' + escapeHtml(vid.poster) + '">' +
+          '<source src="' + escapeHtml(vid.src) + '" type="video/mp4" />' +
+        '</video>' +
+      '</div>' +
+      '<div class="video-meta-row">' +
+        '<span>' + escapeHtml(stage.videoContext) + '</span>' +
+        '<span class="mono-dur" id="stageVideoDuration"></span>' +
+      '</div>' +
+      (vid.epistemicTag ? '<div class="epistemic-note">' + escapeHtml(vid.epistemicTag) + '</div>' : '') +
+      '<div id="stageVideoChapters" class="chapter-list" hidden></div>';
+
+    attachVideoMetadata(
+      document.getElementById("stageVideoPlayer"),
+      document.getElementById("stageVideoDuration"),
+      document.getElementById("stageVideoChapters"),
+      vid
+    );
+  }
+
+  function renderStepTruth(container, stage) {
+    const lines = stage.truth.lines || [];
+    const shown = Math.min(lines.length, Math.max(1, truthRevealMap[stage.n] || 1));
+    truthRevealMap[stage.n] = shown;
+    const savedList = Array.isArray(state.truthAnswers[stage.n]) ? state.truthAnswers[stage.n] : [];
+    const latestSaved = savedList.length ? savedList[savedList.length - 1] : null;
+
+    let linesHtml = "";
+    for (let i = 0; i < shown; i++) {
+      const item = lines[i];
+      const isLatest = i === shown - 1;
+      linesHtml +=
+        '<div class="truth-line' + (isLatest ? " is-latest" : "") + '">' +
+          '<div class="truth-label">' + escapeHtml(item.label) + '</div>' +
+          '<p class="truth-text">' + escapeHtml(item.text) + '</p>' +
+        '</div>';
+    }
+
+    const revealBarHtml = shown < lines.length
+      ? '<div class="truth-reveal-bar">' +
+          '<button type="button" class="btn" id="btnNextTruthLine">Próxima linha (' + (shown + 1) + '/' + lines.length + ')</button>' +
+          '<button type="button" class="text-link" id="btnRevealAllTruth">Mostrar todas</button>' +
+        '</div>'
+      : '';
+
+    container.innerHTML =
+      '<div class="step-head">' +
+        '<p class="eyebrow">Etapa ' + stage.n + ' · A verdade</p>' +
+        '<h2>Sem suavizar os fatos</h2>' +
+        '<p class="muted">' + escapeHtml(stage.truth.intro) + '</p>' +
+      '</div>' +
+      '<div class="truth-list">' + linesHtml + '</div>' +
+      revealBarHtml +
+      '<div class="truth-question-box">' +
+        '<div class="eyebrow">Sua resposta por escrito</div>' +
+        '<p class="truth-question-text">' + escapeHtml(stage.truth.question) + '</p>' +
+        '<textarea id="truthAnswerInput" rows="3" placeholder="' + escapeHtml(stage.truth.placeholder) + '">' + escapeHtml(latestSaved ? latestSaved.text : "") + '</textarea>' +
+        '<div class="row-actions" style="margin-top:0.75rem;">' +
+          '<button type="button" class="btn" id="btnSaveTruthAnswer">Salvar resposta</button>' +
+          '<span class="saved-note" id="truthSavedNote">' + (latestSaved ? "Salvo em " + escapeHtml(latestSaved.date) : "") + '</span>' +
+        '</div>' +
+      '</div>';
+
+    const nextLineBtn = document.getElementById("btnNextTruthLine");
+    if (nextLineBtn) {
+      nextLineBtn.addEventListener("click", () => {
+        truthRevealMap[stage.n] = shown + 1;
+        renderStepTruth(container, stage);
+      });
+    }
+    const allBtn = document.getElementById("btnRevealAllTruth");
+    if (allBtn) {
+      allBtn.addEventListener("click", () => {
+        truthRevealMap[stage.n] = lines.length;
+        renderStepTruth(container, stage);
+      });
+    }
+    const saveBtn = document.getElementById("btnSaveTruthAnswer");
+    if (saveBtn) {
+      saveBtn.addEventListener("click", () => {
+        const input = document.getElementById("truthAnswerInput");
+        const val = input ? input.value.trim() : "";
+        if (!val) {
+          showToast("Escreva sua resposta antes de salvar.");
+          return;
+        }
+        if (!Array.isArray(state.truthAnswers[stage.n])) state.truthAnswers[stage.n] = [];
+        state.truthAnswers[stage.n].push({ date: todayIso(), text: val });
+        saveState();
+        const noteEl = document.getElementById("truthSavedNote");
+        if (noteEl) noteEl.textContent = "Salvo em " + todayIso() + " (" + state.truthAnswers[stage.n].length + " registro(s))";
+        showToast("Resposta salva.");
+      });
+    }
+  }
+
+  function renderStepWhy(container, stage) {
+    const why = stage.why;
+    const ideasHtml = (why.ideas || []).map((id) =>
+      '<div class="idea-item"><strong>' + escapeHtml(id.title) + '</strong><p>' + escapeHtml(id.text) + '</p></div>'
+    ).join("");
+
+    const artItems = (why.articleIdx || []).map((i) => DATA.ARTICLES[i]).filter(Boolean);
+    const bookItems = (why.bookIdx || []).map((i) => DATA.BOOKS[i]).filter(Boolean);
+    const sourcesHtml = []
+      .concat(artItems.map((a) => '<li><strong>' + escapeHtml(a.authors) + ' (' + a.year + ').</strong> ' + escapeHtml(a.title) + ' — ' + escapeHtml(a.venue) + '</li>'))
+      .concat(bookItems.map((b) => '<li><strong>' + escapeHtml(b.authors) + ' (' + b.year + ').</strong> ' + escapeHtml(b.title) + ' — ' + escapeHtml(b.evidencia || b.venue) + '</li>'))
+      .join("");
+
+    container.innerHTML =
+      '<div class="step-head">' +
+        '<p class="eyebrow">Etapa ' + stage.n + ' · Por que acontece</p>' +
+        '<h2>O mecanismo em 3 pontos</h2>' +
+        '<p class="muted">' + escapeHtml(why.intro) + '</p>' +
+        (why.epistemicTag ? '<div class="epistemic-note">' + escapeHtml(why.epistemicTag) + '</div>' : '') +
+      '</div>' +
+      '<div class="idea-list">' + ideasHtml + '</div>' +
+      '<div id="stageDiagramMount"></div>' +
+      '<details class="inline-details">' +
+        '<summary>Fontes desta etapa (' + (artItems.length + bookItems.length) + ' referências)</summary>' +
+        '<ul class="source-list">' + sourcesHtml + '</ul>' +
+      '</details>';
+
+    const diagMount = document.getElementById("stageDiagramMount");
+    if (diagMount) mountDiagramWidget(diagMount, why.diagramId);
+  }
+
+  function renderStepPractice(container, stage) {
+    const def = EXERCISES.getById(stage.practice.exerciseId);
+    container.innerHTML =
+      '<div class="step-head">' +
+        '<p class="eyebrow">Etapa ' + stage.n + ' · Praticar aqui</p>' +
+        '<h2>' + escapeHtml(def ? def.title.replace(/^[0-9]+\.\s*/, "") : "Prática") + '</h2>' +
+        '<p class="muted">' + escapeHtml(stage.practice.intro) + '</p>' +
+      '</div>' +
+      '<div id="stageExerciseMount"></div>';
+
+    const exMount = document.getElementById("stageExerciseMount");
+    if (exMount && def) {
+      mountExerciseWidget(exMount, def.id, { inline: true });
+    }
+  }
+
+  function renderStepClose(container, stage) {
+    const cl = stage.close;
+    const isChecked = state.trail.todayActionDone[stage.n] === todayIso();
+
+    container.innerHTML =
+      '<div class="step-head">' +
+        '<p class="eyebrow">Etapa ' + stage.n + ' · Fechamento</p>' +
+        '<h2>Um passo concreto para hoje</h2>' +
+        '<p class="muted">Sem prometer uma semana perfeita. Só uma ação verificável hoje.</p>' +
+      '</div>' +
+      '<div class="action-box">' +
+        '<div class="eyebrow">' + escapeHtml(cl.actionTitle) + '</div>' +
+        '<p>' + escapeHtml(cl.actionText) + '</p>' +
+        '<label class="action-check-label">' +
+          '<input type="checkbox" id="stageTodayActionCheck"' + (isChecked ? " checked" : "") + ' />' +
+          '<span>Compromisso de hoje registrado</span>' +
+        '</label>' +
+      '</div>' +
+      '<details class="inline-details" id="stageCloseTestDetails">' +
+        '<summary>' + escapeHtml(cl.testPrompt) + '</summary>' +
+        '<div id="stageInlineTestMount" style="margin-top:1rem;"></div>' +
+      '</details>';
+
+    const chk = document.getElementById("stageTodayActionCheck");
+    if (chk) {
+      chk.addEventListener("change", () => {
+        if (chk.checked) {
+          state.trail.todayActionDone[stage.n] = todayIso();
+          showToast("Ação de hoje marcada.");
+        } else {
+          delete state.trail.todayActionDone[stage.n];
+        }
+        saveState();
+      });
+    }
+
+    const det = document.getElementById("stageCloseTestDetails");
+    if (det && cl.testId) {
+      det.addEventListener("toggle", () => {
+        if (det.open) {
+          const m = document.getElementById("stageInlineTestMount");
+          if (m && !m.dataset.loaded) {
+            m.dataset.loaded = "1";
+            mountTestWidget(m, cl.testId);
+          }
+        }
+      });
+    }
+  }
+
+  function handleStagePrev() {
+    const stageN = Number(state.trail.stage) || 1;
+    const stepN = Number(state.trail.step) || 1;
+    if (stepN <= 1) {
+      exitStageToHome();
+    } else {
+      openStage(stageN, stepN - 1);
+    }
+  }
+
+  function handleStageNext() {
+    const stageN = Number(state.trail.stage) || 1;
+    const stepN = Number(state.trail.step) || 1;
+
+    // Auto-save truth answer if user typed something on step 2 without clicking "Salvar resposta"
+    if (stepN === 2) {
+      const inp = document.getElementById("truthAnswerInput");
+      if (inp && inp.value.trim()) {
+        const list = Array.isArray(state.truthAnswers[stageN]) ? state.truthAnswers[stageN] : [];
+        const last = list.length ? list[list.length - 1] : null;
+        if (!last || last.text !== inp.value.trim()) {
+          list.push({ date: todayIso(), text: inp.value.trim() });
+          state.truthAnswers[stageN] = list;
+        }
+      }
+    }
+
+    state.trail.completedSteps[stageN + "-" + stepN] = true;
+
+    if (stepN < 5) {
+      openStage(stageN, stepN + 1);
+    } else {
+      state.trail.completedStages[stageN] = true;
+      if (stageN < 4) {
+        saveState();
+        showToast("Etapa " + stageN + " concluída. Seguindo para a Etapa " + (stageN + 1) + ".");
+        openStage(stageN + 1, 1);
+      } else {
+        state.trail.inPlayer = false;
+        saveState();
+        showToast("Trilha das 4 etapas concluída.");
+        switchTab("registros");
+      }
+    }
+  }
+
+  /* ==================== REUSABLE DIAGRAM WIDGET (SVG + 53 MP3s) ==================== */
+  function mountDiagramWidget(container, diagId) {
+    stopDiagramAudio();
+    const diag = DIAGRAMS[diagId] || DIAGRAMS.memoria;
+    if (!diag) return;
+
+    let playing = false;
+    let stepIdx = 0;
+    let selectedNodeId = state.selectedNode[diag.id] || diag.defaultNode;
+
+    function render() {
+      const tl = diag.timeline || [];
+      const curStep = tl[stepIdx] || tl[0];
+      const node = (diag.nodes && diag.nodes[selectedNodeId]) || Object.values(diag.nodes || {})[0];
+      const svgHtml = diag.renderSvg(selectedNodeId, playing);
+
+      container.innerHTML =
+        '<div class="diagram-widget">' +
+          '<div class="diagram-head">' +
+            '<div>' +
+              '<h3>' + escapeHtml(diag.title) + '</h3>' +
+              (diag.epistemicTag ? '<span class="epistemic-note">' + escapeHtml(diag.epistemicTag) + '</span>' : '') +
+            '</div>' +
+            '<span class="player-progress-label">' + (stepIdx + 1) + '/' + tl.length + '</span>' +
+          '</div>' +
+          '<div class="diagram-svg-wrap">' + svgHtml + '</div>' +
+          '<div class="diagram-controls">' +
+            '<button type="button" class="btn btn-sm" data-dact="play">' + (playing ? "Pausar narração" : "Ouvir cena") + '</button>' +
+            '<button type="button" class="btn btn-sm btn-ghost" data-dact="prev">← Passo</button>' +
+            '<button type="button" class="btn btn-sm btn-ghost" data-dact="next">Passo →</button>' +
+          '</div>' +
+          (curStep ? '<p class="diagram-caption">' + escapeHtml(curStep.caption) + '</p>' : '') +
+          (node ? (
+            '<div class="diagram-detail">' +
+              '<h4>' + escapeHtml(node.title) + '</h4>' +
+              '<p class="muted">' + escapeHtml(node.mechanism) + '</p>' +
+              (node.evidence ? '<p class="muted" style="font-size:0.86rem;">Fonte: ' + escapeHtml(node.evidence) + '</p>' : '') +
+            '</div>'
+          ) : '') +
+        '</div>';
+
+      container.querySelectorAll("[data-node]").forEach((g) => {
+        g.addEventListener("click", () => {
+          selectedNodeId = g.getAttribute("data-node");
+          state.selectedNode[diag.id] = selectedNodeId;
+          const matchIdx = tl.findIndex((t) => t.nodeId === selectedNodeId);
+          if (matchIdx >= 0) stepIdx = matchIdx;
+          saveState();
+          render();
+        });
+      });
+
+      const playBtn = container.querySelector('[data-dact="play"]');
+      const prevBtn = container.querySelector('[data-dact="prev"]');
+      const nextBtn = container.querySelector('[data-dact="next"]');
+
+      if (playBtn) {
+        playBtn.addEventListener("click", () => {
+          if (playing) {
+            stopDiagramAudio();
+            playing = false;
+            render();
+          } else {
+            playing = true;
+            playStep(stepIdx);
+          }
+        });
+      }
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          stopDiagramAudio();
+          playing = false;
+          stepIdx = (stepIdx - 1 + tl.length) % tl.length;
+          selectedNodeId = tl[stepIdx].nodeId;
+          render();
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          stopDiagramAudio();
+          playing = false;
+          stepIdx = (stepIdx + 1) % tl.length;
+          selectedNodeId = tl[stepIdx].nodeId;
+          render();
+        });
+      }
+    }
+
+    function playStep(idx) {
+      const tl = diag.timeline || [];
+      if (idx >= tl.length) {
+        playing = false;
+        render();
         return;
       }
-      const sy = synth();
-      if (sy && sy.paused && fallbackUtterance) { try { sy.resume(); } catch (e) { /* ignore */ } renderDiagram(); return; }
-      const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
-      const tl = diag.timeline || [];
-      playStepNarration(diag, tl, diagPlayer.stepIdx, tl[diagPlayer.stepIdx] || {}, true);
-      renderPovStudio();
-    renderDiagram();
-    } else {
-      scheduleVisualTimer(diagPlayer.visualRemaining || 4200);
-      renderDiagram();
-    }
-  }
-
-  function advancePlayerStep() {
-    const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
-    const tl = diag.timeline || [];
-    if (!diagPlayer.playing) return;
-    if (diagPlayer.stepIdx + 1 < tl.length) {
-      diagPlayer.stepIdx++;
-      schedulePlayerStep();
-    } else {
-      stopDiagramPlayer();
-      renderDiagram();
-      showToast("Explicação concluída!");
-    }
-  }
-
-  function scheduleVisualTimer(ms) {
-    clearPlayerTimeout();
-    diagPlayer.visualRemaining = ms;
-    diagPlayer.visualStartedAt = Date.now();
-    diagPlayer.timeout = setTimeout(() => {
-      diagPlayer.timeout = null;
-      advancePlayerStep();
-    }, ms);
-  }
-
-  function schedulePlayerStep() {
-    const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
-    const tl = diag.timeline || [];
-    if (!tl.length || !diagPlayer.playing) return;
-    clearPlayerTimeout();
-    diagPlayer.gapPending = false;
-    const idx = Math.max(0, Math.min(diagPlayer.stepIdx, tl.length - 1));
-    const step = tl[idx] || tl[0];
-    state.selectedNode[diag.id] = step.nodeId;
-    renderDiagram();
-    if (diagPlayer.audioOn) {
-      // avança somente no evento ended do .mp3 (+ pausa natural de 500 ms)
-      playStepNarration(diag, tl, idx, step, false);
-    } else {
-      releaseNarrationAudio();
-      scheduleVisualTimer(step.durationMs || 4200);
-    }
-  }
-
-  function renderDiagramPlayer(diag) {
-    const bar = document.getElementById("diagramPlayer");
-    if (!bar) return;
-    const tl = diag.timeline || [];
-    if (!tl.length) { bar.innerHTML = ""; return; }
-    if (diagPlayer.diagId !== diag.id) {
-      stopDiagramPlayer();
-      diagPlayer.diagId = diag.id;
-      diagPlayer.stepIdx = 0;
-    }
-    const selNode = state.selectedNode[diag.id] || diag.defaultNode;
-    const matchedIdx = tl.findIndex((s) => s.nodeId === selNode);
-    if (!diagPlayer.playing && !diagPlayer.paused && matchedIdx >= 0) {
-      diagPlayer.stepIdx = matchedIdx;
-    }
-    const idx = Math.max(0, Math.min(diagPlayer.stepIdx, tl.length - 1));
-    const cur = tl[idx];
-    const pct = Math.round(((idx + 1) / tl.length) * 100);
-    const rate = getSpeechRate();
-    const playLabel = diagPlayer.playing ? "⏸ Pausar" : (diagPlayer.paused ? "▶ Retomar" : "▶ Reproduzir");
-
-    let html = '<div class="player-controls">';
-    html += '<button class="btn btn-primary" id="btnPlayerPlay">' + playLabel + '</button>';
-    html += '<button class="btn" id="btnPlayerPrev" title="Passo anterior"' + (idx === 0 ? " disabled" : "") + '>⏮</button>';
-    html += '<button class="btn" id="btnPlayerNext" title="Próximo passo"' + (idx >= tl.length - 1 ? " disabled" : "") + '>⏭</button>';
-    html += '<button class="btn btn-ghost" id="btnPlayerRestart" title="Reiniciar">↺</button>';
-    html += '<button class="btn ' + (diagPlayer.audioOn ? "btn-emerald" : "btn-ghost") + '" id="btnPlayerAudio" title="Narração com voz neural masculina em português">' + (diagPlayer.audioOn ? "🔊 Voz IA (Professor) ON" : "🔇 Voz IA OFF") + '</button>';
-    html += '<span class="badge badge-voice-prof" title="Narração gerada por IA com voz masculina calma em português do Brasil">Voz IA · Professor</span>';
-    html += '<select class="player-select" id="playerTtsRate" aria-label="Velocidade da narração" title="Velocidade da narração">';
-    html += '<option value="0.9"' + (rate === 0.9 ? " selected" : "") + '>0.9x</option>';
-    html += '<option value="1"' + (rate === 1 ? " selected" : "") + '>1.0x</option>';
-    html += '<option value="1.15"' + (rate === 1.15 ? " selected" : "") + '>1.15x</option>';
-    html += '</select>';
-    html += '<span class="badge badge-sky" style="margin-left:auto;">' + (idx + 1) + ' / ' + tl.length + '</span>';
-    html += '</div>';
-    html += '<div class="player-progress"><div class="player-progress-fill" style="width:' + pct + '%;"></div></div>';
-    html += '<div class="player-caption">' + escapeHtml(cur.caption) + '</div>';
-    bar.innerHTML = html;
-
-    const playBtn = document.getElementById("btnPlayerPlay");
-    const prevBtn = document.getElementById("btnPlayerPrev");
-    const nextBtn = document.getElementById("btnPlayerNext");
-    const restBtn = document.getElementById("btnPlayerRestart");
-    const audBtn = document.getElementById("btnPlayerAudio");
-    const rateSel = document.getElementById("playerTtsRate");
-
-    if (playBtn) {
-      playBtn.addEventListener("click", () => {
-        if (diagPlayer.playing) {
-          pauseDiagramPlayer();
-          renderDiagram();
-        } else if (diagPlayer.paused) {
-          resumeDiagramPlayer();
-        } else {
-          if (diagPlayer.stepIdx >= tl.length - 1) diagPlayer.stepIdx = 0;
-          diagPlayer.playing = true;
-          schedulePlayerStep();
-        }
+      stepIdx = idx;
+      selectedNodeId = tl[idx].nodeId;
+      render();
+      const audio = new Audio("audio/" + diag.id + "-" + idx + ".mp3?v=" + ASSET_V);
+      activeAudio = audio;
+      activeAudioStopCb = () => { playing = false; };
+      audio.onended = () => {
+        if (playing) playStep(idx + 1);
+      };
+      audio.onerror = () => {
+        playing = false;
+        render();
+      };
+      audio.play().catch(() => {
+        playing = false;
+        render();
       });
     }
-    const jumpTo = (newIdx) => {
-      const wasPlaying = diagPlayer.playing;
-      const wasPaused = diagPlayer.paused;
-      stopDiagramPlayer();
-      diagPlayer.stepIdx = newIdx;
-      state.selectedNode[diag.id] = tl[newIdx].nodeId;
-      if (wasPlaying) {
-        diagPlayer.playing = true;
-        schedulePlayerStep();
-      } else if (wasPaused) {
-        diagPlayer.paused = true;
-        renderDiagram();
-      } else {
-        renderDiagram();
-        if (diagPlayer.audioOn) playStepNarration(diag, tl, newIdx, tl[newIdx], false);
-      }
-    };
-    if (prevBtn) prevBtn.addEventListener("click", () => jumpTo(Math.max(0, idx - 1)));
-    if (nextBtn) nextBtn.addEventListener("click", () => jumpTo(Math.min(tl.length - 1, idx + 1)));
-    if (restBtn) {
-      restBtn.addEventListener("click", () => {
-        stopDiagramPlayer();
-        diagPlayer.stepIdx = 0;
-        state.selectedNode[diag.id] = tl[0].nodeId;
-        renderDiagram();
-      });
-    }
-    if (audBtn) {
-      audBtn.addEventListener("click", () => {
-        const wasPlaying = diagPlayer.playing;
-        diagPlayer.audioOn = !diagPlayer.audioOn;
-        if (diagPlayer.paused) {
-          stopDiagramPlayer();
-          renderDiagram();
-          return;
-        }
-        if (wasPlaying) {
-          clearPlayerTimeout();
-          releaseNarrationAudio();
-          schedulePlayerStep();
-        } else {
-          if (!diagPlayer.audioOn) releaseNarrationAudio();
-          else playStepNarration(diag, tl, idx, cur, false);
-          renderDiagramPlayer(diag);
-        }
-      });
-    }
-    if (rateSel) {
-      rateSel.addEventListener("change", () => {
-        const r = parseFloat(rateSel.value);
-        state.speechRate = (r === 0.9 || r === 1.15) ? r : 1;
-        try { localStorage.setItem(TTS_RATE_KEY, String(state.speechRate)); } catch (e) { /* ignore */ }
-        saveState();
-        if (narrationAudio) narrationAudio.playbackRate = state.speechRate;
-      });
-    }
+
+    render();
   }
 
-  function renderDiagram() {
-    const diag = DIAGRAMS[state.activeDiag] || DIAGRAMS.ciclo;
-    const sel = state.selectedNode[diag.id] || diag.defaultNode;
-    const node = diag.nodes[sel] || diag.nodes[diag.defaultNode];
+  /* ==================== REUSABLE EXERCISE WIDGET ==================== */
+  function mountExerciseWidget(container, exId, opts) {
+    const def = EXERCISES.getById(exId) || EXERCISES.DEFINITIONS[0];
+    if (!def) return;
+    const inline = Boolean(opts && opts.inline);
 
-    document.querySelectorAll(".diag-tab").forEach((b) => {
-      b.classList.toggle("active", b.dataset.diag === diag.id);
-    });
+    function render() {
+      const entries = Array.isArray(state.exercises[def.id]) ? state.exercises[def.id] : [];
+      const fieldsHtml = def.fields.map((f) => {
+        const fid = "exf-" + def.id + "-" + f.key + (inline ? "-inl" : "");
+        const ctrl = f.type === "textarea"
+          ? '<textarea id="' + fid + '" data-exkey="' + escapeHtml(f.key) + '" rows="2" placeholder="' + escapeHtml(f.placeholder || "") + '"></textarea>'
+          : '<input type="text" id="' + fid + '" data-exkey="' + escapeHtml(f.key) + '" placeholder="' + escapeHtml(f.placeholder || "") + '" />';
+        return '<div><label for="' + fid + '">' + escapeHtml(f.label) + '</label>' + ctrl + '</div>';
+      }).join("");
 
-    const stage = document.getElementById("diagramStage");
-    if (stage) {
-      stage.innerHTML = `
-        <div style="margin-bottom:0.65rem;">
-          <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
-            <strong style="font-size:0.96rem;">${escapeHtml(diag.title)}</strong>
-            ${diag.epistemicTag ? `<span class="badge badge-amber">${escapeHtml(diag.epistemicTag)}</span>` : ""}
-          </div>
-          <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.15rem;">${escapeHtml(diag.subtitle)}</div>
-          ${diag.epistemicNote ? `<div style="margin-top:0.45rem;padding:0.45rem 0.65rem;border-radius:8px;background:var(--accent-soft);border:1px solid var(--border-strong);font-size:0.78rem;color:var(--text);">${escapeHtml(diag.epistemicNote)}</div>` : ""}
-        </div>
-        ${diag.renderSvg(sel, diagPlayer.playing)}
-      `;
-      stage.querySelectorAll(".svg-node").forEach((el) => {
-        el.addEventListener("click", () => {
-          stopDiagramPlayer();
-          state.selectedNode[diag.id] = el.dataset.node;
+      const entriesHtml = inline && entries.length
+        ? '<div class="ex-entry-list">' +
+            '<div class="eyebrow">Registros salvos (' + entries.length + ')</div>' +
+            entries.slice(-3).reverse().map((ent) => {
+              const vals = def.fields.map((f) => {
+                const v = ent.values && ent.values[f.key];
+                return v ? '<div><strong>' + escapeHtml(f.label.replace(/:$/, "")) + ':</strong> ' + escapeHtml(v) + '</div>' : '';
+              }).join("");
+              return '<div class="ex-entry-item"><div class="ex-entry-date">' + escapeHtml(ent.date || "—") + '</div>' + vals + '</div>';
+            }).join("") +
+          '</div>'
+        : '';
+
+      container.innerHTML =
+        (!inline ? '<div class="eyebrow">' + escapeHtml(def.citation || "") + '</div><h3>' + escapeHtml(def.title) + '</h3><p class="muted" style="margin:0.4rem 0 1rem;">' + escapeHtml(def.intro) + '</p>' : '') +
+        '<form class="ex-form-stack" data-exform="' + escapeHtml(def.id) + '">' +
+          fieldsHtml +
+          '<div class="row-actions">' +
+            '<button type="submit" class="btn ' + (inline ? "" : "btn-primary") + '">Salvar registro</button>' +
+            '<span class="saved-note" data-exstatus></span>' +
+          '</div>' +
+        '</form>' +
+        entriesHtml;
+
+      const form = container.querySelector("form[data-exform]");
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const values = {};
+          let hasAny = false;
+          form.querySelectorAll("[data-exkey]").forEach((el) => {
+            const v = el.value.trim();
+            values[el.dataset.exkey] = v;
+            if (v) hasAny = true;
+          });
+          if (!hasAny) {
+            showToast("Preencha ao menos um campo antes de salvar.");
+            return;
+          }
+          if (!Array.isArray(state.exercises[def.id])) state.exercises[def.id] = [];
+          state.exercises[def.id].push({ date: todayIso(), values });
           saveState();
-          renderDiagram();
-        });
-      });
-    }
-    renderDiagramPlayer(diag);
-
-    const insp = document.getElementById("diagramInspector");
-    if (!insp) return;
-
-    if (activeTimer.diagId !== diag.id) {
-      stopEmbeddedTimer();
-      activeTimer.diagId = diag.id;
-      if (diag.timer) {
-        activeTimer.total = diag.timer.presets[0].seconds;
-        activeTimer.remaining = activeTimer.total;
-      }
-    }
-
-    let timerHtml = "";
-    if (diag.timer) {
-      const presetBtns = diag.timer.presets
-        .map(
-          (p) =>
-            `<button class="btn btn-ghost" data-tpreset="${p.seconds}">${escapeHtml(p.label)}</button>`
-        )
-        .join("");
-      timerHtml = `
-        <div class="timer-box">
-          <div style="font-size:0.78rem;font-family:var(--font-mono);color:var(--sky);font-weight:700;text-transform:uppercase;">${escapeHtml(diag.timer.label)}</div>
-          <div class="timer-display" id="embTimerDisplay">${formatMMSS(activeTimer.remaining)}</div>
-          ${
-            diag.timer.withBreath
-              ? `<div class="breath-ring-wrap">
-                   <div class="breath-circle" id="breathCircle"></div>
-                   <div style="font-size:0.84rem;color:var(--text-muted);" id="breathLabel">Clique em Iniciar para guiar respiração 4s inspirar · 6s expirar.</div>
-                 </div>`
-              : ""
-          }
-          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.5rem;">
-            <button class="btn btn-primary" id="embTimerToggle">${activeTimer.running ? "Pausar" : "Iniciar"}</button>
-            <button class="btn" id="embTimerReset">Zerar</button>
-            ${presetBtns}
-          </div>
-        </div>
-      `;
-    }
-
-    insp.innerHTML = `
-      <span class="badge ${node.badgeClass || "badge-sky"}">${escapeHtml(node.badge)}</span>
-      <h3 style="margin:0.5rem 0 0.45rem;">${escapeHtml(node.title)}</h3>
-      <p style="font-size:0.89rem;margin:0 0 0.65rem;"><strong>Mecanismo:</strong> ${escapeHtml(node.mechanism)}</p>
-      <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 0.7rem;"><strong>${escapeHtml(node.evidenceLabel || "Evidência")}:</strong> ${escapeHtml(node.evidence)}</p>
-      <div style="font-size:0.76rem;font-family:var(--font-mono);color:var(--emerald);font-weight:700;text-transform:uppercase;">Como aplicar agora</div>
-      <ol class="inspector-step-list">
-        ${node.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
-      </ol>
-      ${timerHtml}
-    `;
-
-    if (diag.timer) {
-      const toggleBtn = document.getElementById("embTimerToggle");
-      const resetBtn = document.getElementById("embTimerReset");
-      if (toggleBtn) {
-        toggleBtn.addEventListener("click", () => {
-          if (activeTimer.running) {
-            stopEmbeddedTimer();
-            updateTimerDom();
-          } else {
-            if (activeTimer.remaining <= 0) activeTimer.remaining = activeTimer.total;
-            activeTimer.running = true;
-            if (diag.timer.withBreath) startBreathCycle();
-            activeTimer.interval = setInterval(() => {
-              activeTimer.remaining--;
-              if (activeTimer.remaining <= 0) {
-                activeTimer.remaining = 0;
-                stopEmbeddedTimer();
-                showToast("Bloco concluído! Registre no Rastreador.");
-              }
-              updateTimerDom();
-            }, 1000);
-            updateTimerDom();
-          }
+          showToast("Exercício salvo.");
+          if (opts && typeof opts.onSaved === "function") opts.onSaved();
+          render();
         });
       }
-      if (resetBtn) {
-        resetBtn.addEventListener("click", () => {
-          stopEmbeddedTimer();
-          activeTimer.remaining = activeTimer.total;
-          updateTimerDom();
-        });
-      }
-      insp.querySelectorAll("[data-tpreset]").forEach((pb) => {
-        pb.addEventListener("click", () => {
-          stopEmbeddedTimer();
-          activeTimer.total = Number(pb.dataset.tpreset);
-          activeTimer.remaining = activeTimer.total;
-          updateTimerDom();
-        });
-      });
     }
-    renderSceneStageBar();
+
+    render();
   }
 
-  /* ==================== ABA 2: VISÃO 1–5 ANOS & SIMULAÇÃO ==================== */
-  function renderDomains() {
-    document.querySelectorAll("[data-horizon]").forEach((b) => {
-      b.classList.toggle("active", Number(b.dataset.horizon) === state.horizon);
+  /* ==================== REUSABLE TEST WIDGET (WITH PHQ-9 ITEM 9 ALERT) ==================== */
+  function mountTestWidget(container, testId, onSaved) {
+    const test = DATA.TESTS[testId];
+    if (!test) return;
+    if (!Array.isArray(state.draftAnswers[testId]) || state.draftAnswers[testId].length !== test.questions.length) {
+      state.draftAnswers[testId] = new Array(test.questions.length).fill(null);
+    }
+
+    let lastResult = null;
+
+    function render() {
+      const draft = state.draftAnswers[testId];
+      const qHtml = test.questions.map((q, idx) => {
+        const optsHtml = test.options.map((o) => {
+          const sel = draft[idx] === o.value;
+          return '<button type="button" class="test-opt' + (sel ? " selected" : "") + '" data-tq="' + idx + '" data-tv="' + o.value + '">' + escapeHtml(o.label) + '</button>';
+        }).join("");
+        return '<div class="test-item"><div class="test-q">' + (idx + 1) + '. ' + escapeHtml(q) + '</div><div class="test-opts">' + optsHtml + '</div></div>';
+      }).join("");
+
+      const resHtml = lastResult
+        ? '<div class="test-result-box">' +
+            '<div><strong>Pontuação: ' + escapeHtml(lastResult.total) + '</strong> — ' + escapeHtml(lastResult.band) + '</div>' +
+            '<p class="muted" style="margin-top:0.4rem;">' + escapeHtml(lastResult.advice || "") + '</p>' +
+            (lastResult.item9Alert
+              ? '<div class="safety-alert"><strong>Atenção de segurança (Item 9 do PHQ-9):</strong> Você marcou pensamentos de se ferir ou de morte. Não fique sozinho com isso agora — ligue <strong>CVV 188</strong> (24h, gratuito), acione o <strong>SAMU 192</strong> em risco imediato e avise seu psiquiatra.</div>'
+              : '') +
+          '</div>'
+        : '';
+
+      container.innerHTML =
+        '<h3>' + escapeHtml(test.name) + '</h3>' +
+        '<p class="muted" style="margin:0.35rem 0 1rem;">' + escapeHtml(test.disclaimer || "") + '</p>' +
+        qHtml +
+        '<div class="row-actions" style="margin-top:1.1rem;">' +
+          '<button type="button" class="btn btn-primary" data-tact="score">Calcular e salvar</button>' +
+          '<button type="button" class="btn btn-ghost" data-tact="clear">Limpar</button>' +
+        '</div>' +
+        resHtml;
+
+      container.querySelectorAll("[data-tq]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qi = Number(btn.dataset.tq);
+          const qv = Number(btn.dataset.tv);
+          state.draftAnswers[testId][qi] = qv;
+          saveState();
+          render();
+        });
+      });
+
+      const scoreBtn = container.querySelector('[data-tact="score"]');
+      if (scoreBtn) {
+        scoreBtn.addEventListener("click", () => {
+          if (draft.some((v) => v === null || v === undefined)) {
+            showToast("Responda todas as perguntas antes de calcular.");
+            return;
+          }
+          const res = test.interpret(draft);
+          lastResult = res;
+          const extra = testId === "phq9" ? { item9: draft[8] } : {};
+          state.testHistory.push({
+            date: todayIso(),
+            testId: testId,
+            total: res.total,
+            band: res.band,
+            extra: extra
+          });
+          saveState();
+          showToast("Resultado salvo no histórico.");
+          if (typeof onSaved === "function") onSaved();
+          render();
+        });
+      }
+
+      const clearBtn = container.querySelector('[data-tact="clear"]');
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          state.draftAnswers[testId] = new Array(test.questions.length).fill(null);
+          lastResult = null;
+          saveState();
+          render();
+        });
+      }
+    }
+
+    render();
+  }
+
+  /* ==================== TAB 2: MEUS REGISTROS ==================== */
+  function renderRegistros() {
+    renderTracker();
+    renderTruthRecords();
+    renderExerciseRecordsSummary();
+    renderTestHistoryInto(document.getElementById("recordsTestHistory"));
+  }
+
+  function renderTracker() {
+    const dateInput = document.getElementById("trackerDate");
+    if (dateInput) dateInput.value = selectedDate;
+    const rec = state.tracker[selectedDate] || { habits: {}, note: "" };
+    const grid = document.getElementById("trackerGrid");
+    const statsEl = document.getElementById("trackerStats");
+    const noteEl = document.getElementById("trackerNote");
+
+    if (noteEl) noteEl.value = rec.note || "";
+
+    const states = [
+      { id: "", label: "—" },
+      { id: "min", label: "Mínimo" },
+      { id: "target", label: "Alvo" },
+      { id: "pausa", label: "Dia ruim" }
+    ];
+
+    if (grid) {
+      grid.innerHTML = DATA.TRACKER_HABITS.map((h) => {
+        const cur = (rec.habits && rec.habits[h.id]) || "";
+        const btns = states.map((st) =>
+          '<button type="button" class="seg-btn' + (cur === st.id ? " active" : "") + '" data-hid="' + h.id + '" data-hval="' + st.id + '">' + st.label + '</button>'
+        ).join("");
+        return (
+          '<div class="tracker-row">' +
+            '<div>' +
+              '<div class="tracker-label">' + escapeHtml(h.name) + '</div>' +
+              '<div class="tracker-desc">' + escapeHtml(h.minDesc) + '</div>' +
+            '</div>' +
+            '<div class="row-actions">' + btns + '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      grid.querySelectorAll("[data-hid]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!state.tracker[selectedDate]) state.tracker[selectedDate] = { habits: {}, note: "" };
+          state.tracker[selectedDate].habits[btn.dataset.hid] = btn.dataset.hval;
+          saveState();
+          renderTracker();
+        });
+      });
+    }
+
+    if (statsEl) {
+      const doneCount = DATA.TRACKER_HABITS.filter((h) => {
+        const v = rec.habits && rec.habits[h.id];
+        return v === "min" || v === "target" || v === "pausa";
+      }).length;
+      const totalDays = Object.keys(state.tracker || {}).length;
+      statsEl.textContent = "Em " + selectedDate + ": " + doneCount + "/" + DATA.TRACKER_HABITS.length + " protocolos · " + totalDays + " dia(s) com registro.";
+    }
+  }
+
+  function renderTruthRecords() {
+    const el = document.getElementById("truthRecordsCard");
+    if (!el) return;
+    const stages = DATA.TRAIL_STAGES || [];
+    const blocks = [];
+    for (const st of stages) {
+      const list = Array.isArray(state.truthAnswers[st.n]) ? state.truthAnswers[st.n] : [];
+      if (!list.length) continue;
+      blocks.push(
+        '<div class="ex-entry-item">' +
+          '<div class="eyebrow">Etapa ' + st.n + ' · ' + escapeHtml(st.title) + '</div>' +
+          list.slice().reverse().map((it) =>
+            '<div style="margin-top:0.35rem;"><span class="ex-entry-date">' + escapeHtml(it.date) + '</span> — ' + escapeHtml(it.text) + '</div>'
+          ).join("") +
+        '</div>'
+      );
+    }
+    el.innerHTML =
+      '<h3>Respostas de “A verdade”</h3>' +
+      (blocks.length ? blocks.join("") : '<p class="muted" style="margin-top:0.5rem;">Nenhuma resposta registrada ainda. Elas aparecem aqui conforme você avança pela Trilha.</p>');
+  }
+
+  function renderExerciseRecordsSummary() {
+    const el = document.getElementById("exerciseRecordsCard");
+    if (!el) return;
+    const total = EXERCISES.countAllEntries(state.exercises);
+    const items = [];
+    for (const def of EXERCISES.DEFINITIONS) {
+      const list = Array.isArray(state.exercises[def.id]) ? state.exercises[def.id] : [];
+      if (!list.length) continue;
+      const last = list[list.length - 1];
+      items.push(
+        '<div class="ex-entry-item">' +
+          '<strong>' + escapeHtml(def.title) + '</strong> <span class="muted">(' + list.length + ' registro(s) · último em ' + escapeHtml(last.date || "—") + ')</span>' +
+        '</div>'
+      );
+    }
+    el.innerHTML =
+      '<div class="block-head"><h3>Exercícios preenchidos (' + total + ')</h3><button type="button" class="text-link" id="btnRecordsOpenEx">Abrir todos em Consulta</button></div>' +
+      (items.length ? items.join("") : '<p class="muted">Nenhum exercício salvo ainda.</p>');
+
+    const openBtn = document.getElementById("btnRecordsOpenEx");
+    if (openBtn) {
+      openBtn.addEventListener("click", () => {
+        activeConsultaSub = "exercicios";
+        switchTab("consulta");
+      });
+    }
+  }
+
+  function renderTestHistoryInto(el) {
+    if (!el) return;
+    const hist = Array.isArray(state.testHistory) ? state.testHistory : [];
+    if (!hist.length) {
+      el.innerHTML = '<h3>Histórico de rastreios</h3><p class="muted" style="margin-top:0.5rem;">Nenhum rastreio salvo ainda.</p>';
+      return;
+    }
+    el.innerHTML =
+      '<h3>Histórico de rastreios (' + hist.length + ')</h3>' +
+      hist.slice().reverse().map((h) => {
+        const t = DATA.TESTS[h.testId];
+        const alertTag = (h.testId === "phq9" && h.extra && h.extra.item9 > 0) ? ' · <strong style="color:var(--danger)">Item 9 positivo</strong>' : "";
+        return '<div class="ex-entry-item"><span class="ex-entry-date">' + escapeHtml(h.date) + '</span> · <strong>' + escapeHtml(t ? t.name : h.testId) + '</strong>: ' + escapeHtml(h.total) + ' (' + escapeHtml(h.band) + ')' + alertTag + '</div>';
+      }).join("");
+  }
+
+  /* ==================== TAB 3: CONSULTA ==================== */
+  function renderPovStudio() {
+    const videos = DATA.POV_VIDEOS || [];
+    const v = videos.find((x) => x.id === activePovId) || videos[0];
+    if (!v) return;
+    const titleEl = document.getElementById("povVideoTitle");
+    const badgeEl = document.getElementById("povEpistemicBadge");
+    const videoEl = document.getElementById("povVideoPlayer");
+    const sourceEl = document.getElementById("povVideoSource");
+    const chaptersEl = document.getElementById("povVideoChapters");
+    const gridEl = document.getElementById("povVideoGrid");
+
+    if (titleEl) titleEl.textContent = v.title;
+    if (badgeEl) {
+      badgeEl.textContent = v.epistemicTag || "";
+      badgeEl.hidden = !v.epistemicTag;
+    }
+    if (videoEl && sourceEl) {
+      if (sourceEl.getAttribute("src") !== v.src) {
+        videoEl.pause();
+        videoEl.setAttribute("poster", v.poster);
+        sourceEl.setAttribute("src", v.src);
+        videoEl.load();
+      }
+      attachVideoMetadata(videoEl, null, chaptersEl, v);
+    }
+    if (gridEl) {
+      gridEl.innerHTML = videos.map((item) => {
+        const isAct = item.id === v.id;
+        return '<button type="button" class="pov-card' + (isAct ? " active" : "") + '" role="tab" aria-selected="' + isAct + '" data-pov="' + item.id + '">' +
+          '<img class="pov-thumb" src="' + escapeHtml(item.poster) + '" alt="' + escapeHtml(item.shortTitle) + '" loading="lazy" />' +
+          '<span class="pov-card-title">Etapa ' + item.stage + ' · ' + escapeHtml(item.shortTitle) + '</span>' +
+        '</button>';
+      }).join("");
+      gridEl.querySelectorAll("[data-pov]").forEach((b) => {
+        b.addEventListener("click", () => {
+          activePovId = b.dataset.pov;
+          renderPovStudio();
+        });
+      });
+    }
+  }
+
+  function renderConsultaExercises() {
+    const pillsEl = document.getElementById("exercisePills");
+    const formEl = document.getElementById("exerciseFormCard");
+    const histEl = document.getElementById("exerciseHistoryCard");
+    const activeDef = EXERCISES.getById(state.activeExercise) || EXERCISES.DEFINITIONS[0];
+
+    if (pillsEl) {
+      pillsEl.innerHTML = EXERCISES.DEFINITIONS.map((d) => {
+        const cnt = (state.exercises[d.id] || []).length;
+        return '<button type="button" class="seg-btn' + (d.id === activeDef.id ? " active" : "") + '" data-exid="' + d.id + '">' +
+          escapeHtml(d.shortLabel || d.title) + (cnt ? " (" + cnt + ")" : "") + '</button>';
+      }).join("");
+      pillsEl.querySelectorAll("[data-exid]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.activeExercise = b.dataset.exid;
+          saveState();
+          renderConsultaExercises();
+        });
+      });
+    }
+
+    if (formEl) {
+      mountExerciseWidget(formEl, activeDef.id, {
+        inline: false,
+        onSaved: () => renderConsultaExercises()
+      });
+    }
+
+    if (histEl) {
+      const list = Array.isArray(state.exercises[activeDef.id]) ? state.exercises[activeDef.id] : [];
+      if (!list.length) {
+        histEl.innerHTML = '<h3>Histórico deste exercício</h3><p class="muted" style="margin-top:0.5rem;">Nenhum registro salvo ainda.</p>';
+      } else {
+        histEl.innerHTML =
+          '<h3>Histórico (' + list.length + ')</h3>' +
+          list.slice().reverse().map((ent, rIdx) => {
+            const realIdx = list.length - 1 - rIdx;
+            const vals = activeDef.fields.map((f) => {
+              const v = ent.values && ent.values[f.key];
+              return v ? '<div><strong>' + escapeHtml(f.label.replace(/:$/, "")) + ':</strong> ' + escapeHtml(v) + '</div>' : '';
+            }).join("");
+            return '<div class="ex-entry-item"><div class="row-actions" style="justify-content:space-between;"><span class="ex-entry-date">' + escapeHtml(ent.date || "—") + '</span><button type="button" class="text-link" data-del-ex="' + realIdx + '">Remover</button></div>' + vals + '</div>';
+          }).join("");
+
+        histEl.querySelectorAll("[data-del-ex]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const idx = Number(b.dataset.delEx);
+            if (Number.isInteger(idx) && state.exercises[activeDef.id]) {
+              state.exercises[activeDef.id].splice(idx, 1);
+              saveState();
+              renderConsultaExercises();
+            }
+          });
+        });
+      }
+    }
+  }
+
+  function renderConsultaTests() {
+    document.querySelectorAll("#testSubnav [data-test]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.test === state.activeTest);
     });
-    const grid = document.getElementById("domainsGrid");
-    if (!grid) return;
-
-    grid.innerHTML = DATA.DOMAINS.map((d) => {
-      const h = d.horizons[state.horizon] || d.horizons[1];
-      return `
-        <div class="domain-card">
-          <div class="domain-header">
-            <div class="domain-title">${escapeHtml(d.title)}</div>
-            <span class="badge badge-indigo">${escapeHtml(d.badge)}</span>
-          </div>
-          <div class="split-compare">
-            <div class="col-inertia">
-              <span class="col-label">Sem intervenção (${state.horizon}a)</span>
-              <ul class="compact-list">
-                ${h.inertia.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}
-              </ul>
-            </div>
-            <div class="col-build">
-              <span class="col-label">Com protocolo (${state.horizon}a)</span>
-              <ul class="compact-list">
-                ${h.build.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}
-              </ul>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
+    const cont = document.getElementById("testContainer");
+    const hist = document.getElementById("testHistoryCard");
+    if (cont) mountTestWidget(cont, state.activeTest, () => renderTestHistoryInto(hist));
+    renderTestHistoryInto(hist);
   }
 
-  function renderCompoundChart() {
-    const daysPerWeek = state.consistency;
-    const valEl = document.getElementById("consistencyVal");
-    const sumEl = document.getElementById("compoundSummary");
-    const wrap = document.getElementById("compoundChartWrap");
-    if (valEl) valEl.textContent = String(daysPerWeek);
-    if (!wrap) return;
-
-    const weeks = 13; // ~90 dias
-    const steadyPts = [];
-    const boomBustPts = [];
-    let steady = 0;
-    let boom = 0;
-
-    for (let w = 0; w <= weeks; w++) {
-      if (w > 0) {
-        steady += daysPerWeek * 1.15;
-        // Tudo-ou-nada: tenta 7 dias na semana 1, quebra na 2-3, tenta de novo na 5...
-        const activeWeek = w % 4 === 1;
-        boom += activeWeek ? 4.5 : 0.4;
-      }
-      steadyPts.push(steady);
-      boomBustPts.push(boom);
-    }
-
-    const maxY = Math.max(105, steadyPts[weeks] * 1.1);
-    const W = 680, H = 220, padL = 46, padR = 20, padT = 20, padB = 34;
-    const xPos = (i) => padL + (i / weeks) * (W - padL - padR);
-    const yPos = (v) => H - padB - (v / maxY) * (H - padT - padB);
-
-    const pathFor = (arr) =>
-      arr.map((v, i) => (i === 0 ? "M " : "L ") + xPos(i).toFixed(1) + " " + yPos(v).toFixed(1)).join(" ");
-
-    const pctDiff = Math.round(((steadyPts[weeks] - boomBustPts[weeks]) / Math.max(1, boomBustPts[weeks])) * 100);
-    if (sumEl) {
-      sumEl.textContent = (pctDiff >= 0 ? "+" : "") + pctDiff + "% de acúmulo em 90 dias";
-    }
-
-    wrap.innerHTML = `
-      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simulação de 90 dias">
-        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="1.5"/>
-        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="1.5"/>
-        <path d="${pathFor(boomBustPts)}" stroke="var(--rose)" stroke-width="2.5" stroke-dasharray="6 4" fill="none"/>
-        <path d="${pathFor(steadyPts)}" stroke="var(--emerald)" stroke-width="3.2" fill="none"/>
-        <circle cx="${xPos(weeks)}" cy="${yPos(steadyPts[weeks])}" r="5" fill="var(--emerald)"/>
-        <circle cx="${xPos(weeks)}" cy="${yPos(boomBustPts[weeks])}" r="4.5" fill="var(--rose)"/>
-        <text x="${padL}" y="${H - 10}" fill="var(--text-soft)" font-size="11" font-family="var(--font-mono)">Dia 1</text>
-        <text x="${xPos(6)}" y="${H - 10}" text-anchor="middle" fill="var(--text-soft)" font-size="11" font-family="var(--font-mono)">Dia 45</text>
-        <text x="${W - padR}" y="${H - 10}" text-anchor="end" fill="var(--text-soft)" font-size="11" font-family="var(--font-mono)">Dia 90</text>
-        <text x="${padL + 10}" y="${padT + 14}" fill="var(--emerald)" font-size="11" font-family="var(--font-mono)" font-weight="700">● Protocolo Mínimo (${daysPerWeek}d/sem): ${Math.round(steadyPts[weeks])} u.</text>
-        <text x="${padL + 10}" y="${padT + 31}" fill="var(--rose)" font-size="11" font-family="var(--font-mono)" font-weight="700">--- Ciclo Tudo-ou-Nada: ${Math.round(boomBustPts[weeks])} u.</text>
-      </svg>
-    `;
-  }
-
-  /* ==================== ABA 3: PROTOCOLOS 90 DIAS & SE→ENTÃO ==================== */
   function renderPhase() {
     const p = DATA.PHASES[state.phase] || DATA.PHASES[1];
     document.querySelectorAll("[data-phase]").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.phase) === state.phase);
     });
-    const focusBtn = document.getElementById("btnToggleFocus");
-    if (focusBtn) {
-      focusBtn.textContent = state.focusMode ? "Ver Tabela Completa" : "Modo Foco: 1 passo por vez";
-    }
+    const el = document.getElementById("phaseContent");
+    if (!el || !p) return;
 
-    const box = document.getElementById("phaseContent");
-    if (!box) return;
+    const steps = p.steps || [];
+    const shown = state.focusMode ? [steps[state.focusIdx % steps.length]] : steps;
+    const focusControls = state.focusMode
+      ? '<div class="row-actions" style="margin-top:0.85rem;"><button type="button" class="btn btn-sm" id="btnFocusPrev">← Anterior</button><span class="muted">Passo ' + ((state.focusIdx % steps.length) + 1) + '/' + steps.length + '</span><button type="button" class="btn btn-sm" id="btnFocusNext">Próximo →</button></div>'
+      : '';
 
-    if (state.focusMode) {
-      const idx = Math.max(0, Math.min(state.focusIdx, p.steps.length - 1));
-      const st = p.steps[idx];
-      box.innerHTML = `
-        <h3>${escapeHtml(p.title)}</h3>
-        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;">${escapeHtml(p.goal)}</p>
-        <div class="focus-card">
-          <div class="focus-progress">PASSO ${idx + 1} DE ${p.steps.length} · ${escapeHtml(st.area)}</div>
-          <div class="grid-2" style="margin:0.75rem 0;">
-            <div class="sci-block">
-              <span class="sci-block-label" style="color:var(--accent-text);">Protocolo Mínimo (Dia Difícil)</span>
-              ${escapeHtml(st.minimo)}
-            </div>
-            <div class="sci-block">
-              <span class="sci-block-label" style="color:var(--emerald);">Protocolo Alvo (Dia Estável)</span>
-              ${escapeHtml(st.alvo)}
-            </div>
-          </div>
-          <p style="font-size:0.84rem;color:var(--text-muted);margin:0.4rem 0 0.9rem;"><strong>Mecanismo:</strong> ${escapeHtml(st.mecanismo)}</p>
-          <div style="display:flex;gap:0.5rem;justify-content:space-between;">
-            <button class="btn" id="btnFocusPrev" ${idx === 0 ? "disabled" : ""}>← Anterior</button>
-            <button class="btn btn-primary" id="btnFocusNext" ${idx === p.steps.length - 1 ? "disabled" : ""}>Próximo →</button>
-          </div>
-        </div>
-      `;
-      const prev = document.getElementById("btnFocusPrev");
-      const next = document.getElementById("btnFocusNext");
-      if (prev) prev.addEventListener("click", () => { state.focusIdx = Math.max(0, idx - 1); renderPhase(); });
-      if (next) next.addEventListener("click", () => { state.focusIdx = Math.min(p.steps.length - 1, idx + 1); renderPhase(); });
-      return;
-    }
+    el.innerHTML =
+      '<p class="muted"><strong>Objetivo:</strong> ' + escapeHtml(p.goal) + '</p>' +
+      '<p class="muted" style="font-size:0.9rem;"><strong>Critério de avanço:</strong> ' + escapeHtml(p.criteria) + '</p>' +
+      shown.map((s) =>
+        '<div class="ex-entry-item">' +
+          '<strong>' + escapeHtml(s.area) + '</strong>' +
+          '<div>Mínimo: ' + escapeHtml(s.minimo) + '</div>' +
+          '<div class="muted">Alvo: ' + escapeHtml(s.alvo) + '</div>' +
+        '</div>'
+      ).join("") +
+      focusControls;
 
-    box.innerHTML = `
-      <h3>${escapeHtml(p.title)}</h3>
-      <p style="font-size:0.89rem;color:var(--text-muted);margin:0 0 0.6rem;">${escapeHtml(p.goal)}</p>
-      <div class="callout callout-indigo" style="margin-bottom:0.9rem;">
-        <p style="margin:0;font-size:0.84rem;"><strong>Critério objetivo:</strong> ${escapeHtml(p.criteria)}</p>
-      </div>
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Domínio</th>
-              <th>Protocolo Mínimo (Dia Difícil)</th>
-              <th>Protocolo Alvo (Dia Estável)</th>
-              <th>Mecanismo</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${p.steps
-              .map(
-                (st) => `
-              <tr>
-                <td><strong>${escapeHtml(st.area)}</strong></td>
-                <td>${escapeHtml(st.minimo)}</td>
-                <td>${escapeHtml(st.alvo)}</td>
-                <td style="color:var(--text-muted);font-size:0.82rem;">${escapeHtml(st.mecanismo)}</td>
-              </tr>`
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </div>
-    `;
+    const fp = document.getElementById("btnFocusPrev");
+    const fn = document.getElementById("btnFocusNext");
+    if (fp) fp.addEventListener("click", () => { state.focusIdx = (state.focusIdx - 1 + steps.length) % steps.length; renderPhase(); });
+    if (fn) fn.addEventListener("click", () => { state.focusIdx = (state.focusIdx + 1) % steps.length; renderPhase(); });
   }
 
   function renderIfThenList() {
-    const list = document.getElementById("ifThenList");
-    if (!list) return;
+    const el = document.getElementById("ifThenList");
+    if (!el) return;
     if (!state.ifThen.length) {
-      list.innerHTML = `<p style="font-size:0.86rem;color:var(--text-muted);">Nenhum plano salvo ainda. Escolha um modelo ao lado ou escreva o seu.</p>`;
+      el.innerHTML = '<p class="muted">Nenhum plano salvo.</p>';
       return;
     }
-    list.innerHTML = state.ifThen
-      .map(
-        (item) => `
-      <div class="if-then-item">
-        <div>
-          <div><span class="badge badge-sky">SE</span> ${escapeHtml(item.trigger)}</div>
-          <div style="margin-top:0.35rem;"><span class="badge badge-emerald">ENTÃO</span> ${escapeHtml(item.action)}</div>
-        </div>
-        <button class="btn btn-ghost" data-del-if="${escapeHtml(item.id)}" aria-label="Remover plano">✕</button>
-      </div>`
-      )
-      .join("");
-    list.querySelectorAll("[data-del-if]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.ifThen = state.ifThen.filter((x) => x.id !== btn.dataset.delIf);
+    el.innerHTML = state.ifThen.map((item, i) =>
+      '<div class="if-then-item">' +
+        '<div><strong>SE</strong> ' + escapeHtml(item.trigger) + ' → <strong>ENTÃO</strong> ' + escapeHtml(item.action) + '</div>' +
+        '<button type="button" class="text-link" data-del-if="' + i + '">Remover</button>' +
+      '</div>'
+    ).join("");
+    el.querySelectorAll("[data-del-if]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.ifThen.splice(Number(b.dataset.delIf), 1);
         saveState();
         renderIfThenList();
-        renderHeroKpis();
       });
     });
   }
 
-  /* ==================== ABA 4: 4 TESTES PSICOMÉTRICOS ==================== */
-  function renderTests() {
-    const t = DATA.TESTS[state.activeTest] || DATA.TESTS.phq9;
-    const answers = state.draftAnswers[t.id] || new Array(t.questions.length).fill(null);
-
-    document.querySelectorAll(".test-pill").forEach((p) => {
-      p.classList.toggle("active", p.dataset.test === t.id);
+  function renderDomains() {
+    document.querySelectorAll("[data-horizon]").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.horizon) === state.horizon);
     });
-
-    const form = document.getElementById("testFormContainer");
-    if (form) {
-      form.innerHTML = `
-        <h3>${escapeHtml(t.name)}</h3>
-        <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 0.4rem;">${escapeHtml(t.citation)}</p>
-        <div class="callout callout-indigo" style="margin-bottom:0.9rem;">
-          <p style="margin:0;font-size:0.82rem;">${escapeHtml(t.disclaimer)}</p>
-        </div>
-        ${t.questions
-          .map(
-            (q, qi) => `
-          <div class="question-item">
-            <div class="question-text">${qi + 1}. ${escapeHtml(q)}</div>
-            <div class="options-row">
-              ${t.options
-                .map(
-                  (opt) => `
-                <button class="opt-btn ${answers[qi] === opt.value ? "selected" : ""}" data-q="${qi}" data-v="${opt.value}">
-                  ${escapeHtml(opt.label)}
-                </button>`
-                )
-                .join("")}
-            </div>
-          </div>`
-          )
-          .join("")}
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.9rem;">
-          <button class="btn btn-primary" id="btnSaveTestResult">Salvar no Histórico (Linha de Base)</button>
-          <button class="btn btn-ghost" id="btnClearTestDraft">Limpar Respostas</button>
-        </div>
-      `;
-
-      form.querySelectorAll(".opt-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const qi = Number(btn.dataset.q);
-          const v = Number(btn.dataset.v);
-          state.draftAnswers[t.id][qi] = v;
-          saveState();
-          renderExercises();
-    renderTests();
-        });
-      });
-
-      const saveBtn = document.getElementById("btnSaveTestResult");
-      if (saveBtn) {
-        saveBtn.addEventListener("click", () => {
-          const unanswered = state.draftAnswers[t.id].filter((x) => x === null).length;
-          if (unanswered > 0) {
-            showToast("Responda todos os " + t.questions.length + " itens antes de salvar (" + unanswered + " pendente(s)).");
-            return;
-          }
-          const res = t.interpret(state.draftAnswers[t.id]);
-          state.testHistory.push({
-            id: String(Date.now()),
-            date: todayIso(),
-            testId: t.id,
-            testName: t.name,
-            total: res.total,
-            band: res.band,
-            extra: t.id === "csbd" ? { compulsao: res.compulsao, aprovacao: res.aprovacao } : t.id === "phq9" ? { item9: res.item9Value } : null
-          });
-          saveState();
-          renderTestHistory();
-          renderHeroKpis();
-          showToast("Resultado salvo no histórico clínico!");
-        });
-      }
-
-      const clearBtn = document.getElementById("btnClearTestDraft");
-      if (clearBtn) {
-        clearBtn.addEventListener("click", () => {
-          state.draftAnswers[t.id] = new Array(t.questions.length).fill(null);
-          saveState();
-          renderTests();
-        });
-      }
-    }
-
-    const scoreCard = document.getElementById("testScoreCard");
-    if (scoreCard) {
-      const answeredCount = answers.filter((x) => x !== null).length;
-      const numeric = answers.map((x) => (x === null ? 0 : x));
-      const res = t.interpret(numeric);
-      const pct = Math.min(100, Math.round((res.total / t.maxScore) * 100));
-      const fillColor =
-        res.color === "rose"
-          ? "var(--rose)"
-          : res.color === "amber"
-          ? "var(--accent)"
-          : res.color === "sky"
-          ? "var(--sky)"
-          : "var(--emerald)";
-
-      const item9Banner =
-        t.id === "phq9" && res.item9Alert
-          ? `<div class="callout callout-rose" style="margin-top:0.8rem;">
-               <h4>Atenção Prioritária — Item 9 &ge; 1</h4>
-               <p>Você marcou presença de pensamentos de morte ou autolesão. Não carregue isso sozinho: ligue <strong>CVV 188</strong> (24h, gratuito) ou, se houver risco imediato, <strong>SAMU 192</strong>.</p>
-               <button class="btn btn-amber" id="btnOpenSafetyFromPhq" style="margin-top:0.4rem;">Abrir Plano de Segurança</button>
-             </div>`
-          : "";
-
-      const extraSub =
-        t.id === "csbd"
-          ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.35rem;">Subescala Compulsão (itens 1–8): <strong>${res.compulsao}/32</strong> · Busca de Aprovação (itens 9–10): <strong>${res.aprovacao}/8</strong></div>`
-          : t.id === "asrs"
-          ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.35rem;">Itens no corte oficial OMS: <strong>${res.total}/6</strong> (soma bruta: ${res.rawSum}/24)</div>`
-          : "";
-
-      scoreCard.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-          <span class="kpi-label">Pontuação Atual</span>
-          <span class="badge badge-${res.color}">${answeredCount}/${t.questions.length} respondidos</span>
-        </div>
-        <div class="score-big" style="margin-top:0.35rem;">${res.total} <span style="font-size:1rem;color:var(--text-muted);font-weight:600;">/ ${t.maxScore}</span></div>
-        <div style="font-weight:700;font-size:0.92rem;margin-top:0.2rem;">${escapeHtml(res.band)}</div>
-        ${extraSub}
-        <div class="meter-bar"><div class="meter-fill" style="width:${pct}%;background:${fillColor};"></div></div>
-        <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">${escapeHtml(res.advice)}</p>
-        ${item9Banner}
-      `;
-
-      const goSafety = document.getElementById("btnOpenSafetyFromPhq");
-      if (goSafety) {
-        goSafety.addEventListener("click", () => {
-          switchTab("chao");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      }
-    }
-
-    renderTestHistory();
-    appendTestNext();
+    const el = document.getElementById("domainsGrid");
+    if (!el) return;
+    el.innerHTML = DATA.DOMAINS.map((d) => {
+      const h = d.horizons[state.horizon] || d.horizons[1];
+      return (
+        '<div class="domain-item">' +
+          '<h4>' + escapeHtml(d.title) + '</h4>' +
+          '<p><strong>Tendência na inércia:</strong> ' + escapeHtml((h.inertia || []).join(" ")) + '</p>' +
+          '<p><strong>Tendência com prática mínima:</strong> ' + escapeHtml((h.build || []).join(" ")) + '</p>' +
+        '</div>'
+      );
+    }).join("");
   }
 
-  function renderTestHistory() {
-    const list = document.getElementById("testHistoryList");
-    const chart = document.getElementById("testHistoryChart");
-    if (!list || !chart) return;
+  function renderCompoundChart() {
+    const wrap = document.getElementById("compoundChartWrap");
+    const valEl = document.getElementById("consistencyVal");
+    const sumEl = document.getElementById("compoundSummary");
+    const slider = document.getElementById("consistencySlider");
+    const freq = Math.min(7, Math.max(2, Number(state.consistency) || 5));
+    if (slider) slider.value = String(freq);
+    if (valEl) valEl.textContent = String(freq);
 
-    if (!state.testHistory.length) {
-      chart.innerHTML = "";
-      list.innerHTML = `<p style="color:var(--text-muted);margin:0;">Nenhuma linha de base salva ainda.</p>`;
-      return;
+    const weeks = 12;
+    const ptsMin = [];
+    const ptsAll = [];
+    let cMin = 10;
+    let cAll = 10;
+    for (let w = 0; w <= weeks; w++) {
+      ptsMin.push([w, cMin]);
+      ptsAll.push([w, cAll]);
+      cMin = cMin + freq * 1.15;
+      cAll = (w % 3 === 0) ? cAll + 6 : Math.max(8, cAll - 2.2);
     }
+    const maxY = Math.max(cMin, cAll, 40);
+    const W = 560, H = 160, pad = 20;
+    const toX = (w) => pad + (w / weeks) * (W - pad * 2);
+    const toY = (v) => H - pad - (v / maxY) * (H - pad * 2);
+    const pathOf = (pts) => pts.map((p, i) => (i === 0 ? "M" : "L") + toX(p[0]).toFixed(1) + "," + toY(p[1]).toFixed(1)).join(" ");
 
-    const recent = state.testHistory.slice(-8).reverse();
-    list.innerHTML = recent
-      .map(
-        (h) => `
-      <div style="display:flex;justify-content:space-between;gap:0.5rem;padding:0.45rem 0;border-bottom:1px solid var(--border);">
-        <div><strong>${escapeHtml(h.testId.toUpperCase())}</strong> · ${escapeHtml(h.date)}</div>
-        <div style="color:var(--text-muted);">${escapeHtml(String(h.total))} (${escapeHtml(h.band)})</div>
-      </div>`
-      )
-      .join("");
+    const gain = Math.round(((cMin - cAll) / Math.max(1, cAll)) * 100);
+    if (sumEl) sumEl.textContent = (gain >= 0 ? "+" : "") + gain + "% em 12 semanas";
 
-    const activeEntries = state.testHistory.filter((h) => h.testId === state.activeTest).slice(-6);
-    if (activeEntries.length < 2) {
-      chart.innerHTML = "";
-      return;
-    }
-    const maxS = DATA.TESTS[state.activeTest].maxScore;
-    const W = 320, H = 90, pad = 16;
-    const pts = activeEntries
-      .map((e, i) => {
-        const x = pad + (i / (activeEntries.length - 1)) * (W - pad * 2);
-        const y = H - pad - (e.total / maxS) * (H - pad * 2);
-        return x.toFixed(1) + "," + y.toFixed(1);
-      })
-      .join(" ");
-    chart.innerHTML = `
-      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-        <polyline points="${pts}" fill="none" stroke="var(--sky)" stroke-width="2.5"/>
-      </svg>
-    `;
-  }
-
-  function buildClinicalSummary() {
-    const lines = [
-      "RESUMO DE AUTORRASTREIO CLÍNICO — PDI 90 DIAS (VICTOR)",
-      "Gerado em: " + todayIso(),
-      "Observação: autorrastreio estruturado para apoio à consulta psiquiátrica (não constitui diagnóstico).",
-      ""
-    ];
-    if (!state.testHistory.length) {
-      lines.push("Nenhum teste salvo no histórico ainda.");
-    } else {
-      lines.push("HISTÓRICO DE ESCALAS:");
-      for (const h of state.testHistory.slice(-12)) {
-        let extra = "";
-        if (h.extra && typeof h.extra.item9 === "number") extra = " | Item 9: " + h.extra.item9;
-        if (h.extra && typeof h.extra.compulsao === "number") {
-          extra = " | Compulsão: " + h.extra.compulsao + "/32, Aprovação: " + h.extra.aprovacao + "/8";
-        }
-        lines.push("- " + h.date + " | " + h.testId.toUpperCase() + ": " + h.total + " (" + h.band + ")" + extra);
-      }
-    }
-    const daysTracked = Object.keys(state.tracker).length;
-    lines.push("", "RASTREADOR DIÁRIO: " + daysTracked + " dia(s) registrado(s).");
-    return lines.join("\n");
-  }
-
-  /* ==================== ABA 5: RASTREADOR DIÁRIO ==================== */
-  function getDayRecord(iso) {
-    if (!state.tracker[iso]) {
-      state.tracker[iso] = { habits: {}, note: "" };
-    }
-    return state.tracker[iso];
-  }
-
-  function offsetIso(baseIso, deltaDays) {
-    const parts = baseIso.split("-").map(Number);
-    const d = new Date(parts[0], parts[1] - 1, parts[2]);
-    d.setDate(d.getDate() + deltaDays);
-    return (
-      d.getFullYear() +
-      "-" +
-      String(d.getMonth() + 1).padStart(2, "0") +
-      "-" +
-      String(d.getDate()).padStart(2, "0")
-    );
-  }
-
-  function renderTracker() {
-    const dateInput = document.getElementById("trackerDate");
-    const dateLabel = document.getElementById("trackerDateLabel");
-    if (dateInput) dateInput.value = selectedDate;
-    if (dateLabel) dateLabel.textContent = selectedDate;
-
-    const rec = getDayRecord(selectedDate);
-
-    const banner = document.getElementById("neverMissBanner");
-    if (banner) {
-      const y1 = offsetIso(todayIso(), -1);
-      const y2 = offsetIso(todayIso(), -2);
-      const c1 = countCompletedForDay(state.tracker[y1]);
-      const c2 = countCompletedForDay(state.tracker[y2]);
-      if (state.tracker[y1] && c1 === 0 && state.tracker[y2] && c2 === 0) {
-        banner.innerHTML = `
-          <div class="callout callout-amber">
-            <h4>Alerta de Continuidade (2 dias sem registro cumprido)</h4>
-            <p>A retomada hoje pelo <strong>Protocolo Mínimo</strong> (mesmo 1 único item, como medicação ou 5 min de leitura) já quebra a inércia.</p>
-          </div>`;
-      } else {
-        banner.innerHTML = "";
-      }
-    }
-
-    let sum14 = 0;
-    let meds14 = 0;
-    let activeDays14 = 0;
-    for (let i = 0; i < 14; i++) {
-      const dIso = offsetIso(todayIso(), -i);
-      const r = state.tracker[dIso];
-      const cnt = countCompletedForDay(r);
-      sum14 += cnt;
-      if (cnt > 0) activeDays14++;
-      if (r && r.habits && (r.habits.meds_sono === "min" || r.habits.meds_sono === "target" || r.habits.meds_sono === "pausa")) {
-        meds14++;
-      }
-    }
-
-    const kpis = document.getElementById("trackerKpis");
-    if (kpis) {
-      kpis.innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">Dia Selecionado</div>
-          <div class="kpi-value">${countCompletedForDay(rec)}/6</div>
-          <div class="kpi-hint">Protocolos cumpridos</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Dias Ativos (14d)</div>
-          <div class="kpi-value">${activeDays14}/14</div>
-          <div class="kpi-hint">Meta: ≥ 10 dias</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Adesão Medicação (14d)</div>
-          <div class="kpi-value">${meds14}/14</div>
-          <div class="kpi-hint">Infraestrutura fixa</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Média Diária (14d)</div>
-          <div class="kpi-value">${(sum14 / 14).toFixed(1)}</div>
-          <div class="kpi-hint">Escala 0 a 6</div>
-        </div>
-      `;
-    }
-
-    const list = document.getElementById("habitsList");
-    if (list) {
-      const states = [
-        { id: "none", label: "Não", cls: "active-none" },
-        { id: "min", label: "Mínimo", cls: "active-min" },
-        { id: "target", label: "Alvo", cls: "active-target" },
-        { id: "pausa", label: "Pausa Clínica", cls: "active-pausa" }
-      ];
-      list.innerHTML = DATA.TRACKER_HABITS.map((h) => {
-        const cur = rec.habits[h.id] || "none";
-        return `
-          <div class="habit-row">
-            <div class="habit-info">
-              <div class="habit-name">${escapeHtml(h.name)}</div>
-              <div class="habit-desc">${escapeHtml(h.minDesc)} · ${escapeHtml(h.targetDesc)}</div>
-            </div>
-            <div class="habit-states">
-              ${states
-                .map(
-                  (st) => `
-                <button class="state-btn ${cur === st.id ? st.cls : ""}" data-hid="${h.id}" data-hstate="${st.id}">
-                  ${st.label}
-                </button>`
-                )
-                .join("")}
-            </div>
-          </div>`;
-      }).join("");
-
-      list.querySelectorAll(".state-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const r = getDayRecord(selectedDate);
-          r.habits[btn.dataset.hid] = btn.dataset.hstate;
-          saveState();
-          renderTracker();
-          renderHeroKpis();
-        });
-      });
-    }
-
-    const noteEl = document.getElementById("dailyNote");
-    if (noteEl) noteEl.value = rec.note || "";
-
-    const chartWrap = document.getElementById("weeklyChartWrap");
-    if (chartWrap) {
-      const W = 460, H = 175, padL = 26, padB = 26, padT = 16;
-      const days = [];
-      for (let i = 13; i >= 0; i--) {
-        const iso = offsetIso(todayIso(), -i);
-        days.push({ iso, label: iso.slice(8), count: countCompletedForDay(state.tracker[iso]) });
-      }
-      const slotW = (W - padL - 10) / 14;
-      const bars = days
-        .map((d, idx) => {
-          const h = (d.count / 6) * (H - padT - padB);
-          const x = padL + idx * slotW + 3;
-          const y = H - padB - h;
-          const fill = d.count >= 4 ? "var(--emerald)" : d.count >= 1 ? "var(--accent)" : "var(--border-strong)";
-          return `
-            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(slotW - 6).toFixed(1)}" height="${Math.max(3, h).toFixed(1)}" rx="4" fill="${fill}"/>
-            <text x="${(x + (slotW - 6) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--text-soft)" font-size="9.5" font-family="var(--font-mono)">${d.label}</text>
-          `;
-        })
-        .join("");
-
-      chartWrap.innerHTML = `
-        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfico dos últimos 14 dias">
-          <line x1="${padL}" y1="${H - padB}" x2="${W - 6}" y2="${H - padB}" stroke="var(--border-strong)" stroke-width="1.2"/>
-          <text x="6" y="${padT + 8}" fill="var(--text-soft)" font-size="10" font-family="var(--font-mono)">6</text>
-          <text x="6" y="${H - padB}" fill="var(--text-soft)" font-size="10" font-family="var(--font-mono)">0</text>
-          ${bars}
-        </svg>
-      `;
+    if (wrap) {
+      wrap.innerHTML =
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Simulação de consistência mínima vs tudo ou nada">' +
+          '<path d="' + pathOf(ptsAll) + '" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="4 4" />' +
+          '<path d="' + pathOf(ptsMin) + '" fill="none" stroke="var(--accent)" stroke-width="2.5" />' +
+        '</svg>';
     }
   }
 
-  /* ==================== ABA 6: BIBLIOTECA CIENTÍFICA ==================== */
   function renderScienceLibrary() {
-    const allItems = [...DATA.ARTICLES, ...DATA.BOOKS];
+    const all = [].concat(DATA.ARTICLES, DATA.BOOKS);
     const cAll = document.getElementById("countAll");
     const cArt = document.getElementById("countArt");
     const cBook = document.getElementById("countBook");
-    if (cAll) cAll.textContent = String(allItems.length);
+    if (cAll) cAll.textContent = String(all.length);
     if (cArt) cArt.textContent = String(DATA.ARTICLES.length);
     if (cBook) cBook.textContent = String(DATA.BOOKS.length);
 
@@ -1349,1082 +1346,72 @@
       b.classList.toggle("active", b.dataset.scitype === state.sciType);
     });
 
-    const topicBar = document.getElementById("sciTopicBar");
-    if (topicBar) {
-      topicBar.innerHTML = DATA.SCI_TOPICS.map(
-        (tp) =>
-          `<button class="chip ${state.sciTopic === tp.id ? "active" : ""}" data-scitopic="${tp.id}">${escapeHtml(tp.label)}</button>`
+    const bar = document.getElementById("sciTopicBar");
+    if (bar) {
+      bar.innerHTML = DATA.SCI_TOPICS.map((t) =>
+        '<button type="button" class="seg-btn' + (t.id === state.sciTopic ? " active" : "") + '" data-scitopic="' + t.id + '">' + escapeHtml(t.label) + '</button>'
       ).join("");
-      topicBar.querySelectorAll("[data-scitopic]").forEach((b) => {
+      bar.querySelectorAll("[data-scitopic]").forEach((b) => {
         b.addEventListener("click", () => {
           state.sciTopic = b.dataset.scitopic;
+          saveState();
           renderScienceLibrary();
         });
       });
     }
 
-    const filtered = allItems.filter((item) => {
-      const okType = state.sciType === "all" || item.type === state.sciType;
-      const okTopic = state.sciTopic === "all" || item.topic === state.sciTopic;
-      return okType && okTopic;
+    const filtered = all.filter((it) => {
+      if (state.sciType !== "all" && it.type !== state.sciType) return false;
+      if (state.sciTopic !== "all" && it.topic !== state.sciTopic) return false;
+      return true;
     });
 
-    const list = document.getElementById("sciList");
-    if (!list) return;
-    if (!filtered.length) {
-      list.innerHTML = `<div class="card"><p style="margin:0;color:var(--text-muted);">Nenhum item neste filtro.</p></div>`;
-      return;
-    }
-
-    list.innerHTML = filtered
-      .map(
-        (item) => `
-      <details class="sci-card">
-        <summary>
-          <div>
-            <div class="sci-title">${escapeHtml(item.title)}</div>
-            <div class="sci-sub">${escapeHtml(item.authors)} (${item.year}) · ${escapeHtml(item.venue)}</div>
-          </div>
-          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;">
-            ${item.epistemicTag ? `<span class="badge badge-amber">${escapeHtml(item.epistemicTag)}</span>` : ""}
-            <span class="badge ${item.type === "article" ? "badge-sky" : "badge-indigo"}">
-              ${item.type === "article" ? "Artigo" : "Livro"}
-            </span>
-          </div>
-        </summary>
-        <div class="sci-grid">
-          <div class="sci-block">
-            <span class="sci-block-label">Conceito</span>
-            ${escapeHtml(item.conceito)}
-          </div>
-          <div class="sci-block">
-            <span class="sci-block-label">${item.epistemicTag ? "Estatuto Epistêmico" : "Evidência"}</span>
-            ${escapeHtml(item.evidencia)}
-          </div>
-          <div class="sci-block">
-            <span class="sci-block-label">O que fazer</span>
-            ${escapeHtml(item.oQueFazer)}
-          </div>
-          <div class="sci-block">
-            <span class="sci-block-label">Como fazer</span>
-            <ol class="compact-list" style="margin-top:0.2rem;">
-              ${item.comoFazer.map((st) => `<li>${escapeHtml(st)}</li>`).join("")}
-            </ol>
-          </div>
-        </div>
-        <div style="margin-top:0.65rem;font-size:0.82rem;">
-          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">Abrir fonte original verificada ↗</a>
-        </div>
-      </details>`
-      )
-      .join("");
-  }
-
-  /* ==================== ABA 7: PLANO DE SEGURANÇA ==================== */
-  function loadSafetyFields() {
-    const s1 = document.getElementById("sbSignals");
-    const s2 = document.getElementById("sbCoping");
-    const s3 = document.getElementById("sbContacts");
-    if (s1) s1.value = state.safety.signals || "";
-    if (s2) s2.value = state.safety.coping || "";
-    if (s3) s3.value = state.safety.contacts || "";
-  }
-
-  /* ==================== ABA EXERCÍCIOS PREENCHÍVEIS & DOSSIÊ ==================== */
-  let editingExerciseId = null;
-
-  function downloadDossierFile() {
-    const md = EXERCISES.buildFullDossier(state, DATA, todayIso());
-    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "dossie-pdi-victor-" + todayIso() + ".md";
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("Dossiê completo (.md) baixado!");
-  }
-
-  async function copyDossierText() {
-    const md = EXERCISES.buildFullDossier(state, DATA, todayIso());
-    try {
-      await navigator.clipboard.writeText(md);
-      showToast("Dossiê completo copiado para a área de transferência!");
-    } catch (e) {
-      downloadDossierFile();
+    const listEl = document.getElementById("sciList");
+    if (listEl) {
+      listEl.innerHTML = filtered.map((it) =>
+        '<div class="sci-item">' +
+          '<div class="sci-meta">' + (it.type === "article" ? "Artigo" : "Livro") + ' · ' + escapeHtml(it.authors) + ' (' + escapeHtml(it.year) + ')</div>' +
+          '<div class="sci-title">' + (it.url ? '<a href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener">' + escapeHtml(it.title) + '</a>' : escapeHtml(it.title)) + '</div>' +
+          '<div class="sci-desc">' + escapeHtml(it.conceito || it.evidencia || "") + '</div>' +
+        '</div>'
+      ).join("");
     }
   }
 
-  function renderExercises() {
-    if (!EXERCISES) return;
-    const def = EXERCISES.getById(state.activeExercise);
-    const pillsWrap = document.getElementById("exercisePills");
-    if (pillsWrap) {
-      const cntOf = (id) => (Array.isArray(state.exercises[id]) ? state.exercises[id].length : 0);
-      const optOf = (id) => `<option value="${id}" ${id === def.id ? "selected" : ""}>${escapeHtml(exLabel(id))} (${cntOf(id)})</option>`;
-      const grouped = new Set();
-      let selHtml = STAGES.map((st) => {
-        const ids = st.exercises.filter((id) => !grouped.has(id));
-        ids.forEach((id) => grouped.add(id));
-        return `<optgroup label="Etapa ${st.n} · ${escapeHtml(st.title)}">${ids.map(optOf).join("")}</optgroup>`;
-      }).join("");
-      const rest = EXERCISES.DEFINITIONS.filter((d) => !grouped.has(d.id));
-      if (rest.length) selHtml += `<optgroup label="Outros">${rest.map((d) => optOf(d.id)).join("")}</optgroup>`;
-      pillsWrap.innerHTML = `<label class="field-label" for="exerciseSelect" style="margin:0 0 0.3rem;">Escolha o exercício (agrupado pelas 4 etapas):</label><select id="exerciseSelect" class="scene-select">${selHtml}</select>`;
-      const exSel = document.getElementById("exerciseSelect");
-      if (exSel) {
-        exSel.addEventListener("change", () => {
-          state.activeExercise = exSel.value;
-          editingExerciseId = null;
-          saveState();
-          renderExercises();
-        });
-      }
-      pillsWrap.querySelectorAll("[data-exid]").forEach((b) => {
-        b.addEventListener("click", () => {
-          state.activeExercise = b.dataset.exid;
-          editingExerciseId = null;
-          saveState();
-          renderExercises();
-        });
-      });
-    }
-
-    const entries = Array.isArray(state.exercises[def.id]) ? state.exercises[def.id] : [];
-    const editingEntry = editingExerciseId ? entries.find((e) => e.id === editingExerciseId) : null;
-
-    const formCard = document.getElementById("exerciseFormCard");
-    if (formCard) {
-      const fieldsHtml = def.fields
-        .map((f) => {
-          const val = editingEntry && editingEntry.values ? (editingEntry.values[f.key] ?? "") : "";
-          const fid = "exf_" + f.key;
-          if (f.type === "textarea") {
-            return `
-              <label class="field-label" for="${fid}">${escapeHtml(f.label)}</label>
-              <textarea id="${fid}" data-exkey="${f.key}" placeholder="${escapeHtml(f.placeholder || "")}">${escapeHtml(val)}</textarea>
-            `;
-          }
-          if (f.type === "select") {
-            return `
-              <label class="field-label" for="${fid}">${escapeHtml(f.label)}</label>
-              <select id="${fid}" data-exkey="${f.key}">
-                ${f.options.map((o) => `<option value="${escapeHtml(o)}" ${val === o ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}
-              </select>
-            `;
-          }
-          if (f.type === "number") {
-            return `
-              <label class="field-label" for="${fid}">${escapeHtml(f.label)}</label>
-              <input type="number" id="${fid}" data-exkey="${f.key}" min="${f.min ?? 0}" max="${f.max ?? 999}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "")}" />
-            `;
-          }
-          return `
-            <label class="field-label" for="${fid}">${escapeHtml(f.label)}</label>
-            <input type="text" id="${fid}" data-exkey="${f.key}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "")}" />
-          `;
-        })
-        .join("");
-
-      formCard.innerHTML = `
-        <h3>${escapeHtml(def.title)}</h3>
-        <p style="font-size:0.8rem;color:var(--sky);margin:0 0 0.35rem;font-family:var(--font-mono);">${escapeHtml(def.citation)}</p>
-        <p style="font-size:0.86rem;color:var(--text-muted);margin:0 0 0.75rem;">${escapeHtml(def.intro)}</p>
-        ${fieldsHtml}
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.9rem;">
-          <button class="btn btn-primary" id="btnSaveExercise">${editingEntry ? "Atualizar Registro" : "Salvar Exercício"}</button>
-          ${editingEntry ? '<button class="btn btn-ghost" id="btnCancelEditEx">Cancelar Edição</button>' : ""}
-        </div>
-      `;
-
-      const saveBtn = document.getElementById("btnSaveExercise");
-      if (saveBtn) {
-        saveBtn.addEventListener("click", () => {
-          const values = {};
-          let hasAny = false;
-          formCard.querySelectorAll("[data-exkey]").forEach((el) => {
-            const v = (el.value || "").trim();
-            values[el.dataset.exkey] = v;
-            if (v) hasAny = true;
-          });
-          if (!hasAny) {
-            showToast("Preencha pelo menos um campo antes de salvar.");
-            return;
-          }
-          if (!Array.isArray(state.exercises[def.id])) state.exercises[def.id] = [];
-          if (editingEntry) {
-            editingEntry.values = values;
-            editingEntry.updatedAt = todayIso();
-            editingExerciseId = null;
-            showToast("Registro atualizado!");
-          } else {
-            state.exercises[def.id].unshift({
-              id: String(Date.now()),
-              date: todayIso(),
-              values
-            });
-            showToast("Exercício salvo localmente!");
-          }
-          saveState();
-          renderExercises();
-          renderHeroKpis();
-        });
-      }
-
-      const cancelBtn = document.getElementById("btnCancelEditEx");
-      if (cancelBtn) {
-        cancelBtn.addEventListener("click", () => {
-          editingExerciseId = null;
-          renderExercises();
-        });
-      }
-    }
-
-    const histCard = document.getElementById("exerciseHistoryCard");
-    if (histCard) {
-      const totalAll = EXERCISES.countAllEntries(state.exercises);
-      if (!entries.length) {
-        histCard.innerHTML = `
-          <h3>Registros Salvos (${entries.length})</h3>
-          <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Nenhum registro neste exercício ainda. Total geral em todos os 6 exercícios: <strong>${totalAll}</strong>.</p>
-        `;
-      } else {
-        histCard.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.75rem;flex-wrap:wrap;">
-            <h3 style="margin:0;">Registros Salvos (${entries.length})</h3>
-            <span class="badge badge-indigo">Total geral: ${totalAll}</span>
-          </div>
-          ${entries
-            .map((ent) => {
-              const stockWarn =
-                def.id === "domingo" && ent.values.estoqueDias !== "" && Number(ent.values.estoqueDias) < 14
-                  ? '<span class="badge badge-rose">Estoque &lt; 14 dias</span>'
-                  : "";
-              return `
-                <div class="ex-entry">
-                  <div class="ex-entry-head">
-                    <span class="badge badge-sky">${escapeHtml(ent.date)}</span>
-                    ${stockWarn}
-                    <div style="display:flex;gap:0.35rem;margin-left:auto;">
-                      <button class="btn btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.76rem;min-height:34px;" data-edit-ex="${escapeHtml(ent.id)}">Editar</button>
-                      <button class="btn btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.76rem;min-height:34px;" data-del-ex="${escapeHtml(ent.id)}">Excluir</button>
-                    </div>
-                  </div>
-                  ${def.fields
-                    .map((f) => {
-                      const v = ent.values && ent.values[f.key];
-                      if (!v) return "";
-                      return `<div class="ex-entry-field"><strong>${escapeHtml(f.label)}</strong> ${escapeHtml(v)}</div>`;
-                    })
-                    .join("")}
-                </div>`;
-            })
-            .join("")}
-        `;
-
-        histCard.querySelectorAll("[data-edit-ex]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            editingExerciseId = btn.dataset.editEx;
-            renderExercises();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          });
-        });
-        histCard.querySelectorAll("[data-del-ex]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.exercises[def.id] = state.exercises[def.id].filter((e) => e.id !== btn.dataset.delEx);
-            if (editingExerciseId === btn.dataset.delEx) editingExerciseId = null;
-            saveState();
-            renderExercises();
-            renderHeroKpis();
-            showToast("Registro excluído.");
-          });
-        });
-      }
-    }
-    renderExerciseStageLinks();
-  }
-
-  /* ==================== EVENTOS GERAIS ==================== */
-
-  function bindEvents() {
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    document.querySelectorAll(".mob-nav-btn[data-mobtab]").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.mobtab));
-    });
-
-    const moreBtn = document.getElementById("btnMobileMore");
-    const closeDrawerBtn = document.getElementById("btnCloseDrawer");
-    const drawerBackdrop = document.getElementById("mobileDrawerBackdrop");
-    if (moreBtn) {
-      moreBtn.addEventListener("click", () => {
-        const d = document.getElementById("mobileDrawer");
-        const b = document.getElementById("mobileDrawerBackdrop");
-        const isOpen = d && d.classList.contains("open");
-        if (isOpen) {
-          closeMobileDrawer();
-        } else {
-          if (d) d.classList.add("open");
-          if (b) b.classList.add("open");
-          moreBtn.setAttribute("aria-expanded", "true");
-        }
-      });
-    }
-    if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", closeMobileDrawer);
-    if (drawerBackdrop) drawerBackdrop.addEventListener("click", closeMobileDrawer);
-
-    document.querySelectorAll("[data-drawertab]").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.drawertab));
-    });
-
-    const quickExBtn = document.getElementById("btnQuickExercises");
-    if (quickExBtn) quickExBtn.addEventListener("click", () => switchTab("exercicios"));
-
-    const dlDossierBtn = document.getElementById("btnDownloadDossier");
-    if (dlDossierBtn) dlDossierBtn.addEventListener("click", downloadDossierFile);
-
-    const cpDossierBtn = document.getElementById("btnCopyDossier");
-    if (cpDossierBtn) cpDossierBtn.addEventListener("click", copyDossierText);
-
-    const prDossierBtn = document.getElementById("btnPrintDossier");
-    if (prDossierBtn) prDossierBtn.addEventListener("click", () => window.print());
-
-    const trDossierBtn = document.getElementById("btnTrackerDossier");
-    if (trDossierBtn) trDossierBtn.addEventListener("click", downloadDossierFile);
-
-    const drDossierBtn = document.getElementById("btnDrawerDossier");
-    if (drDossierBtn) {
-      drDossierBtn.addEventListener("click", () => {
-        closeMobileDrawer();
-        downloadDossierFile();
-      });
-    }
-
-    const crisisBtn = document.getElementById("btnJumpCrisis");
-    if (crisisBtn) {
-      crisisBtn.addEventListener("click", () => {
-        switchTab("chao");
-      });
-    }
-
-    const themeBtn2 = document.getElementById("btnThemeInCloud");
-    if (themeBtn2) themeBtn2.addEventListener("click", () => {
-      state.theme = state.theme === "dark" ? "light" : "dark";
-      saveState();
-      applyTheme();
-    });
-    const themeBtn = document.getElementById("btnTheme");
-    if (themeBtn) {
-      themeBtn.addEventListener("click", () => {
-        state.theme = state.theme === "dark" ? "light" : "dark";
-        saveState();
-        applyTheme();
-      });
-    }
-
-    document.querySelectorAll(".diag-tab").forEach((b) => {
-      b.addEventListener("click", () => {
-        stopDiagramPlayer();
-        state.activeDiag = b.dataset.diag;
-        saveState();
-        renderDiagram();
-      });
-    });
-
-    document.querySelectorAll("[data-horizon]").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.horizon = Number(b.dataset.horizon);
-        saveState();
-        renderDomains();
-      });
-    });
-
-    const slider = document.getElementById("consistencySlider");
-    if (slider) {
-      slider.value = String(state.consistency);
-      slider.addEventListener("input", () => {
-        state.consistency = Number(slider.value);
-        saveState();
-        renderCompoundChart();
-      });
-    }
-
-    document.querySelectorAll("[data-phase]").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.phase = Number(b.dataset.phase);
-        state.focusIdx = 0;
-        saveState();
-        renderPhase();
-      });
-    });
-
-    const focusBtn = document.getElementById("btnToggleFocus");
-    if (focusBtn) {
-      focusBtn.addEventListener("click", () => {
-        state.focusMode = !state.focusMode;
-        state.focusIdx = 0;
-        saveState();
-        renderPhase();
-      });
-    }
-
-    const presetSel = document.getElementById("ifPreset");
-    if (presetSel) {
-      presetSel.addEventListener("change", () => {
-        const pr = DATA.IF_THEN_PRESETS[presetSel.value];
-        if (!pr) return;
-        const tEl = document.getElementById("ifTrigger");
-        const aEl = document.getElementById("ifAction");
-        if (tEl) tEl.value = pr.trigger;
-        if (aEl) aEl.value = pr.action;
-      });
-    }
-
-    const addIfBtn = document.getElementById("btnAddIfThen");
-    if (addIfBtn) {
-      addIfBtn.addEventListener("click", () => {
-        const tEl = document.getElementById("ifTrigger");
-        const aEl = document.getElementById("ifAction");
-        const trigger = (tEl ? tEl.value : "").trim();
-        const action = (aEl ? aEl.value : "").trim();
-        if (!trigger || !action) {
-          showToast("Preencha os campos SE e ENTÃO.");
-          return;
-        }
-        state.ifThen.unshift({ id: String(Date.now()), trigger, action });
-        if (tEl) tEl.value = "";
-        if (aEl) aEl.value = "";
-        if (presetSel) presetSel.value = "";
-        saveState();
-        renderIfThenList();
-        renderHeroKpis();
-        showToast("Plano Se → Então salvo!");
-      });
-    }
-
-    document.querySelectorAll(".test-pill").forEach((p) => {
-      p.addEventListener("click", () => {
-        state.activeTest = p.dataset.test;
-        saveState();
-        renderTests();
-      });
-    });
-
-    const copyBtn = document.getElementById("btnCopyClinical");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", async () => {
-        const txt = buildClinicalSummary();
-        try {
-          await navigator.clipboard.writeText(txt);
-          showToast("Resumo clínico copiado para a área de transferência!");
-        } catch (e) {
-          showToast("Use Imprimir para gerar PDF do resumo clínico.");
-        }
-      });
-    }
-
-    const printBtn = document.getElementById("btnPrintClinical");
-    if (printBtn) {
-      printBtn.addEventListener("click", () => window.print());
-    }
-
-    const dateInput = document.getElementById("trackerDate");
-    if (dateInput) {
-      dateInput.addEventListener("change", () => {
-        if (dateInput.value) {
-          selectedDate = dateInput.value;
-          renderTracker();
-        }
-      });
-    }
-
-    const saveNoteBtn = document.getElementById("btnSaveNote");
-    if (saveNoteBtn) {
-      saveNoteBtn.addEventListener("click", () => {
-        const noteEl = document.getElementById("dailyNote");
-        getDayRecord(selectedDate).note = noteEl ? noteEl.value : "";
-        saveState();
-        showToast("Observação do dia salva!");
-      });
-    }
-
-    const expBtn = document.getElementById("btnExportJson");
-    if (expBtn) {
-      expBtn.addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "pdi-victor-backup-" + todayIso() + ".json";
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("Backup JSON completo (com exercícios) exportado!");
-      });
-    }
-
-    const impInput = document.getElementById("inputImportJson");
-    if (impInput) {
-      impInput.addEventListener("change", (ev) => {
-        const file = ev.target.files && ev.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || "{}"));
-            if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-              throw new Error("Formato inválido");
-            }
-            state = Object.assign(defaultState(), parsed, {
-              exercises: Object.assign({}, parsed.exercises || {})
-            });
-            saveState();
-            initRender();
-            showToast("Backup JSON importado com sucesso!");
-          } catch (e) {
-            showToast("Erro ao importar JSON: arquivo inválido.");
-          }
-        };
-        reader.readAsText(file);
-        impInput.value = "";
-      });
-    }
-
-    document.querySelectorAll("[data-scitype]").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.sciType = b.dataset.scitype;
-        renderScienceLibrary();
-      });
-    });
-
-    const saveSafetyBtn = document.getElementById("btnSaveSafety");
-    if (saveSafetyBtn) {
-      saveSafetyBtn.addEventListener("click", () => {
-        state.safety = {
-          signals: (document.getElementById("sbSignals") || {}).value || "",
-          coping: (document.getElementById("sbCoping") || {}).value || "",
-          contacts: (document.getElementById("sbContacts") || {}).value || ""
-        };
-        saveState();
-        showToast("Plano de Segurança salvo localmente!");
-      });
-    }
-  }
-
-
-
-
-  /* ==================== v9: ESTÚDIO DE VÍDEOS POV (YOUTUBE) ==================== */
-  const POV_VIDEOS = [
-    {
-      id: "etapa1",
-      stage: 1,
-      title: "Etapa 1 · Parafuso cognitivo: força bruta, 100% IA ou regra 70/30",
-      shortTitle: "Parafuso & Regra 70/30",
-      duration: "1:20",
-      src: "videos/etapa1-parafuso-ia.mp4?v=11",
-      poster: "videos/etapa1-poster.jpg?v=11",
-      exerciseId: "desabstracao_autossabotagem",
-      exerciseLabel: "Praticar: Desabstração em 3 Passos (Ex. 13) →",
-      epistemicTag: ""
-    },
-    {
-      id: "etapa2",
-      stage: 2,
-      title: "Etapa 2 · Fuga rápida, repressão na marra ou regra dos 10 minutos",
-      shortTitle: "Fuga vs. Ação Mínima",
-      duration: "1:13",
-      src: "videos/etapa2-fuga-autossabotagem.mp4?v=11",
-      poster: "videos/etapa2-poster.jpg?v=11",
-      exerciseId: "abc",
-      exerciseLabel: "Praticar: Análise Funcional ABC (Ex. 1) →",
-      epistemicTag: ""
-    },
-    {
-      id: "etapa3",
-      stage: 3,
-      title: "Etapa 3 · Aprovação externa, paralisia ou autoria própria",
-      shortTitle: "Raízes & Autoria",
-      duration: "1:14",
-      src: "videos/etapa3-raizes-autoria.mp4?v=11",
-      poster: "videos/etapa3-poster.jpg?v=11",
-      exerciseId: "autoinvestigacao_profunda",
-      exerciseLabel: "Praticar: Auto-Investigação Profunda (Ex. 12) →",
-      epistemicTag: "Fundamento Filosófico / Teórico (não evidência clínica por si só)"
-    },
-    {
-      id: "etapa4",
-      stage: 4,
-      title: "Etapa 4 · Dia ruim: forçar ou sumir vs. Piso de 2 minutos",
-      shortTitle: "Dia Ruim · Piso 2 min",
-      duration: "1:13",
-      src: "videos/etapa4-dia-ruim-reconstrucao.mp4?v=11",
-      poster: "videos/etapa4-poster.jpg?v=11",
-      exerciseId: "psiquiatra",
-      exerciseLabel: "Praticar: Preparação para Consulta & Piso Mínimo →",
-      epistemicTag: ""
-    }
-  ];
-  let activePovId = "etapa1";
-
-  function renderPovStudio() {
-    const v = POV_VIDEOS.find((x) => x.id === activePovId) || POV_VIDEOS[0];
-    const titleEl = document.getElementById("povVideoTitle");
-    const badgeEl = document.getElementById("povEpistemicBadge");
-    const videoEl = document.getElementById("povVideoPlayer");
-    const sourceEl = document.getElementById("povVideoSource");
-    const actionsEl = document.getElementById("povVideoActions");
-    const gridEl = document.getElementById("povVideoGrid");
-    if (titleEl) titleEl.textContent = v.title;
-    if (badgeEl) {
-      if (v.epistemicTag) {
-        badgeEl.textContent = v.epistemicTag;
-        badgeEl.hidden = false;
-      } else {
-        badgeEl.hidden = true;
-      }
-    }
-    if (videoEl && sourceEl) {
-      const wantSrc = v.src;
-      if (sourceEl.getAttribute("src") !== wantSrc) {
-        videoEl.pause();
-        videoEl.setAttribute("poster", v.poster);
-        sourceEl.setAttribute("src", wantSrc);
-        videoEl.load();
-      }
-    }
-    if (actionsEl) {
-      actionsEl.innerHTML =
-        '<button class="btn btn-primary" data-go="praticar:' + v.exerciseId + '">' + escapeHtml(v.exerciseLabel) + '</button>' +
-        '<button class="btn" data-go="entender:etapa' + v.stage + '">Voltar à Etapa ' + v.stage + ' (Entender)</button>';
-      bindGoButtons(actionsEl);
-    }
-    if (gridEl) {
-      gridEl.innerHTML = POV_VIDEOS.map((item) => {
-        const isActive = item.id === v.id;
-        return '<button class="pov-card' + (isActive ? " active" : "") + '" type="button" role="tab" aria-selected="' + isActive + '" data-pov="' + item.id + '">' +
-          '<div class="pov-thumb-wrap">' +
-          '<img class="pov-thumb" src="' + item.poster + '" alt="' + escapeHtml(item.shortTitle) + '" loading="lazy" />' +
-          '<span class="pov-dur">' + item.duration + '</span>' +
-          '</div>' +
-          '<div class="pov-card-meta">' +
-          '<span class="pov-stage-pill">Etapa ' + item.stage + '</span>' +
-          '<span class="pov-card-title">' + escapeHtml(item.shortTitle) + '</span>' +
-          '</div></button>';
-      }).join("");
-      gridEl.querySelectorAll("[data-pov]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activePovId = btn.dataset.pov;
-          renderPovStudio();
-        });
-      });
-    }
-  }
-
-  /* ==================== v8: SEQUÊNCIA ÚNICA EM 5 PASSOS ==================== */
-  const STEPS = {
-    entender: "1. Entender",
-    cenas: "2. Cenas",
-    medir: "3. Medir",
-    praticar: "4. Praticar",
-    rota: "5. Rota & Fontes"
-  };
-  const LEGACY_TABS = {
-    mapa: ["cenas", null],
-    visao: ["rota", "visao"],
-    protocolos: ["rota", "plano"],
-    exercicios: ["praticar", null],
-    testes: ["medir", "testes"],
-    rastreador: ["medir", "diario"],
-    ciencia: ["rota", "fontes"],
-    chao: ["rota", "chao"]
-  };
-  const SUBVIEWS = { medir: ["testes", "diario"], rota: ["plano", "fontes", "visao", "chao"] };
-  const currentSub = { medir: "testes", rota: "plano" };
-
-  const SCENE_ORDER = ["memoria", "ia", "ciclo", "urge", "psicanalise", "conformismo", "humanismo", "existencial", "fundamentos", "abismo", "bifurcacao", "exposicao", "crise"];
-  const STAGES = [
-    {
-      n: 1,
-      title: "O Parafuso e a Falta de Desabstração",
-      question: "Por que você trava em quase tudo e joga para a IA",
-      scenes: ["memoria", "ia"],
-      exercises: ["desabstracao_autossabotagem", "estudo_ia"],
-      source: { label: "Base científica: carga cognitiva, memória de trabalho e IA", sub: "fontes" }
-    },
-    {
-      n: 2,
-      title: "A Fuga e a Autossabotagem",
-      question: "Por que o alívio imediato vira culpa e vontade de largar tudo para se machucar",
-      scenes: ["ciclo", "urge", "psicanalise", "conformismo"],
-      exercises: ["abc", "desfusao", "desabstracao_autossabotagem", "psicanalise_padrao"],
-      source: { label: "Base: Ativação Comportamental, ACT, Freud/Winnicott, Fromm", sub: "fontes" }
-    },
-    {
-      n: 3,
-      title: "As Raízes Profundas",
-      question: "Identidade, vergonha, angústia e autoria",
-      scenes: ["humanismo", "existencial", "fundamentos", "abismo", "bifurcacao"],
-      exercises: ["termino", "humanismo_congruencia", "existencial_sentido", "filosofia_autonomia", "autoinvestigacao_profunda"],
-      source: { label: "Matriz de Convergências e Divergências (4 autores)", sub: "matriz" }
-    },
-    {
-      n: 4,
-      title: "Reconstrução Real e Proteção na Crise",
-      question: "Como agir mesmo no dia ruim sem desistir de tudo",
-      scenes: ["exposicao", "crise"],
-      exercises: ["exposicao", "domingo", "psiquiatra", "desabstracao_autossabotagem"],
-      source: { label: "Plano 90 Dias · SUS · Plano de Segurança", sub: "plano" }
-    }
-  ];
-  const SCENE_LINKS = {
-    memoria: { stage: 1, ex: "desabstracao_autossabotagem", src: "fontes", bridge: "Quando a memória de trabalho lota, o parágrafo vira 'parafuso'. A Etapa 1 explica isso; o Exercício 13 transforma a tarefa em um passo concreto." },
-    ia: { stage: 1, ex: "estudo_ia", src: "fontes", bridge: "Delegar tudo à IA costuma ser a saída rápida do travamento da Cena 3 — não preguiça. O exercício treina a Regra 70/30: um passo seu antes da IA." },
-    ciclo: { stage: 2, ex: "abc", src: "fontes", bridge: "Depois do travamento (Etapa 1), a fuga traz alívio curto e culpa depois. A Análise ABC acha o ponto de corte desse ciclo." },
-    urge: { stage: 2, ex: "desabstracao_autossabotagem", src: "fontes", bridge: "A fissura e a vontade de largar tudo sobem, chegam ao pico e descem. O Exercício 13 registra o sinal de autossabotagem e a reentrada mínima de 2 minutos." },
-    psicanalise: { stage: 2, ex: "psicanalise_padrao", src: "fontes", bridge: "Desistir para se machucar pode repetir um padrão antigo de punição. Esta cena liga a Etapa 2 às raízes da Etapa 3." },
-    conformismo: { stage: 2, ex: "desfusao", src: "matriz", bridge: "Fromm descreve a fuga da liberdade pelo conformismo e pela distração. A Desfusão separa o rótulo ('sou um peso') do fato." },
-    humanismo: { stage: 3, ex: "humanismo_congruencia", src: "fontes", bridge: "Rogers: quando o valor próprio depende de aprovação, o self real e o ideal se afastam. Aqui começa a Etapa 3." },
-    existencial: { stage: 3, ex: "existencial_sentido", src: "fontes", bridge: "Yalom e Frankl: a liberdade traz angústia, e a autoria pode ser retomada em escolhas pequenas e concretas." },
-    fundamentos: { stage: 3, ex: "filosofia_autonomia", src: "matriz", bridge: "Kierkegaard, Fromm, May e Maslow como fundamento filosófico/teórico — compare-os na Matriz." },
-    abismo: { stage: 3, ex: "autoinvestigacao_profunda", src: "matriz", bridge: "A vertigem diante das possibilidades (Kierkegaard, May) conversa com o travamento da Etapa 1. Use as perguntas do Exercício 12." },
-    bifurcacao: { stage: 3, ex: "autoinvestigacao_profunda", src: "matriz", bridge: "Maslow: a escolha entre segurança e crescimento. Daqui o fio segue para a reconstrução prática da Etapa 4." },
-    exposicao: { stage: 4, ex: "exposicao", src: "plano", bridge: "Dicção e timidez mudam por exposição gradual, um degrau por vez — parte do Plano de 90 Dias." },
-    crise: { stage: 4, ex: "psiquiatra", src: "chao", bridge: "Na crise, o foco é segurança: Plano Stanley-Brown, CVV 188, SAMU 192 e o roteiro para o psiquiatra." }
-  };
-  const TEST_NEXT = {
-    phq9: { stage: 2, links: [["praticar:abc", "Exercício 1 · Análise ABC"], ["medir:diario", "Diário diário"], ["rota:chao", "Plano de Segurança"]] },
-    gad7: { stage: 2, links: [["cenas:urge", "Cena 2 · Curva da Fissura"], ["praticar:desfusao", "Exercício 2 · Desfusão"], ["rota:chao", "Chão & SUS"]] },
-    asrs: { stage: 1, links: [["entender", "Etapa 1 · O Parafuso"], ["cenas:memoria", "Cena 3 · Memória & Travamento"], ["praticar:desabstracao_autossabotagem", "Exercício 13 · Desabstração"]] },
-    csbd: { stage: 2, links: [["cenas:ciclo", "Cena 1 · Ciclo de Esquiva"], ["praticar:abc", "Exercício 1 · Análise ABC"], ["praticar:termino", "Exercício 3 · Pós-Término"]] }
-  };
-
-  function stageOfScene(id) {
-    const l = SCENE_LINKS[id];
-    return STAGES[(l ? l.stage : 1) - 1];
-  }
-  function exLabel(id) {
-    const d = EXERCISES && EXERCISES.DEFINITIONS.find((x) => x.id === id);
-    return d ? d.shortLabel : id;
-  }
-  function sceneLabel(id) {
-    const sel = document.getElementById("sceneSelect");
-    if (sel) {
-      const o = Array.from(sel.options).find((x) => x.value === id);
-      if (o) return o.textContent;
-    }
-    return id;
-  }
-
-  function showSubview(group, sub) {
-    if (!SUBVIEWS[group] || !SUBVIEWS[group].includes(sub)) return;
-    currentSub[group] = sub;
-    document.querySelectorAll('.subview[data-group="' + group + '"]').forEach((v) => {
-      v.classList.toggle("active", v.dataset.subview === sub);
-    });
-    const panel = document.getElementById("tab-" + group);
-    if (panel) {
-      panel.querySelectorAll(".subview-switch [data-sub]").forEach((b) => {
-        b.classList.toggle("active", b.dataset.sub === sub);
-      });
-    }
-  }
-
-  function goTo(target, opts) {
-    let [step, sub] = String(target || "entender").split(":");
-    if (LEGACY_TABS[step]) {
-      const m = LEGACY_TABS[step];
-      step = m[0];
-      if (!sub) sub = m[1];
-    }
-    if (!STEPS[step]) step = "entender";
-    switchTab(step);
-    if (step === "cenas" && sub && /^video-etapa[1-4]$/.test(sub)) {
-      activePovId = sub.replace("video-", "");
-      renderPovStudio();
-      const studioEl = document.getElementById("povStudio");
-      if (studioEl) setTimeout(() => studioEl.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-    } else if (step === "cenas" && sub && DIAGRAMS[sub]) {
-      stopDiagramPlayer();
-      state.activeDiag = sub;
-      saveState();
-      renderDiagram();
-    }
-    if (step === "praticar" && sub && EXERCISES && EXERCISES.DEFINITIONS.some((d) => d.id === sub)) {
-      state.activeExercise = sub;
-      editingExerciseId = null;
-      saveState();
-      renderExercises();
-    }
-    if (SUBVIEWS[step]) {
-      showSubview(step, sub === "matriz" && step === "rota" ? "fontes" : sub && SUBVIEWS[step].includes(sub) ? sub : currentSub[step]);
-    }
-    if (sub === "matriz" || (opts && opts.anchor)) {
-      const el = document.getElementById(sub === "matriz" ? "authorMatrix" : opts.anchor);
-      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-    }
-    if (step === "entender" && sub && /^etapa[1-4]$/.test(sub)) {
-      const el = document.getElementById(sub);
-      if (el) {
-        el.open = true;
-        setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-      }
-    }
-  }
-
-  function bindGoButtons(root) {
-    (root || document).querySelectorAll("[data-go]").forEach((b) => {
-      if (b.dataset.goBound) return;
-      b.dataset.goBound = "1";
-      b.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        goTo(b.dataset.go);
-      });
-    });
-  }
-
-  const GUIDED_KEY = "pdi-victor-guided-opened-v11";
-  let guidedDone = {};
-  try {
-    const saved = JSON.parse(localStorage.getItem(GUIDED_KEY) || "{}");
-    if (saved && typeof saved === "object" && !Array.isArray(saved)) guidedDone = saved;
-  } catch (e) { guidedDone = {}; }
-
-  function renderFlowChain() {
-    const wrap = document.getElementById("flowChain");
-    if (!wrap) return;
-    const intro = '<div class="flow-intro"><div class="eyebrow">Passo 1 · Entender · Sem linguagem de coach</div>' +
-      '<h1>Um fio só: do travamento até a reconstrução.</h1>' +
-      '<p>Quatro etapas em sequência. Cada uma liga o que acontece com você à cena, ao exercício e à fonte correspondentes. Toque numa etapa para abrir.</p>' +
-      '<div class="flow-legend"><span>1 Entender</span><span>→</span><span>2 Cenas</span><span>→</span><span>3 Medir</span><span>→</span><span>4 Praticar</span><span>→</span><span>5 Rota</span></div></div>';
-    const body = {
-      1: {
-        you: "Você contou que o 'parafuso' não acontece só na leitura: acontece com quase tudo o que tenta. E que manda a IA fazer porque não consegue fazer, aprender ou <strong>desabstrair</strong> as coisas.",
-        mech: [
-          ["Memória de trabalho limitada", "Quando a tarefa é densa, abstrata e vem com autocrítica, a memória de trabalho (~4 blocos) lota e a compreensão trava (Baddeley; Sweller)."],
-          ["Função executiva", "Planejar, começar e dividir tarefas depende de funções executivas, avaliadas em rastreio pelo ASRS — rastreio não é diagnóstico."],
-          ["'Desabstrair'", "Transformar um objetivo abstrato ('estudar', 'fazer arte') em passos concretos e pequenos é uma habilidade executiva. Sem esse passo, a tarefa parece um bloco impossível."],
-          ["Descarga na IA", "Passar o esforço cognitivo para uma ferramenta (cognitive offloading) alivia na hora, mas pode reduzir a prática de quem está aprendendo (Risko & Gilbert; Bastani 2025; Lee 2025)."]
-        ],
-        note: "Leitura de trabalho, não diagnóstico: o travamento pode ter várias causas e vale levar ao psiquiatra."
-      },
-      2: {
-        you: "Você contou que é autodestrutivo, que pode desistir de tudo só para se machucar e sentir mais, e que desiste fácil. Também falou de jogos, sexo e necessidade de aprovação como saídas.",
-        mech: [
-          ["Esquiva experiencial", "Fugir do desconforto alivia em minutos (reforço negativo) e aumenta a culpa e a sensação de incapacidade depois (Dimidjian; Hayes)."],
-          ["Fissura e validação", "Impulsos sexuais e busca de aprovação funcionam como alívio curto; a curva da fissura sobe e desce se não for alimentada (Kraus; Bőthe)."],
-          ["Desistir para se machucar", "Largar algo para sentir mais, ou para confirmar a ideia de ser 'um peso', pode ser lido como repetição de um padrão punitivo (Freud: compulsão à repetição; Winnicott) e como fuga do peso de escolher (Fromm). São hipóteses interpretativas, não causas comprovadas."],
-          ["Reentrada sem punição", "A resposta prática não é se punir: é uma versão mínima de 2 minutos que mantém o fio vivo, sem voltar ao zero."]
-        ],
-        note: "Se a vontade de se machucar ou de morrer aparecer, use o Plano de Segurança e ligue CVV 188 (SAMU 192 em risco imediato)."
-      },
-      3: {
-        you: "Você se descreveu como 'um peso vivo', 'medíocre', 'um coitado'. Essas frases têm história: o término, o IFMA, o ITA.",
-        mech: [
-          ["Psicanálise", "Falso self e vergonha: uma máscara construída para ser aceito pode esconder o que a pessoa sente de fato (Winnicott)."],
-          ["Humanismo", "Rogers: condições de valor — sentir que só se é aceito sob certas condições — geram incongruência entre self real e ideal."],
-          ["Existencialismo", "Yalom e Frankl: liberdade, responsabilidade e sentido; a autoria pode ser retomada mesmo depois de perdas."],
-          ["4 fundamentos filosóficos", "Kierkegaard (angústia), Fromm (liberdade), Rollo May (si mesmo) e Maslow (ser). Fundamento filosófico/teórico, não evidência clínica de eficácia por si só."]
-        ],
-        note: ""
-      },
-      4: {
-        you: "A psiquiatria é o que te deixa mais estável, mas os 3 remédios pesam no bolso e às vezes faltam. E há dias em que tudo parece inútil.",
-        mech: [
-          ["Medicação contínua", "Não interromper por conta própria. Em São Luís: UBS, FEME-MA e CAPS podem reduzir o custo — leve a pergunta ao psiquiatra."],
-          ["Exposição gradual e dicção", "Timidez e dicção mudam por treino gradual, degrau por degrau (Mayo-Wilson, 2014)."],
-          ["Movimento e sono", "Atividade física e sono regular têm efeito consistente sobre sintomas depressivos (Noetel, BMJ 2024; Watson, AASM)."],
-          ["Piso de 2 minutos", "No dia ruim, o mínimo conta. Se sumiu por dias, não recomeça do Dia 1."],
-          ["Segurança", "Plano de Segurança Stanley-Brown · CVV 188 · SAMU 192."]
-        ],
-        note: ""
-      }
-    };
-    wrap.innerHTML = intro + STAGES.map((st, i) => {
-      const b = body[st.n];
-      const mainEx = { 1: "desabstracao_autossabotagem", 2: "abc", 3: "autoinvestigacao_profunda", 4: "psiquiatra" }[st.n];
-      const exTexts = {
-        1: ["Fazer o Exercício 13 · Desabstração", "Exercício 13: Desabstrair"],
-        2: ["Fazer o Exercício 1 · Análise ABC", "Exercício 1: Análise ABC"],
-        3: ["Fazer o Exercício 12 · Auto-Investigação", "Exercício 12: Autoanálise"],
-        4: ["Fazer o Exercício 7 · Roteiro para o Psiquiatra", "Exercício 7: Psiquiatra"]
-      };
-      const third = {
-        1: { label: "Medir atenção e funções executivas com o ASRS", short: "Medir atenção com o ASRS", go: "medir:testes", test: "asrs", action: "Medir" },
-        2: { label: "Seguir para a Etapa 3", go: "entender:etapa3", action: "Seguir" },
-        3: { label: "Seguir para a Etapa 4", go: "entender:etapa4", action: "Seguir" },
-        4: { label: "Seguir para o Modo Dia Ruim e o Plano de 90 Dias", short: "Seguir para o Modo Dia Ruim", go: "rota:plano", action: "Seguir" }
-      };
-      const steps = [
-        { label: "Assistir ao vídeo desta etapa (~1 min)", short: "Ver o vídeo desta etapa (~1 min)", go: "cenas:video-etapa" + st.n, action: "Assistir" },
-        { label: exTexts[st.n][0], short: exTexts[st.n][1], go: "praticar:" + mainEx, action: "Fazer" },
-        third[st.n]
-      ];
-      const srcTarget = st.source.sub === "chao" ? "rota:chao" : st.source.sub === "plano" ? "rota:plano" : st.source.sub === "matriz" ? "rota:matriz" : "rota:fontes";
-      return '<details class="flow-stage stage-' + st.n + '" id="etapa' + st.n + '"' + (i === 0 ? " open" : "") + '>' +
-        '<summary><span class="flow-num">' + st.n + '</span><span class="flow-titles"><strong>Etapa ' + st.n + ' — ' + escapeHtml(st.title) + '</strong><span>' + escapeHtml(st.question) + '</span></span></summary>' +
-        '<div class="flow-body">' +
-        '<div class="flow-you"><span class="flow-k">Nas suas palavras</span><p>' + b.you + '</p></div>' +
-        '<div class="flow-mech">' + b.mech.map((m) => '<div class="flow-mech-item"><strong>' + escapeHtml(m[0]) + '</strong><span>' + m[1] + '</span></div>').join("") + '</div>' +
-        (b.note ? '<p class="flow-note">' + escapeHtml(b.note) + '</p>' : "") +
-        '<div class="guided-path" role="group" aria-labelledby="guidedTitle' + st.n + '"><h3 class="guided-title" id="guidedTitle' + st.n + '">Faça nesta ordem</h3><ol class="guided-list">' +
-        steps.map((sp, j) => {
-          const key = st.n + "-" + (j + 1);
-          const done = !!guidedDone[key];
-          return '<li class="guided-step' + (j === 0 ? ' guided-primary' : '') + (done ? ' is-done' : '') + '">' +
-            '<span class="guided-num" aria-hidden="true">' + (done ? '✓' : String(j + 1)) + '</span>' +
-            '<span class="guided-text"><span class="guided-full">' + escapeHtml(sp.label) + '</span><span class="guided-short">' + escapeHtml(sp.short || sp.label) + '</span></span>' +
-            '<span class="guided-sr">' + (done ? 'Passo aberto anteriormente' : '') + '</span>' +
-            '<button type="button" class="guided-btn" data-go="' + sp.go + '" data-guided="' + key + '"' + (sp.test ? ' data-guided-test="' + sp.test + '"' : '') + ' aria-label="' + escapeHtml(sp.label) + '">' + escapeHtml(sp.action) + '</button>' +
-            '</li>';
-        }).join("") +
-        '</ol></div>' +
-        '<details class="guided-more"><summary>Quer se aprofundar? (opcional)</summary><div class="guided-more-list">' +
-        st.scenes.map((sc) => '<button type="button" class="guided-extra" data-go="cenas:' + sc + '">Cena ' + escapeHtml(sceneLabel(sc)) + '</button>').join("") +
-        st.exercises.filter((ex) => ex !== mainEx).map((ex) => '<button type="button" class="guided-extra" data-go="praticar:' + ex + '">Exercício ' + escapeHtml(exLabel(ex)) + '</button>').join("") +
-        '<button type="button" class="guided-extra" data-go="' + srcTarget + '">' + escapeHtml(st.source.label) + '</button>' +
-        (st.n === 4 ? '<button type="button" class="guided-extra" data-go="rota:chao">CVV 188 · Plano de Segurança</button>' : "") +
-        '</div></details></div></details>' +
-        (i < STAGES.length - 1 ? '<div class="flow-arrow" aria-hidden="true">↓</div>' : "");
-    }).join("");
-    bindGoButtons(wrap);
-    wrap.querySelectorAll("[data-guided]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        guidedDone[btn.dataset.guided] = true;
-        try { localStorage.setItem(GUIDED_KEY, JSON.stringify(guidedDone)); } catch (e) {}
-        const li = btn.closest(".guided-step");
-        li.classList.add("is-done");
-        li.querySelector(".guided-num").textContent = "✓";
-        li.querySelector(".guided-sr").textContent = "Passo aberto anteriormente";
-        if (btn.dataset.guidedTest) {
-          const pill = Array.from(document.querySelectorAll(".test-pill")).find((el) => el.dataset.test === btn.dataset.guidedTest);
-          if (pill) pill.click();
-        }
-      });
-    });
-  }
-
-  function renderSceneStageBar() {
-    const bar = document.getElementById("sceneStageBar");
-    const sel = document.getElementById("sceneSelect");
-    const id = DIAGRAMS[state.activeDiag] ? state.activeDiag : "ciclo";
-    if (sel && sel.value !== id) sel.value = id;
-    if (!bar) return;
-    const link = SCENE_LINKS[id] || SCENE_LINKS.ciclo;
-    const st = STAGES[link.stage - 1];
-    const srcTarget = link.src === "matriz" ? "rota:matriz" : link.src === "chao" ? "rota:chao" : link.src === "plano" ? "rota:plano" : "rota:fontes";
-    const srcLabel = link.src === "matriz" ? "Ver Matriz dos 4 autores →" : link.src === "chao" ? "Ver Plano de Segurança & SUS →" : link.src === "plano" ? "Ver Plano 90 Dias →" : "Ver base científica/filosófica →";
-    bar.innerHTML =
-      '<div class="scene-stage-top"><button class="badge badge-indigo stage-badge" data-go="entender:etapa' + st.n + '">Etapa ' + st.n + ' · ' + escapeHtml(st.title) + '</button></div>' +
-      '<p class="scene-bridge">' + escapeHtml(link.bridge) + '</p>' +
-      '<div class="scene-stage-actions">' +
-      '<button class="btn btn-primary" data-go="praticar:' + link.ex + '">Praticar o exercício ligado a esta cena →</button>' +
-      '<button class="btn" data-go="' + srcTarget + '">' + srcLabel + '</button>' +
-      '</div>';
-    bindGoButtons(bar);
-  }
-
-  function renderExerciseStageLinks() {
-    const wrap = document.getElementById("exerciseStageLinks");
-    if (!wrap || !EXERCISES) return;
-    const def = EXERCISES.getById(state.activeExercise);
-    const stages = STAGES.filter((s) => s.exercises.includes(def.id));
-    const scenes = SCENE_ORDER.filter((sc) => SCENE_LINKS[sc].ex === def.id);
-    wrap.innerHTML = '<span class="flow-k">Este exercício faz parte de</span>' +
-      stages.map((s) => '<button class="chip-link" data-go="entender:etapa' + s.n + '">Etapa ' + s.n + ' · ' + escapeHtml(s.title) + '</button>').join("") +
-      scenes.map((sc) => '<button class="chip-link chip-src" data-go="cenas:' + sc + '">▶ Cena ' + escapeHtml(sceneLabel(sc)) + '</button>').join("");
-    bindGoButtons(wrap);
-  }
-
-  function appendTestNext() {
-    const card = document.getElementById("testScoreCard");
-    const nx = TEST_NEXT[state.activeTest] || TEST_NEXT.phq9;
-    if (!card || !nx) return;
-    const st = STAGES[nx.stage - 1];
-    const div = document.createElement("div");
-    div.className = "test-next";
-    div.innerHTML = '<span class="flow-k">Próximo passo sugerido · Etapa ' + st.n + '</span><div class="flow-links">' +
-      '<button class="chip-link" data-go="entender:etapa' + st.n + '">Etapa ' + st.n + ' · ' + escapeHtml(st.title) + '</button>' +
-      nx.links.map((l) => '<button class="chip-link chip-ex" data-go="' + l[0] + '">' + escapeHtml(l[1]) + '</button>').join("") + '</div>';
-    card.appendChild(div);
-    bindGoButtons(div);
-  }
-
-  let v8Bound = false;
-  function bindV8() {
-    if (v8Bound) return;
-    v8Bound = true;
-    document.querySelectorAll(".subview-switch [data-sub]").forEach((b) => {
-      b.addEventListener("click", () => {
-        const group = b.closest(".tab-panel").id.replace("tab-", "");
-        showSubview(group, b.dataset.sub);
-      });
-    });
-    const sel = document.getElementById("sceneSelect");
-    if (sel) {
-      sel.addEventListener("change", () => {
-        stopDiagramPlayer();
-        state.activeDiag = sel.value;
-        saveState();
-        renderDiagram();
-      });
-    }
-    const stepScene = (delta) => {
-      const i = SCENE_ORDER.indexOf(state.activeDiag);
-      const next = SCENE_ORDER[(Math.max(0, i) + delta + SCENE_ORDER.length) % SCENE_ORDER.length];
-      stopDiagramPlayer();
-      state.activeDiag = next;
-      saveState();
-      renderDiagram();
-    };
-    const prev = document.getElementById("btnPrevScene");
-    const next = document.getElementById("btnNextScene");
-    if (prev) prev.addEventListener("click", () => stepScene(-1));
-    if (next) next.addEventListener("click", () => stepScene(1));
-    const topD = document.getElementById("btnTopDossier");
-    if (topD) topD.addEventListener("click", downloadDossierFile);
-    bindGoButtons(document);
-    showSubview("medir", "testes");
-    showSubview("rota", "plano");
-  }
-
-  /* ==================== v7: MATRIZ DE CONVERGÊNCIAS E DIVERGÊNCIAS ==================== */
-  let matrixDim = "paralisia";
   function renderAuthorMatrix() {
     const wrap = document.getElementById("authorMatrix");
-    const M = DATA && DATA.AUTHOR_MATRIX;
+    const M = DATA.AUTHOR_MATRIX;
     if (!wrap || !M) return;
-    const dims = M.dimensions.concat([{ id: "convergencias", label: "Onde convergem" }]);
-    if (!dims.some((d) => d.id === matrixDim)) matrixDim = "paralisia";
+
+    const dims = M.dimensions.concat([{ id: "convergencias", label: "Convergências" }]);
     let body = "";
     if (matrixDim === "convergencias") {
-      body = '<div class="matrix-grid matrix-grid-2">' +
-        '<div class="matrix-card"><div class="matrix-src">NotebookLM</div><ul>' + M.convergences.nlm.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" +
-        '<div class="matrix-card"><div class="matrix-src">ChatGPT</div><ul>' + M.convergences.gpt.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul></div>" +
-        "</div>";
+      body =
+        '<div class="matrix-grid">' +
+          '<div class="matrix-card"><div class="matrix-author">Leitura 1 (NotebookLM)</div><p class="muted">' + escapeHtml(M.convergences.nlm) + '</p></div>' +
+          '<div class="matrix-card"><div class="matrix-author">Leitura 2 (ChatGPT)</div><p class="muted">' + escapeHtml(M.convergences.gpt) + '</p></div>' +
+        '</div>';
     } else {
-      const dim = M.dimensions.find((d) => d.id === matrixDim);
-      body = '<div class="matrix-grid">' + M.authors.map((a) => {
-        const c = dim.cells[a.id] || {};
-        return '<div class="matrix-card" style="border-top:3px solid ' + a.color + ';">' +
-          '<div class="matrix-author" style="color:' + a.color + ';">' + escapeHtml(a.name) + "</div>" +
-          '<div class="matrix-work">' + escapeHtml(a.work) + "</div>" +
-          '<p><span class="matrix-src">NotebookLM</span> ' + escapeHtml(c.nlm || "") + "</p>" +
-          '<p><span class="matrix-src">ChatGPT</span> ' + escapeHtml(c.gpt || "") + "</p>" +
-          "</div>";
-      }).join("") + "</div>";
+      const dim = M.dimensions.find((d) => d.id === matrixDim) || M.dimensions[0];
+      body = '<div class="matrix-grid">' +
+        M.authors.map((a) => {
+          const cell = dim.cells[a.id] || {};
+          return '<div class="matrix-card"><div class="matrix-author">' + escapeHtml(a.name) + ' · <span class="muted">' + escapeHtml(a.work) + '</span></div>' +
+            '<p class="muted">' + escapeHtml(cell.nlm || "") + '</p>' +
+            (cell.gpt ? '<p class="muted" style="font-size:0.88rem;">' + escapeHtml(cell.gpt) + '</p>' : '') +
+          '</div>';
+        }).join("") +
+      '</div>';
     }
+
     wrap.innerHTML =
-      '<div class="matrix-head"><h3 id="authorMatrixTitle">Matriz de Convergências e Divergências</h3>' +
-      '<span class="badge badge-amber">' + escapeHtml(M.epistemicTag) + "</span></div>" +
-      '<p class="matrix-note">' + escapeHtml(M.epistemicNote) + "</p>" +
-      '<div class="matrix-dims" role="tablist" aria-label="Dimensão da comparação">' +
-      dims.map((d) => '<button class="seg-btn ' + (d.id === matrixDim ? "active" : "") + '" role="tab" aria-selected="' + (d.id === matrixDim) + '" data-mdim="' + d.id + '">' + escapeHtml(d.label) + "</button>").join("") +
-      "</div>" + body +
-      '<details class="matrix-readings"><summary>Quatro leituras de um mesmo comportamento (ChatGPT): querer estudar e buscar distrações</summary><div class="matrix-grid">' +
-      M.readings.map((r) => '<div class="matrix-card"><div class="matrix-author">' + escapeHtml(r.author) + '</div><p>' + escapeHtml(r.q) + "</p></div>").join("") +
-      '</div><p class="matrix-note">São hipóteses interpretativas complementares, não explicações causais comprovadas.</p></details>';
+      '<div class="block-head"><h3 id="authorMatrixTitle">Matriz de Convergências e Divergências</h3><span class="epistemic-note">' + escapeHtml(M.epistemicTag) + '</span></div>' +
+      '<p class="muted">' + escapeHtml(M.epistemicNote) + '</p>' +
+      '<div class="pill-select" role="tablist" aria-label="Dimensão">' +
+        dims.map((d) => '<button type="button" class="seg-btn' + (d.id === matrixDim ? " active" : "") + '" data-mdim="' + d.id + '">' + escapeHtml(d.label) + '</button>').join("") +
+      '</div>' +
+      body;
+
     wrap.querySelectorAll("[data-mdim]").forEach((b) => {
       b.addEventListener("click", () => {
         matrixDim = b.dataset.mdim;
@@ -2433,24 +1420,278 @@
     });
   }
 
+  function loadSafetyFields() {
+    const s = state.safety || {};
+    const f1 = document.getElementById("sbSignals");
+    const f2 = document.getElementById("sbCoping");
+    const f3 = document.getElementById("sbContacts");
+    if (f1) f1.value = s.signals || "";
+    if (f2) f2.value = s.coping || "";
+    if (f3) f3.value = s.contacts || "";
+  }
+
+  /* ==================== DOSSIER & BACKUP ==================== */
+  function downloadDossier() {
+    const md = EXERCISES.buildFullDossier(state, DATA, todayIso());
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "dossie-pdi-" + todayIso() + ".md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast("Dossiê baixado.");
+  }
+
+  function copyDossier() {
+    const md = EXERCISES.buildFullDossier(state, DATA, todayIso());
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(md).then(() => showToast("Dossiê copiado.")).catch(() => showToast("Não foi possível copiar."));
+    }
+  }
+
+  /* ==================== BIND EVENTS ==================== */
+  function bindEvents() {
+    document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+    document.querySelectorAll(".mob-btn[data-mobtab]").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.mobtab));
+    });
+
+    const brandBtn = document.getElementById("btnBrandHome");
+    if (brandBtn) {
+      brandBtn.addEventListener("click", () => {
+        state.trail.inPlayer = false;
+        saveState();
+        switchTab("trilha");
+      });
+    }
+
+    const themeBtn = document.getElementById("btnTheme");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        applyTheme();
+        saveState();
+      });
+    }
+
+    // Dia Ruim sheet
+    const openBd = document.getElementById("btnOpenBadDay");
+    const homeBd = document.getElementById("btnHomeBadDay");
+    const closeBd = document.getElementById("btnCloseBadDay");
+    const bdBg = document.getElementById("badDayBackdrop");
+    const goSafety = document.getElementById("btnGoSafetyPlan");
+    if (openBd) openBd.addEventListener("click", openBadDaySheet);
+    if (homeBd) homeBd.addEventListener("click", openBadDaySheet);
+    if (closeBd) closeBd.addEventListener("click", closeBadDaySheet);
+    if (bdBg) bdBg.addEventListener("click", closeBadDaySheet);
+    if (goSafety) {
+      goSafety.addEventListener("click", () => {
+        closeBadDaySheet();
+        activeConsultaSub = "saude";
+        switchTab("consulta");
+      });
+    }
+
+    // Stage Player nav
+    const exitStageBtn = document.getElementById("btnExitStage");
+    const prevStageBtn = document.getElementById("btnStagePrev");
+    const nextStageBtn = document.getElementById("btnStageNext");
+    if (exitStageBtn) exitStageBtn.addEventListener("click", exitStageToHome);
+    if (prevStageBtn) prevStageBtn.addEventListener("click", handleStagePrev);
+    if (nextStageBtn) nextStageBtn.addEventListener("click", handleStageNext);
+
+    // Consulta subnav
+    document.querySelectorAll("#consultaSubnav [data-csub]").forEach((b) => {
+      b.addEventListener("click", () => renderConsultaSub(b.dataset.csub));
+    });
+
+    // Scene selector in Consulta
+    const sceneSel = document.getElementById("sceneSelect");
+    if (sceneSel) {
+      sceneSel.addEventListener("change", () => {
+        state.activeDiag = sceneSel.value;
+        saveState();
+        const mount = document.getElementById("consultaDiagramMount");
+        if (mount) mountDiagramWidget(mount, state.activeDiag);
+      });
+    }
+
+    // Tests subnav in Consulta
+    document.querySelectorAll("#testSubnav [data-test]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.activeTest = b.dataset.test;
+        saveState();
+        renderConsultaTests();
+      });
+    });
+
+    // Plano 90 Dias
+    document.querySelectorAll("[data-phase]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.phase = Number(b.dataset.phase) || 1;
+        state.focusIdx = 0;
+        saveState();
+        renderPhase();
+      });
+    });
+    const focusBtn = document.getElementById("btnToggleFocus");
+    if (focusBtn) {
+      focusBtn.addEventListener("click", () => {
+        state.focusMode = !state.focusMode;
+        focusBtn.textContent = state.focusMode ? "Ver lista completa" : "1 passo por vez";
+        saveState();
+        renderPhase();
+      });
+    }
+    const ifPreset = document.getElementById("ifPreset");
+    if (ifPreset) {
+      ifPreset.addEventListener("change", () => {
+        const p = DATA.IF_THEN_PRESETS && DATA.IF_THEN_PRESETS[ifPreset.value];
+        if (p) {
+          const tEl = document.getElementById("ifTrigger");
+          const aEl = document.getElementById("ifAction");
+          if (tEl) tEl.value = p.trigger;
+          if (aEl) aEl.value = p.action;
+        }
+      });
+    }
+    const addIfBtn = document.getElementById("btnAddIfThen");
+    if (addIfBtn) {
+      addIfBtn.addEventListener("click", () => {
+        const tEl = document.getElementById("ifTrigger");
+        const aEl = document.getElementById("ifAction");
+        const tr = tEl ? tEl.value.trim() : "";
+        const ac = aEl ? aEl.value.trim() : "";
+        if (!tr || !ac) { showToast("Preencha SE e ENTÃO."); return; }
+        state.ifThen.push({ id: "u-" + Date.now(), trigger: tr, action: ac });
+        if (tEl) tEl.value = "";
+        if (aEl) aEl.value = "";
+        saveState();
+        renderIfThenList();
+        showToast("Plano Se → Então salvo.");
+      });
+    }
+
+    // Visão 1-5 anos & compound slider
+    document.querySelectorAll("[data-horizon]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.horizon = Number(b.dataset.horizon) || 1;
+        saveState();
+        renderDomains();
+      });
+    });
+    const slider = document.getElementById("consistencySlider");
+    if (slider) {
+      slider.addEventListener("input", () => {
+        state.consistency = Number(slider.value) || 5;
+        saveState();
+        renderCompoundChart();
+      });
+    }
+
+    // Biblioteca type filter
+    document.querySelectorAll("[data-scitype]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.sciType = b.dataset.scitype;
+        saveState();
+        renderScienceLibrary();
+      });
+    });
+
+    // Safety plan save
+    const saveSafetyBtn = document.getElementById("btnSaveSafety");
+    if (saveSafetyBtn) {
+      saveSafetyBtn.addEventListener("click", () => {
+        const f1 = document.getElementById("sbSignals");
+        const f2 = document.getElementById("sbCoping");
+        const f3 = document.getElementById("sbContacts");
+        state.safety = {
+          signals: f1 ? f1.value.trim() : "",
+          coping: f2 ? f2.value.trim() : "",
+          contacts: f3 ? f3.value.trim() : ""
+        };
+        saveState();
+        showToast("Plano de Segurança salvo.");
+      });
+    }
+
+    // Tracker controls
+    const shiftDate = (delta) => {
+      const parts = selectedDate.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2] + delta);
+      selectedDate = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      renderTracker();
+    };
+    const prevDay = document.getElementById("btnPrevDay");
+    const nextDay = document.getElementById("btnNextDay");
+    const dateInp = document.getElementById("trackerDate");
+    const saveNote = document.getElementById("btnSaveNote");
+    if (prevDay) prevDay.addEventListener("click", () => shiftDate(-1));
+    if (nextDay) nextDay.addEventListener("click", () => shiftDate(1));
+    if (dateInp) dateInp.addEventListener("change", () => { if (dateInp.value) { selectedDate = dateInp.value; renderTracker(); } });
+    if (saveNote) {
+      saveNote.addEventListener("click", () => {
+        const nEl = document.getElementById("trackerNote");
+        if (!state.tracker[selectedDate]) state.tracker[selectedDate] = { habits: {}, note: "" };
+        state.tracker[selectedDate].note = nEl ? nEl.value.trim() : "";
+        saveState();
+        showToast("Nota do dia salva.");
+      });
+    }
+
+    // Dossier & Backup
+    const dlBtn = document.getElementById("btnDownloadDossier");
+    const cpBtn = document.getElementById("btnCopyDossier");
+    const prBtn = document.getElementById("btnPrintDossier");
+    const exBtn = document.getElementById("btnExportJson");
+    const imBtn = document.getElementById("btnImportJson");
+    const imFile = document.getElementById("importFileInput");
+    if (dlBtn) dlBtn.addEventListener("click", downloadDossier);
+    if (cpBtn) cpBtn.addEventListener("click", copyDossier);
+    if (prBtn) prBtn.addEventListener("click", () => window.print());
+    if (exBtn) {
+      exBtn.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "pdi-backup-" + todayIso() + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast("Backup exportado.");
+      });
+    }
+    if (imBtn && imFile) {
+      imBtn.addEventListener("click", () => imFile.click());
+      imFile.addEventListener("change", () => {
+        const file = imFile.files && imFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            state = mergeState(parsed);
+            saveState();
+            initRender();
+            showToast("Backup restaurado.");
+          } catch (e) {
+            showToast("Arquivo JSON inválido.");
+          }
+        };
+        reader.readAsText(file);
+        imFile.value = "";
+      });
+    }
+  }
+
   function initRender() {
     applyTheme();
-    renderFlowChain();
-    bindV8();
-    switchTab("entender");
-    renderHeroKpis();
-    renderPovStudio();
-    renderDiagram();
-    renderAuthorMatrix();
-    renderDomains();
-    renderCompoundChart();
-    renderPhase();
-    renderIfThenList();
-    renderExercises();
-    renderTests();
-    renderTracker();
-    renderScienceLibrary();
-    loadSafetyFields();
+    const sceneSel = document.getElementById("sceneSelect");
+    if (sceneSel && state.activeDiag) sceneSel.value = state.activeDiag;
+    renderTrailView();
+    if (activeTab === "registros") renderRegistros();
+    if (activeTab === "consulta") renderConsultaSub(activeConsultaSub);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -2461,7 +1702,7 @@
         getState: () => state,
         applyState: applySyncedState,
         showToast,
-        closeMobileDrawer
+        closeMobileDrawer: () => {}
       });
     }
   });

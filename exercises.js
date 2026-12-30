@@ -106,10 +106,10 @@ window.PDI_EXERCISES = (function () {
       shortLabel: "7. Roteiro Psiquiatra",
       title: "7. Roteiro para Conversar com o Psiquiatra",
       citation: "Stanley & Brown (2012) · Preparação objetiva para consulta médica",
-      intro: "Organize fatos objetivos para levar à consulta (ou enviar no Dossiê Consolidado): pensamentos de crise, adesão/custo dos 3 remédios, atenção/TDAH, sono e dúvidas diretas.",
+      intro: "Organize fatos objetivos para levar à consulta (ou enviar no Dossiê Consolidado): pensamentos de crise, adesão/custo da medicação prescrita, atenção/TDAH, sono e dúvidas diretas.",
       fields: [
         { key: "criseFreq", label: "Frequência e intensidade de pensamentos de crise ou desesperança nas últimas 2 semanas:", type: "textarea", placeholder: "Ex.: 2 noites após ficar sem remédio; intensidade 6/10, passou após ligar para amigo" },
-        { key: "adesaoCusto", label: "Adesão e custo dos 3 remédios (nomes, dias sem tomar, impacto financeiro / SUS):", type: "textarea", placeholder: "Ex.: fiquei 3 dias sem o remédio X por custo; preciso de receita para CAPS/FEME-MA" },
+        { key: "adesaoCusto", label: "Adesão e custo da medicação prescrita (nomes, dias sem tomar, impacto financeiro / SUS):", type: "textarea", placeholder: "Ex.: fiquei 3 dias sem o remédio X por custo; preciso de receita para CAPS/FEME-MA" },
         { key: "atencaoTdah", label: "Travamentos de atenção, leitura e memória de trabalho (possível investigação de TDAH):", type: "textarea", placeholder: "Ex.: travo no mesmo parágrafo após 3 min; ASRS-v1.1 acima do corte" },
         { key: "sonoEnergia", label: "Padrão de sono, energia diurna e efeitos colaterais percebidos:", type: "textarea", placeholder: "Ex.: dormindo às 2h, acordando cansado; sonolência à tarde" },
         { key: "duvidasMed", label: "2 a 3 perguntas objetivas para fazer ao psiquiatra na consulta:", type: "textarea", placeholder: "Ex.: 1) Há equivalente gratuito no SUS/REMUME? 2) Vale investigar TDAH formalmente?" }
@@ -193,7 +193,7 @@ window.PDI_EXERCISES = (function () {
       fields: [
         { key: "tarefaAbstrata", label: "1 · Qual tarefa abstrata me deu 'parafuso' hoje (estudo, código, leitura, jogo, arte)?", type: "textarea", placeholder: "Ex.: ler o capítulo 2 / começar um código / entender um enunciado" },
         { key: "passoConcreto", label: "2 · Desabstração: qual é o menor passo concreto de 5 minutos que eu faço SEM IA antes de pedir ajuda?", type: "textarea", placeholder: "Ex.: escrever em 1 linha o que o parágrafo diz, com minhas palavras" },
-        { key: "sinalAutossabotagem", label: "3 · Sinal de autossabotagem ('quero largar tudo para me machucar / confirmar que sou um peso'): o que disparou isso agora?", type: "textarea", placeholder: "Ex.: errei duas vezes seguidas e pensei que não adianta continuar" },
+        { key: "sinalAutossabotagem", label: "3 · Sinal de autossabotagem ('quero largar tudo para me machucar'): o que disparou isso agora?", type: "textarea", placeholder: "Ex.: errei duas vezes seguidas e pensei que não adianta continuar" },
         { key: "reentradaMinima", label: "4 · Reentrada sem punição: qual é a versão mínima de 2 minutos que mantém o fio vivo hoje?", type: "textarea", placeholder: "Ex.: abrir o material e ler só o título e a primeira frase; marcar no Diário" }
       ]
     }
@@ -216,7 +216,7 @@ window.PDI_EXERCISES = (function () {
   function buildFullDossier(state, DATA, todayIsoStr) {
     const lines = [
       "# DOSSIÊ CONSOLIDADO — PDI BASEADO EM EVIDÊNCIAS (90 DIAS)",
-      "- **Nome:** Victor",
+      "- **Documento:** Dossiê Pessoal (PDI 90 Dias)",
       "- **Data de exportação:** " + todayIsoStr,
       "- **Aviso:** Registro estruturado de autorrastreio e exercícios comportamentais (não constitui diagnóstico clínico).",
       ""
@@ -274,6 +274,25 @@ window.PDI_EXERCISES = (function () {
       }
     }
     lines.push("");
+
+
+    // 4b. Respostas de "A Verdade" (Trilha Guiada)
+    const truthMap = state.truthAnswers || {};
+    const truthKeys = Object.keys(truthMap).sort();
+    const hasTruth = truthKeys.some((k) => Array.isArray(truthMap[k]) && truthMap[k].length > 0);
+    if (hasTruth) {
+      lines.push("## Respostas de 'A Verdade' (Trilha Guiada)");
+      for (const k of truthKeys) {
+        const list = Array.isArray(truthMap[k]) ? truthMap[k] : [];
+        if (!list.length) continue;
+        const st = DATA.TRAIL_STAGES && DATA.TRAIL_STAGES.find((s) => String(s.n) === String(k));
+        lines.push("", "### Etapa " + k + (st ? " — " + st.title : ""));
+        for (const item of list) {
+          lines.push("- **" + (item.date || "—") + ":** " + String(item.text || "").replace(/\n+/g, " "));
+        }
+      }
+      lines.push("");
+    }
 
     // 5. Todos os 13 Exercícios Preenchidos
     lines.push("## 5. Exercícios Clínicos Preenchidos");

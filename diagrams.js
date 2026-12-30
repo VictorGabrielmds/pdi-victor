@@ -22,7 +22,7 @@ window.PDI_DIAGRAMS = (function () {
           evidence: "Jacobson, Martell & Dimidjian (2001): a depressão se mantém menos pelo evento inicial e mais pelo padrão de resposta que se segue.",
           steps: [
             "Nomeie o gatilho em 1 frase factual ('travei no parágrafo 2' em vez de 'sou burro').",
-            "Cheque o chão fisiológico: tomou os 3 remédios? Dormiu < 6h?",
+            "Cheque o chão fisiológico: tomou a medicação prescrita? Dormiu < 6h?",
             "Lembre-se: desconforto inicial é dado neutro, não ordem para fugir."
           ]
         },
@@ -586,7 +586,7 @@ window.PDI_DIAGRAMS = (function () {
           title: "1. Reconhecer a Visão em Túnel",
           badge: "Estado Temporário",
           badgeClass: "badge-amber",
-          mechanism: "Exaustão, privação de sono, falha nos 3 remédios e culpa intensa produzem constrição cognitiva: o campo de atenção se estreita e o cérebro faz uma dor passageira parecer definitiva.",
+          mechanism: "Exaustão, privação de sono, falha na medicação prescrita e culpa intensa produzem constrição cognitiva: o campo de atenção se estreita e o cérebro faz uma dor passageira parecer definitiva.",
           evidence: "Stanley & Brown (2012): crises de desesperança funcionam em ondas limitadas no tempo; nomear o estreitamento cognitivo reduz a fusão com pensamentos absolutos.",
           steps: [
             "Diga em voz alta: 'Estou em visão em túnel por sobrecarga — isso é temporário, não é uma sentença'.",
@@ -627,7 +627,7 @@ window.PDI_DIAGRAMS = (function () {
           steps: [
             "Preencha o Exercício 7 (Roteiro para o Psiquiatra) na aba Exercícios.",
             "Exporte o Dossiê Consolidado (.md) ou imprima o resumo clínico para levar na consulta.",
-            "Peça orientação sobre acesso contínuo aos 3 remédios via UBS/REMUME, CAPS ou FEME-MA."
+            "Peça orientação sobre acesso contínuo à medicação prescrita via UBS/REMUME, CAPS ou Farmácia Estadual."
           ]
         }
       },
@@ -664,7 +664,7 @@ window.PDI_DIAGRAMS = (function () {
           <g class="${cls("psiquiatra")}" data-node="psiquiatra">
             <rect x="28" y="172" width="305" height="92" rx="12" fill="var(--bg-card)" stroke="var(--indigo)" stroke-width="2.2"/>
             <text x="46" y="198" fill="var(--indigo)" font-size="11" font-family="var(--font-mono)" font-weight="700">4. LEVAR REGISTRO AO PSIQUIATRA</text>
-            <text x="46" y="220" fill="var(--text)" font-size="13" font-weight="700">Ajuste clínico, 3 remédios e sono</text>
+            <text x="46" y="220" fill="var(--text)" font-size="13" font-weight="700">Ajuste clínico, medicação e sono</text>
             <text x="46" y="240" fill="var(--text-muted)" font-size="11">Use o Exercício 7 + Dossiê Consolidado</text>
           </g>
         </svg>`;
@@ -754,7 +754,7 @@ window.PDI_DIAGRAMS = (function () {
           title: "1. Condições de Valor (Rogers)",
           badge: "Exigência Externa",
           badgeClass: "badge-amber",
-          mechanism: "Regras internalizadas de que você só teria valor se cumprisse um ideal rígido (ITA, perfeição, aprovação total, nunca falhar). Quando a vida foge do roteiro, o valor próprio desaba.",
+          mechanism: "Regras internalizadas de que você só teria valor se cumprisse um ideal rígido (perfeição, aprovação total, nunca falhar). Quando a vida foge do roteiro, o valor próprio desaba.",
           evidence: "Carl Rogers (1961, 'Tornar-se Pessoa'): condições de valor distorcem a experiência organísmica e alimentam autocrítica crônica.",
           steps: [
             "Liste as regras invisíveis de valor ('eu só presto se...').",
@@ -1850,7 +1850,7 @@ window.PDI_DIAGRAMS = (function () {
       { nodeId: "degrau5", durationMs: 4600, caption: "Degrau 5/5: Conduza uma apresentação ou simulação de entrevista de 10 min para consolidar a fluência.", speech: "Degrau 5. Conduza uma apresentação curta ou simulação de entrevista de dez minutos para consolidar sua fluência comunicativa." }
     ],
     crise: [
-      { nodeId: "tunel", durationMs: 5200, caption: "Passo 1/4: Exaustão, falta dos 3 remédios e culpa geram visão em túnel — dor temporária parece permanente, mas não é sentença.", speech: "Primeiro passo. Em momentos de exaustão, falta dos remédios ou culpa intensa, o cérebro entra em visão em túnel. Reconhecer isso como um estado temporário já é o primeiro corte." },
+      { nodeId: "tunel", durationMs: 5200, caption: "Passo 1/4: Exaustão, falta de medicação prescrita e culpa geram visão em túnel — dor temporária parece permanente, mas não é sentença.", speech: "Primeiro passo. Em momentos de exaustão, falta dos remédios ou culpa intensa, o cérebro entra em visão em túnel. Reconhecer isso como um estado temporário já é o primeiro corte." },
       { nodeId: "corpo", durationMs: 5000, caption: "Passo 2/4: Quebre a escalada no corpo sem telas: água fria, sair do quarto, respiração 4s/6s e afastar meios de risco.", speech: "Segundo passo. Quebre a escalada no corpo sem telas: água fria, sair do quarto, respiração lenta e afastar meios de risco." },
       { nodeId: "rede", durationMs: 5200, caption: "Passo 3/4: Acione a rede real antes que piore: pessoa de confiança, CVV 188 (24h gratuito), CAPS ou SAMU 192.", speech: "Terceiro passo. Acione a sua rede real: pessoa de confiança, CVV 188 gratuito 24 horas, CAPS ou SAMU 192 em risco imediato." },
       { nodeId: "psiquiatra", durationMs: 5000, caption: "Passo 4/4: Leve o Exercício 7 e o Dossiê Consolidado ao psiquiatra para ajustar medicação, sono e acompanhamento.", speech: "Quarto passo. Leve o registro estruturado ao psiquiatra para ajustar medicação, sono e acompanhamento contínuo." }
@@ -1862,7 +1862,7 @@ window.PDI_DIAGRAMS = (function () {
       { nodeId: "simbolizacao", durationMs: 5200, caption: "Passo 4/4: Simbolização: pausar e colocar o afeto real em palavras quebra a necessidade de repetir o sintoma.", speech: "Quarto passo. A saída psicanalítica é colocar o afeto real em palavras antes de atuar." }
     ],
     humanismo: [
-      { nodeId: "condicoes", durationMs: 5200, caption: "Passo 1/4: Condições de valor (Rogers): regras rígidas de perfeição (ITA, nunca falhar) distorcem o valor próprio.", speech: "Primeiro passo. Condições de valor são regras rígidas sobre o que precisaríamos ser para merecer respeito." },
+      { nodeId: "condicoes", durationMs: 5200, caption: "Passo 1/4: Condições de valor (Rogers): regras rígidas de perfeição (perfeição, nunca falhar) distorcem o valor próprio.", speech: "Primeiro passo. Condições de valor são regras rígidas sobre o que precisaríamos ser para merecer respeito." },
       { nodeId: "incongruencia", durationMs: 5200, caption: "Passo 2/4: Incongruência: o abismo entre o Self Ideal inatingível e o Self Real alimenta vergonha e paralisia.", speech: "Segundo passo. O abismo entre o self ideal e o self real cria incongruência, vergonha e paralisia." },
       { nodeId: "paradoxo", durationMs: 5200, caption: "Passo 3/4: Paradoxo da mudança (Rogers): você só transforma aquilo que primeiro aceita enxergar com honestidade.", speech: "Terceiro passo. Você só consegue transformar aquilo que primeiro aceita enxergar com honestidade." },
       { nodeId: "congruencia", durationMs: 5200, caption: "Passo 4/4: Congruência: aproximar Self Real e valores possíveis constrói respeito próprio de dentro para fora.", speech: "Quarto passo. A congruência aproxima o self real de escolhas autênticas, construindo respeito próprio." }

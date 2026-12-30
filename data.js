@@ -356,7 +356,7 @@ window.PDI_DATA = (function () {
       evidencia: "Protocolo padrão-ouro em psiquiatria e emergência clínica (validado em ensaios clínicos e adotado internacionalmente), associado à redução de comportamento suicida e maior engajamento no tratamento médico.",
       oQueFazer: "Preencher o Plano de Segurança num dia estável e mantê-lo acessível em 1 toque no celular, sem depender de improvisar no pico de sobrecarga.",
       comoFazer: [
-        "Liste seus sinais precoces de sobrecarga (insônia, falta dos 3 remédios, isolamento).",
+        "Liste seus sinais precoces de sobrecarga (insônia, falta de medicação prescrita, isolamento).",
         "Defina ações físicas imediatas sem telas (água fria, sair do quarto, respiração 4s/6s).",
         "Mantenha salvos os contatos reais: pessoa de confiança, CVV 188 (24h), CAPS e SAMU 192."
       ]
@@ -522,7 +522,7 @@ window.PDI_DATA = (function () {
       oQueFazer: "Testar pensamentos absolutos ('sou medíocre em tudo') como hipóteses verificáveis, não sentenças definitivas.",
       comoFazer: [
         "Escreva o pensamento automático exato no momento da crise.",
-        "Liste 2 evidências contrárias concretas (ex.: concluiu o ENCCEJA, atua em TI).",
+        "Liste 2 evidências contrárias concretas (ex.: tarefas que concluiu recentemente, problemas que resolveu no trabalho ou estudo).",
         "Formule uma avaliação realista e neutra (sem positividade artificial)."
       ]
     },
@@ -663,7 +663,7 @@ window.PDI_DATA = (function () {
       url: "https://www.harpercollins.com/products/on-becoming-a-person-carl-r-rogers",
       conceito: "Incongruência (abismo entre Self Real e Self Ideal), condições de valor e congruência: 'O curioso paradoxo é que quando me aceito exatamente como sou, então posso mudar'.",
       evidencia: "Obra fundadora da abordagem centrada na pessoa, apoiada por extensa pesquisa em processo psicoterapêutico.",
-      oQueFazer: "Desmontar exigências impossíveis de perfeição (ITA, 'gênio', aprovação total) e partir honestamente do seu Self Real de hoje.",
+      oQueFazer: "Desmontar exigências impossíveis de perfeição (perfeição absoluta, 'gênio', aprovação total) e partir honestamente do seu Self Real de hoje.",
       comoFazer: [
         "Escreva sem filtro a diferença entre quem você acha que 'deveria' ser e quem você é hoje (Exercício 9).",
         "Abandone rótulos globais humilhantes ('coitado', 'peso vivo') em favor de descrições verdadeiras.",
@@ -792,11 +792,11 @@ window.PDI_DATA = (function () {
       horizons: {
         1: {
           inertia: [
-            "Interrupções recorrentes dos 3 medicamentos por custo geram rebote de humor e irritabilidade.",
+            "Interrupções recorrentes dos medicamentos prescritos por custo geram rebote de humor e irritabilidade.",
             "Sono irregular (< 6h) agrava fadiga, travamento mental e ideação em dias críticos."
           ],
           build: [
-            "Fluxo regular no SUS/FEME-MA + reserva de 14 dias elimina falhas de medicação.",
+            "Fluxo regular no SUS/Farmácia Estadual + reserva de 14 dias elimina falhas de medicação.",
             "Horário de acordar estável e ≥ 7h de sono reduzem oscilações bruscas."
           ]
         },
@@ -940,7 +940,7 @@ window.PDI_DATA = (function () {
       horizons: {
         1: {
           inertia: [
-            "Renda apertada continua comprometendo até a compra dos 3 medicamentos.",
+            "Renda apertada continua comprometendo até a compra dos medicamentos prescritos.",
             "Projetos iniciados e abandonados na primeira semana sem portfólio verificável."
           ],
           build: [
@@ -1017,8 +1017,8 @@ window.PDI_DATA = (function () {
       steps: [
         {
           area: "Medicação & SUS",
-          minimo: "Tomar os 3 remédios no horário com alarme fixo.",
-          alvo: "Levar lista ao psiquiatra + consultar REMUME na UBS e critérios da FEME-MA para reserva de 14 dias.",
+          minimo: "Tomar a medicação prescrita no horário com alarme fixo.",
+          alvo: "Levar lista ao psiquiatra + consultar REMUME na UBS e critérios da Farmácia Estadual para reserva de 14 dias.",
           mecanismo: "Sem estabilidade neuroquímica, intervenções cognitivas perdem tração."
         },
         {
@@ -1348,8 +1348,8 @@ window.PDI_DATA = (function () {
     {
       id: "meds_sono",
       name: "1. Medicação + Sono-Âncora",
-      minDesc: "Mínimo: 3 remédios no horário",
-      targetDesc: "Alvo: 3 remédios + ≥ 7h de sono sem celular na cama"
+      minDesc: "Mínimo: medicação prescrita no horário",
+      targetDesc: "Alvo: medicação prescrita + ≥ 7h de sono sem celular na cama"
     },
     {
       id: "estudo",
@@ -1454,7 +1454,239 @@ window.PDI_DATA = (function () {
     ]
   };
 
+  
+  /* ==================== v12: VÍDEOS POV & TRILHA GUIADA ==================== */
+  // Duração é lida dinamicamente via metadata do <video> (não fixar duração).
+  // Capítulos opcionais: preencher chapters: [{ t: 0, label: "..." }, ...] quando disponíveis; vazio/ausente fica oculto.
+  const POV_VIDEOS = [
+    {
+      id: "etapa1",
+      stage: 1,
+      title: "Etapa 1 · Parafuso cognitivo: força bruta, 100% IA ou regra 70/30",
+      shortTitle: "Parafuso & Regra 70/30",
+      src: "videos/etapa1-parafuso-ia.mp4?v=12",
+      poster: "videos/etapa1-poster.jpg?v=12",
+      exerciseId: "desabstracao_autossabotagem",
+      epistemicTag: "",
+      chapters: []
+    },
+    {
+      id: "etapa2",
+      stage: 2,
+      title: "Etapa 2 · Fuga rápida, repressão na marra ou regra dos 10 minutos",
+      shortTitle: "Fuga vs. Ação Mínima",
+      src: "videos/etapa2-fuga-autossabotagem.mp4?v=12",
+      poster: "videos/etapa2-poster.jpg?v=12",
+      exerciseId: "abc",
+      epistemicTag: "",
+      chapters: []
+    },
+    {
+      id: "etapa3",
+      stage: 3,
+      title: "Etapa 3 · Aprovação externa, paralisia ou autoria própria",
+      shortTitle: "Raízes & Autoria",
+      src: "videos/etapa3-raizes-autoria.mp4?v=12",
+      poster: "videos/etapa3-poster.jpg?v=12",
+      exerciseId: "filosofia_autonomia",
+      epistemicTag: "Fundamento Filosófico / Teórico (não evidência clínica por si só)",
+      chapters: []
+    },
+    {
+      id: "etapa4",
+      stage: 4,
+      title: "Etapa 4 · Dia ruim: forçar ou sumir vs. Piso de 2 minutos",
+      shortTitle: "Dia Ruim · Piso 2 min",
+      src: "videos/etapa4-dia-ruim-reconstrucao.mp4?v=12",
+      poster: "videos/etapa4-poster.jpg?v=12",
+      exerciseId: "psiquiatra",
+      epistemicTag: "",
+      chapters: []
+    }
+  ];
+
+  const TRAIL_STAGES = [
+    {
+      n: 1,
+      id: "etapa1",
+      title: "O parafuso e a IA",
+      subtitle: "Por que você trava no meio das coisas e entrega o problema inteiro para a IA",
+      videoId: "etapa1",
+      videoContext: "Assista sem pressa. O vídeo compara tentar na força bruta, jogar 100% para a IA e usar a regra 70/30.",
+      truth: {
+        intro: "Sem suavizar. Leia uma linha por vez.",
+        lines: [
+          { label: "O que você faz", text: "Quando uma tarefa fica abstrata ou trava no meio de um parágrafo, você abre a IA e entrega o problema inteiro." },
+          { label: "O que você conta para si", text: "“É mais rápido”, “eu não consigo aprender mesmo”, “depois eu leio com calma”." },
+          { label: "O que isso custa", text: "Cada vez que a IA faz inteiro, a tarefa sai e você fica igual. O músculo de quebrar um problema em partes continua sem treino — e a sensação de fraude cresce." },
+          { label: "Quem paga", text: "Você, na próxima vez que precisar pensar sem muleta: numa entrevista, numa conversa difícil ou num trabalho que dependa da sua cabeça." },
+          { label: "Se continuar igual (tendência)", text: "Em 1 ano, delegar tudo tende a virar reflexo automático até para decisões simples. Em 5 anos, a rotina e o mercado tendem a cobrar autonomia que não foi construída." },
+          { label: "O que ainda está na sua mão", text: "Fazer um rascunho ruim de 5 minutos antes de abrir a IA. Um passo torto feito por você ensina mais ao seu cérebro do que dez respostas prontas." }
+        ],
+        question: "Qual foi a última coisa que você entregou inteira para a IA antes de tentar 5 minutos sozinho — e o que exatamente você estava evitando sentir naquele minuto?",
+        placeholder: "Escreva em 2 ou 3 linhas, sem floreio..."
+      },
+      why: {
+        intro: "Três mecanismos explicam por que a cabeça trava antes mesmo de começar:",
+        epistemicTag: "",
+        ideas: [
+          { title: "Memória de trabalho lota rápido", text: "Quando um problema é abstrato demais, o cérebro tenta segurar tudo ao mesmo tempo, satura e desliga a atenção (Sweller, 1988; Baddeley, 2007)." },
+          { title: "Falta desabstração, não inteligência", text: "Travamento generalizado costuma ser função executiva pedindo recorte concreto — um passo pequeno e visível em vez da tarefa inteira (Barkley, 2022)." },
+          { title: "Terceirização cognitiva atrofia a prática", text: "Delegar o rascunho inicial à IA reduz o esforço produtivo e a retenção do que se tenta aprender (Risko & Gilbert, 2016; Bastani et al., 2025; Lee et al., 2025)." }
+        ],
+        diagramId: "memoria",
+        articleIdx: [6, 7, 8, 9, 2],
+        bookIdx: [7, 0, 3]
+      },
+      practice: {
+        exerciseId: "desabstracao_autossabotagem",
+        intro: "Pegue uma tarefa real que está parada hoje e quebre em um passo concreto de 2 minutos aqui mesmo."
+      },
+      close: {
+        actionTitle: "Ação concreta de hoje",
+        actionText: "Na próxima tarefa que travar, escreva 3 linhas suas num papel ou bloco antes de abrir a IA.",
+        testId: "asrs",
+        testPrompt: "Opcional: fazer a triagem rápida de atenção e função executiva (ASRS-v1.1, 6 perguntas)",
+        nextLabel: "Ir para a Etapa 2"
+      }
+    },
+    {
+      n: 2,
+      id: "etapa2",
+      title: "A fuga e a autossabotagem",
+      subtitle: "Por que o alívio rápido vira culpa — e por que dá vontade de largar tudo para se machucar",
+      videoId: "etapa2",
+      videoContext: "O vídeo mostra o que acontece quando você cede ao alívio rápido, quando tenta reprimir na marra e como funciona a pausa de 10 minutos.",
+      truth: {
+        intro: "Sem suavizar. Leia uma linha por vez.",
+        lines: [
+          { label: "O que você faz", text: "Quando a frustração, o tédio ou a vergonha sobem, você corre para o alívio rápido — sexo, aprovação externa, tela, jogo — ou larga tudo de uma vez." },
+          { label: "O que você conta para si", text: "“Só hoje para esfriar a cabeça”, ou “já estraguei mesmo, tanto faz desistir de tudo”." },
+          { label: "O que isso custa", text: "O alívio dura minutos. A ressaca moral dura dias — e desistir para sentir o golpe vira um jeito silencioso de se punir sem precisar mudar nada." },
+          { label: "Quem paga", text: "Você e quem está por perto. Quando você usa outra pessoa para tampar um vazio ou larga compromissos no impulso, alguém sempre absorve o impacto." },
+          { label: "Se continuar igual (tendência)", text: "Em 1 ano, o ciclo fissura → alívio → culpa → abandono tende a ficar mais curto e mais automático. Em 5 anos, a lista de coisas começadas e largadas tende a virar a única história que você acredita sobre si." },
+          { label: "O que ainda está na sua mão", text: "Adiar o impulso por 10 minutos sem se xingar, e voltar à rotina com 2 minutos no dia seguinte sem zerar o placar." }
+        ],
+        question: "Da última vez que você largou algo ou buscou alívio rápido, qual foi o alívio imediato — e qual conta chegou nas 24 horas seguintes?",
+        placeholder: "Descreva o gatilho, o alívio curto e o custo real depois..."
+      },
+      why: {
+        intro: "Não é falta de caráter; é um circuito de reforço que se retroalimenta:",
+        epistemicTag: "",
+        ideas: [
+          { title: "Reforço negativo treina a fuga", text: "Cada vez que a distração ou o impulso alivia o desconforto na hora, o cérebro aprende a repetir a fuga mais rápido na próxima vez (Hayes et al., 2006; Dimidjian et al., 2006)." },
+          { title: "A fissura sobe, faz pico e desce", text: "O impulso parece infinito, mas costuma cair se você atravessa o pico sem agir por 10 a 15 minutos (Marlatt & Donovan, 2005)." },
+          { title: "Punição não gera disciplina", text: "Largar tudo depois de um deslize transforma um erro isolado em abandono total. Na leitura psicanalítica (fundamento teórico), repetir a falha pode funcionar como autopunição familiar (Freud, 1914)." }
+        ],
+        diagramId: "ciclo",
+        articleIdx: [0, 12, 10, 11],
+        bookIdx: [1, 6, 9]
+      },
+      practice: {
+        exerciseId: "abc",
+        intro: "Mapeie um episódio recente de fuga ou abandono para enxergar exatamente onde cortar o circuito."
+      },
+      close: {
+        actionTitle: "Ação concreta de hoje",
+        actionText: "Na próxima vontade forte de fugir ou largar tudo, marque 10 minutos no relógio e mude de cômodo antes de decidir.",
+        testId: "csbd",
+        testPrompt: "Opcional: fazer o rastreio exploratório de controle de impulsos e busca de aprovação (10 perguntas)",
+        nextLabel: "Ir para a Etapa 3"
+      }
+    },
+    {
+      n: 3,
+      id: "etapa3",
+      title: "As raízes e a autoria",
+      subtitle: "Por que você busca validação fora, repete mágoas e trava diante das próprias escolhas",
+      videoId: "etapa3",
+      videoContext: "Esta etapa combina psicologia clínica com fundamentos filosóficos/teóricos (Kierkegaard, Fromm, Rollo May, Maslow) — úteis para reflexão, não como evidência clínica de eficácia por si só.",
+      truth: {
+        intro: "Sem suavizar. Leia uma linha por vez.",
+        lines: [
+          { label: "O que você faz", text: "Mede o próprio valor pela aprovação de quem está olhando — ou se esconde atrás de metas passadas que não existem mais para não precisar escolher hoje." },
+          { label: "O que você conta para si", text: "“Se eu tivesse feito diferente antes, hoje eu seria alguém”, ou “se eu pedir desculpa o suficiente, o peso passa”." },
+          { label: "O que isso custa", text: "Entender o seu padrão não apaga o que você fez com quem se machucou. Pedir desculpa para aliviar a sua culpa ainda é sobre você, não sobre o outro." },
+          { label: "Quem paga", text: "Quem esperava cuidado e recebeu impulsividade ou defesa — e você mesmo, preso num passado já fechado enquanto o presente passa sem autoria." },
+          { label: "Se continuar igual (tendência)", text: "Em 1 ano, a busca por validação externa tende a repetir o mesmo tipo de vínculo desgastado. Em 5 anos, viver reagindo ao olhar dos outros tende a deixar a sensação de não ter conduzido a própria vida." },
+          { label: "O que ainda está na sua mão", text: "Parar de negociar com o passado, assumir um erro concreto sem desculpa pronta e fazer hoje uma escolha pequena que seja sua — mesmo com desconforto." }
+        ],
+        question: "Qual comportamento seu machucou alguém (ou sabotou você) que você costuma explicar em vez de assumir de forma direta — e que mudança concreta de conduta isso exige agora?",
+        placeholder: "Sem desculpa pronta: o fato, quem pagou e o que muda na prática..."
+      },
+      why: {
+        intro: "Três chaves teóricas para entender vergonha, máscara e autoria (note o estatuto de cada fonte):",
+        epistemicTag: "Fundamento Filosófico / Teórico (não evidência clínica por si só)",
+        ideas: [
+          { title: "Máscara para ser aceito", text: "Quando o valor próprio depende de cumprir um ideal rígido, nasce a distância entre o que você mostra e o que sente (Winnicott, 1965; Rogers, 1961 — fundamentos teóricos/humanistas)." },
+          { title: "Angústia diante da escolha", text: "Ter liberdade sem roteiro pronto gera vertigem; fugir para aprovação ou distração evita o risco de escolher e errar (Kierkegaard, 1844; Fromm, 1941 — fundamento filosófico)." },
+          { title: "Autoria começa no pequeno", text: "Construir centro próprio não exige um plano grandioso: começa em cumprir uma decisão real, pequena e sua no presente (Rollo May, 1953; Maslow, 1962 — fundamento filosófico/teórico)." }
+        ],
+        diagramId: "fundamentos",
+        articleIdx: [22, 21, 20],
+        bookIdx: [10, 12, 15, 16, 17, 18]
+      },
+      practice: {
+        exerciseId: "filosofia_autonomia",
+        intro: "Identifique onde você está fugindo da escolha hoje e defina uma decisão concreta que seja sua."
+      },
+      close: {
+        actionTitle: "Ação concreta de hoje",
+        actionText: "Escolha uma decisão pequena que você vem adiando à espera de aprovação — e execute ainda hoje sem pedir permissão.",
+        testId: "gad7",
+        testPrompt: "Opcional: fazer o rastreio de sintomas de ansiedade (GAD-7, 7 perguntas)",
+        nextLabel: "Ir para a Etapa 4"
+      }
+    },
+    {
+      n: 4,
+      id: "etapa4",
+      title: "O dia ruim e a reconstrução",
+      subtitle: "Como proteger o básico no dia pesado sem punição e sem voltar ao zero",
+      videoId: "etapa4",
+      videoContext: "O vídeo compara tentar compensar tudo na marra, sumir por completo e aplicar o Piso Mínimo de 2 Minutos.",
+      truth: {
+        intro: "Sem suavizar. Leia uma linha por vez.",
+        lines: [
+          { label: "O que você faz", text: "Nos dias pesados, tenta compensar tudo de uma vez na marra — ou some por inteiro e interrompe até o básico que te mantém de pé." },
+          { label: "O que você conta para si", text: "“Se eu não fizer perfeito, não vale nada”, ou “hoje não adianta fazer nada mesmo”." },
+          { label: "O que isso custa", text: "Ficar sem o básico (sono, medicação prescrita, contato médico) transforma um dia ruim numa queda de semanas." },
+          { label: "Quem paga", text: "O seu corpo, a sua estabilidade no dia seguinte e as pessoas que torcem para você ficar bem e veem você sumir sem avisar." },
+          { label: "Se continuar igual (tendência)", text: "Em 1 ano, o padrão tudo-ou-nada tende a alternar picos curtos de esforço com recaídas longas. Em 5 anos, a exaustão desse vai-e-vem tende a pesar muito mais do que a constância mínima pesaria." },
+          { label: "O que ainda está na sua mão", text: "Tratar o dia ruim como protocolo, não como sentença: manter medicação e acompanhamento médico em dia, fazer o piso de 2 minutos e pedir ajuda real quando o túnel fechar." }
+        ],
+        question: "O que você costuma abandonar primeiro quando entra num dia ruim — e qual é o passo mínimo de 2 minutos que você consegue proteger mesmo sem vontade?",
+        placeholder: "Ex.: o que largo primeiro e qual piso mínimo cabe num dia pesado..."
+      },
+      why: {
+        intro: "Na queda de energia, estratégia vence força de vontade:",
+        epistemicTag: "",
+        ideas: [
+          { title: "Chão fisiológico vem antes da motivação", text: "Sono regular, movimento físico e continuidade da medicação prescrita têm efeito consistente sobre a estabilidade do humor (Noetel et al., BMJ 2024; Watson et al., 2015)." },
+          { title: "Consistência mínima vence picos isolados", text: "Hábitos se consolidam pela repetição frequente — perder um dia não zera o processo se houver reentrada simples (Lally et al., 2010)." },
+          { title: "Visão em túnel pede plano escrito antes da crise", text: "Na dor aguda, o campo mental estreita; ter passos e contatos definidos antes (Stanley & Brown, 2012) protege sem depender de clareza na hora." }
+        ],
+        diagramId: "crise",
+        articleIdx: [18, 14, 15, 16, 13],
+        bookIdx: [4, 8]
+      },
+      practice: {
+        exerciseId: "psiquiatra",
+        intro: "Organize fatos objetivos para o acompanhamento médico — incluindo custo/acesso à medicação e dias difíceis."
+      },
+      close: {
+        actionTitle: "Ação concreta de hoje",
+        actionText: "Defina seu piso mínimo de 2 minutos para o próximo dia ruim e deixe salvo no seu Plano de Segurança (botão Dia ruim no topo).",
+        testId: "phq9",
+        testPrompt: "Opcional: fazer o rastreio de sintomas depressivos (PHQ-9, 9 perguntas)",
+        nextLabel: "Concluir trilha e ver meus registros"
+      }
+    }
+  ];
+
   return {
+    POV_VIDEOS,
+    TRAIL_STAGES,
     SCI_TOPICS,
     ARTICLES,
     BOOKS,
