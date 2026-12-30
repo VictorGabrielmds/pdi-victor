@@ -301,7 +301,7 @@
   }
 
   function narrationSrc(diagId, idx) {
-    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=10";
+    return "audio/" + encodeURIComponent(diagId) + "-" + idx + ".mp3?v=11";
   }
 
   function getNarrationAudio() {
@@ -1923,8 +1923,8 @@
       title: "Etapa 1 · Parafuso cognitivo: força bruta, 100% IA ou regra 70/30",
       shortTitle: "Parafuso & Regra 70/30",
       duration: "1:20",
-      src: "videos/etapa1-parafuso-ia.mp4?v=10",
-      poster: "videos/etapa1-poster.jpg?v=10",
+      src: "videos/etapa1-parafuso-ia.mp4?v=11",
+      poster: "videos/etapa1-poster.jpg?v=11",
       exerciseId: "desabstracao_autossabotagem",
       exerciseLabel: "Praticar: Desabstração em 3 Passos (Ex. 13) →",
       epistemicTag: ""
@@ -1935,8 +1935,8 @@
       title: "Etapa 2 · Fuga rápida, repressão na marra ou regra dos 10 minutos",
       shortTitle: "Fuga vs. Ação Mínima",
       duration: "1:13",
-      src: "videos/etapa2-fuga-autossabotagem.mp4?v=10",
-      poster: "videos/etapa2-poster.jpg?v=10",
+      src: "videos/etapa2-fuga-autossabotagem.mp4?v=11",
+      poster: "videos/etapa2-poster.jpg?v=11",
       exerciseId: "abc",
       exerciseLabel: "Praticar: Análise Funcional ABC (Ex. 1) →",
       epistemicTag: ""
@@ -1947,8 +1947,8 @@
       title: "Etapa 3 · Aprovação externa, paralisia ou autoria própria",
       shortTitle: "Raízes & Autoria",
       duration: "1:14",
-      src: "videos/etapa3-raizes-autoria.mp4?v=10",
-      poster: "videos/etapa3-poster.jpg?v=10",
+      src: "videos/etapa3-raizes-autoria.mp4?v=11",
+      poster: "videos/etapa3-poster.jpg?v=11",
       exerciseId: "autoinvestigacao_profunda",
       exerciseLabel: "Praticar: Auto-Investigação Profunda (Ex. 12) →",
       epistemicTag: "Fundamento Filosófico / Teórico (não evidência clínica por si só)"
@@ -1959,8 +1959,8 @@
       title: "Etapa 4 · Dia ruim: forçar ou sumir vs. Piso de 2 minutos",
       shortTitle: "Dia Ruim · Piso 2 min",
       duration: "1:13",
-      src: "videos/etapa4-dia-ruim-reconstrucao.mp4?v=10",
-      poster: "videos/etapa4-poster.jpg?v=10",
+      src: "videos/etapa4-dia-ruim-reconstrucao.mp4?v=11",
+      poster: "videos/etapa4-poster.jpg?v=11",
       exerciseId: "psiquiatra",
       exerciseLabel: "Praticar: Preparação para Consulta & Piso Mínimo →",
       epistemicTag: ""
@@ -2158,7 +2158,7 @@
       renderExercises();
     }
     if (SUBVIEWS[step]) {
-      showSubview(step, sub && SUBVIEWS[step].includes(sub) ? sub : currentSub[step]);
+      showSubview(step, sub === "matriz" && step === "rota" ? "fontes" : sub && SUBVIEWS[step].includes(sub) ? sub : currentSub[step]);
     }
     if (sub === "matriz" || (opts && opts.anchor)) {
       const el = document.getElementById(sub === "matriz" ? "authorMatrix" : opts.anchor);
@@ -2183,6 +2183,13 @@
       });
     });
   }
+
+  const GUIDED_KEY = "pdi-victor-guided-opened-v11";
+  let guidedDone = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(GUIDED_KEY) || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) guidedDone = saved;
+  } catch (e) { guidedDone = {}; }
 
   function renderFlowChain() {
     const wrap = document.getElementById("flowChain");
@@ -2236,6 +2243,24 @@
     };
     wrap.innerHTML = intro + STAGES.map((st, i) => {
       const b = body[st.n];
+      const mainEx = { 1: "desabstracao_autossabotagem", 2: "abc", 3: "autoinvestigacao_profunda", 4: "psiquiatra" }[st.n];
+      const exTexts = {
+        1: ["Fazer o Exercício 13 · Desabstração", "Exercício 13: Desabstrair"],
+        2: ["Fazer o Exercício 1 · Análise ABC", "Exercício 1: Análise ABC"],
+        3: ["Fazer o Exercício 12 · Auto-Investigação", "Exercício 12: Autoanálise"],
+        4: ["Fazer o Exercício 7 · Roteiro para o Psiquiatra", "Exercício 7: Psiquiatra"]
+      };
+      const third = {
+        1: { label: "Medir atenção e funções executivas com o ASRS", short: "Medir atenção com o ASRS", go: "medir:testes", test: "asrs", action: "Medir" },
+        2: { label: "Seguir para a Etapa 3", go: "entender:etapa3", action: "Seguir" },
+        3: { label: "Seguir para a Etapa 4", go: "entender:etapa4", action: "Seguir" },
+        4: { label: "Seguir para o Modo Dia Ruim e o Plano de 90 Dias", short: "Seguir para o Modo Dia Ruim", go: "rota:plano", action: "Seguir" }
+      };
+      const steps = [
+        { label: "Assistir ao vídeo desta etapa (~1 min)", short: "Ver o vídeo desta etapa (~1 min)", go: "cenas:video-etapa" + st.n, action: "Assistir" },
+        { label: exTexts[st.n][0], short: exTexts[st.n][1], go: "praticar:" + mainEx, action: "Fazer" },
+        third[st.n]
+      ];
       const srcTarget = st.source.sub === "chao" ? "rota:chao" : st.source.sub === "plano" ? "rota:plano" : st.source.sub === "matriz" ? "rota:matriz" : "rota:fontes";
       return '<details class="flow-stage stage-' + st.n + '" id="etapa' + st.n + '"' + (i === 0 ? " open" : "") + '>' +
         '<summary><span class="flow-num">' + st.n + '</span><span class="flow-titles"><strong>Etapa ' + st.n + ' — ' + escapeHtml(st.title) + '</strong><span>' + escapeHtml(st.question) + '</span></span></summary>' +
@@ -2243,17 +2268,41 @@
         '<div class="flow-you"><span class="flow-k">Nas suas palavras</span><p>' + b.you + '</p></div>' +
         '<div class="flow-mech">' + b.mech.map((m) => '<div class="flow-mech-item"><strong>' + escapeHtml(m[0]) + '</strong><span>' + m[1] + '</span></div>').join("") + '</div>' +
         (b.note ? '<p class="flow-note">' + escapeHtml(b.note) + '</p>' : "") +
-        '<div class="flow-links"><span class="flow-k">Continua em</span>' +
-        '<button class="chip-link chip-video" data-go="cenas:video-etapa' + st.n + '">🎬 Assistir Vídeo POV desta etapa ▶</button>' +
-        st.scenes.map((sc) => '<button class="chip-link" data-go="cenas:' + sc + '">▶ Cena ' + escapeHtml(sceneLabel(sc)) + '</button>').join("") +
-        st.exercises.map((ex) => '<button class="chip-link chip-ex" data-go="praticar:' + ex + '">✎ ' + escapeHtml(exLabel(ex)) + '</button>').join("") +
-        '<button class="chip-link chip-src" data-go="' + srcTarget + '">📚 ' + escapeHtml(st.source.label) + '</button>' +
-        (st.n === 1 ? '<button class="chip-link chip-src" data-go="medir:testes">☑ Medir: ASRS</button>' : "") +
-        (st.n === 4 ? '<button class="chip-link chip-src" data-go="rota:chao">🛟 CVV 188 · Plano de Segurança</button><button class="chip-link chip-ex" data-go="rota:plano">📅 Modo Dia Ruim</button>' : "") +
-        '</div></div></details>' +
+        '<div class="guided-path" role="group" aria-labelledby="guidedTitle' + st.n + '"><h3 class="guided-title" id="guidedTitle' + st.n + '">Faça nesta ordem</h3><ol class="guided-list">' +
+        steps.map((sp, j) => {
+          const key = st.n + "-" + (j + 1);
+          const done = !!guidedDone[key];
+          return '<li class="guided-step' + (j === 0 ? ' guided-primary' : '') + (done ? ' is-done' : '') + '">' +
+            '<span class="guided-num" aria-hidden="true">' + (done ? '✓' : String(j + 1)) + '</span>' +
+            '<span class="guided-text"><span class="guided-full">' + escapeHtml(sp.label) + '</span><span class="guided-short">' + escapeHtml(sp.short || sp.label) + '</span></span>' +
+            '<span class="guided-sr">' + (done ? 'Passo aberto anteriormente' : '') + '</span>' +
+            '<button type="button" class="guided-btn" data-go="' + sp.go + '" data-guided="' + key + '"' + (sp.test ? ' data-guided-test="' + sp.test + '"' : '') + ' aria-label="' + escapeHtml(sp.label) + '">' + escapeHtml(sp.action) + '</button>' +
+            '</li>';
+        }).join("") +
+        '</ol></div>' +
+        '<details class="guided-more"><summary>Quer se aprofundar? (opcional)</summary><div class="guided-more-list">' +
+        st.scenes.map((sc) => '<button type="button" class="guided-extra" data-go="cenas:' + sc + '">Cena ' + escapeHtml(sceneLabel(sc)) + '</button>').join("") +
+        st.exercises.filter((ex) => ex !== mainEx).map((ex) => '<button type="button" class="guided-extra" data-go="praticar:' + ex + '">Exercício ' + escapeHtml(exLabel(ex)) + '</button>').join("") +
+        '<button type="button" class="guided-extra" data-go="' + srcTarget + '">' + escapeHtml(st.source.label) + '</button>' +
+        (st.n === 4 ? '<button type="button" class="guided-extra" data-go="rota:chao">CVV 188 · Plano de Segurança</button>' : "") +
+        '</div></details></div></details>' +
         (i < STAGES.length - 1 ? '<div class="flow-arrow" aria-hidden="true">↓</div>' : "");
     }).join("");
     bindGoButtons(wrap);
+    wrap.querySelectorAll("[data-guided]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        guidedDone[btn.dataset.guided] = true;
+        try { localStorage.setItem(GUIDED_KEY, JSON.stringify(guidedDone)); } catch (e) {}
+        const li = btn.closest(".guided-step");
+        li.classList.add("is-done");
+        li.querySelector(".guided-num").textContent = "✓";
+        li.querySelector(".guided-sr").textContent = "Passo aberto anteriormente";
+        if (btn.dataset.guidedTest) {
+          const pill = Array.from(document.querySelectorAll(".test-pill")).find((el) => el.dataset.test === btn.dataset.guidedTest);
+          if (pill) pill.click();
+        }
+      });
+    });
   }
 
   function renderSceneStageBar() {
